@@ -43,7 +43,7 @@
     </section>
 
     <!-- Deal of the day (was the Deal Corner layout) -->
-    <section *ngSwitchCase="'deal_countdown'" class="ad-sec">
+    <section *ngSwitchCase="'deal_countdown'" class="ad-sec" [class.is-half]="sideBySideDealFlash">
       <div class="ad-shell" *ngIf="dealProducts.length">
         <div class="ad-deal">
           <div class="ad-deal__head">
@@ -57,7 +57,7 @@
             </div>
             <a class="ad-link" (click)="openSection(a.s)" role="link" tabindex="0" (keydown.enter)="openSection(a.s)">{{ a.s.cta_label || 'View all deals' }} <i class="bi bi-arrow-right"></i></a>
           </div>
-          <div class="ad-deal__grid">
+          <div class="ad-deal__grid" [class.is-pair]="dealProducts.length === 2">
             <article *ngFor="let p of dealProducts" class="ad-card" (click)="openProduct(p)" tabindex="0" (keydown.enter)="openProduct(p)">
               <div class="ad-card__img">
                 <img [src]="img(p.image_url)" [alt]="p.name" loading="lazy" />
@@ -72,7 +72,7 @@
     </section>
 
     <!-- Flash sale countdown (was the Offer Countdown layout) -->
-    <section *ngSwitchCase="'flash_sale'" class="ad-sec">
+    <section *ngSwitchCase="'flash_sale'" class="ad-sec" [class.is-half]="sideBySideDealFlash">
       <div class="ad-shell">
         <div class="ad-flash">
           <div class="ad-flash__copy">
@@ -99,7 +99,7 @@
             <h2>{{ a.s.title || 'Shop by Category' }}</h2>
             <p *ngIf="a.s.subtitle">{{ a.s.subtitle }}</p>
           </div>
-          <div class="ad-cats">
+          <div class="ad-cats" [class.is-pair]="tiles.length === 2">
             <a *ngFor="let t of tiles; let i = index" class="ad-cat" [style.background]="tint(i)"
                (click)="t.open()" role="link" tabindex="0" (keydown.enter)="t.open()">
               <span class="ad-cat__img"><img *ngIf="t.image" [src]="t.image" [alt]="t.title" loading="lazy" /><i *ngIf="!t.image" class="bi bi-grid"></i></span>
@@ -119,7 +119,7 @@
             <p *ngIf="a.s.subtitle">{{ a.s.subtitle }}</p>
             <button type="button" class="ad-btn" *ngIf="a.s.cta_label" (click)="openSection(a.s)">{{ a.s.cta_label }} <i class="bi bi-arrow-right"></i></button>
           </div>
-          <div class="ad-brands__grid">
+          <div class="ad-brands__grid" [class.is-pair]="tiles.length === 2">
             <a *ngFor="let t of tiles" class="ad-brand" (click)="t.open()" role="link" tabindex="0" (keydown.enter)="t.open()" [attr.aria-label]="t.title">
               <img *ngIf="t.image" [src]="t.image" [alt]="t.title" loading="lazy" />
               <span *ngIf="!t.image">{{ t.title }}</span>

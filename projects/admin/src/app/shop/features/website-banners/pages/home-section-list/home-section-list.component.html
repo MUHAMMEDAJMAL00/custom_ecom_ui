@@ -28,22 +28,47 @@
     <aside class="hs-rail card">
       <div class="hs-rail-head">
         <span>Home page, top to bottom</span>
-        <span class="hs-rail-note">A section appears on the website only when it has content.</span>
-        <span class="hs-rail-note">Shop-wide blocks belong to this shop only; no other shop sees them.</span>
+        <span class="hs-rail-note">Only sections with content appear on the site. Shop-wide blocks are on every page.</span>
+        <div class="hs-rail-tools">
+          <div class="hs-rail-search">
+            <i class="bi bi-search"></i>
+            <input type="search" [(ngModel)]="sectionQuery" placeholder="Find a section…" autocomplete="off" aria-label="Find a section" />
+            <button type="button" *ngIf="sectionQuery" (click)="clearSectionQuery()" title="Clear search" aria-label="Clear search">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+          <button type="button" class="hs-rail-fold" *ngIf="!sectionQuery.trim()" (click)="toggleAllGroups()"
+                  [title]="allGroupsCollapsed ? 'Expand all groups' : 'Collapse all groups'"
+                  [attr.aria-label]="allGroupsCollapsed ? 'Expand all groups' : 'Collapse all groups'">
+            <i class="bi" [ngClass]="allGroupsCollapsed ? 'bi-arrows-expand' : 'bi-arrows-collapse'"></i>
+          </button>
+        </div>
       </div>
       <div class="hs-rail-group" *ngFor="let group of railGroups">
-        <span class="hs-group-label">{{ group.label }}</span>
-        <button type="button" *ngFor="let s of group.sections" class="hs-tab"
-                [class.active]="s.section_key === activeKey" [class.off]="sectionWebsiteState(s) !== 'Visible'" (click)="select(s.section_key)">
-          <span class="hs-tab-num">{{ sectionNumber(s) }}</span>
-          <span class="hs-tab-icon"><i class="bi" [ngClass]="iconOf(s.section_key)"></i></span>
-          <span class="hs-tab-text">
-            <span class="hs-tab-name">{{ s.name }}</span>
-            <span class="hs-tab-meta">
-              <span class="hs-dot" [class.off]="sectionWebsiteState(s) !== 'Visible'"></span>{{ sectionWebsiteState(s) }}<ng-container *ngIf="s.items.length"> · {{ s.items.length }} card{{ s.items.length === 1 ? '' : 's' }}</ng-container>
-            </span>
-          </span>
+        <button type="button" class="hs-group-label" (click)="toggleGroup(group.label)"
+                [class.is-collapsed]="isGroupCollapsed(group.label)"
+                [title]="isGroupCollapsed(group.label) ? 'Show ' + group.label : 'Hide ' + group.label">
+          <i class="bi" [ngClass]="isGroupCollapsed(group.label) ? 'bi-chevron-right' : 'bi-chevron-down'"></i>
+          <span>{{ group.label }}</span>
+          <span class="hs-group-count">{{ group.sections.length }}</span>
         </button>
+        <ng-container *ngIf="!isGroupCollapsed(group.label)">
+          <button type="button" *ngFor="let s of group.sections" #railTab class="hs-tab"
+                  [class.active]="s.section_key === activeKey" [class.off]="sectionWebsiteState(s) !== 'Visible'" (click)="select(s.section_key)">
+            <span class="hs-tab-num">{{ sectionNumber(s) }}</span>
+            <span class="hs-tab-icon"><i class="bi" [ngClass]="iconOf(s.section_key)"></i></span>
+            <span class="hs-tab-text">
+              <span class="hs-tab-name">{{ s.name }}</span>
+              <span class="hs-tab-meta">
+                <span class="hs-dot" [class.off]="sectionWebsiteState(s) !== 'Visible'"></span>{{ sectionWebsiteState(s) }}<ng-container *ngIf="s.items.length"> · {{ s.items.length }} card{{ s.items.length === 1 ? '' : 's' }}</ng-container>
+              </span>
+            </span>
+          </button>
+        </ng-container>
+      </div>
+      <div class="hs-rail-empty" *ngIf="sectionQuery.trim() && !railGroups.length">
+        <i class="bi bi-search"></i>
+        <span>No section matches “{{ sectionQuery.trim() }}”.</span>
       </div>
     </aside>
 

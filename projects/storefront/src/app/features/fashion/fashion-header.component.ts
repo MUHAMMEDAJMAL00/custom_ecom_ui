@@ -13,6 +13,9 @@ import { resolveImageUrl } from '../../core/utils/image.util';
 
 /** Width of the hover dropdown; keep in sync with .fh-mega in the stylesheet. */
 const MEGA_WIDTH = 520;
+/** Scroll thresholds with hysteresis, so the header does not shrink/expand repeatedly. */
+const SCROLL_ON = 36;
+const SCROLL_OFF = 12;
 
 /**
  * Fashion template header: utility bar, logo + category search + account/wishlist/cart,
@@ -91,7 +94,7 @@ export class FashionHeaderComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     // Scroll fires constantly: listen outside Angular and only re-enter when the shrink state flips
     this.zone.runOutsideAngular(() => window.addEventListener('scroll', this.onScroll, { passive: true }));
-    this.scrolled = window.scrollY > 24;
+    this.scrolled = window.scrollY > SCROLL_ON;
   }
 
   ngOnDestroy(): void {
@@ -101,7 +104,9 @@ export class FashionHeaderComponent implements OnInit, OnDestroy {
   }
 
   private readonly onScroll = (): void => {
-    const scrolled = window.scrollY > 24;
+    const y = window.scrollY;
+    // Once compact, stay compact until well above the shrink point (and vice versa).
+    const scrolled = this.scrolled ? y > SCROLL_OFF : y > SCROLL_ON;
     if (scrolled !== this.scrolled) this.zone.run(() => (this.scrolled = scrolled));
   };
 

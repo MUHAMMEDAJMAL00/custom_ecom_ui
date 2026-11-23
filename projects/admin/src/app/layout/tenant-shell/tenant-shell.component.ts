@@ -51,6 +51,15 @@ export class TenantShellComponent implements OnInit, OnDestroy {
         .subscribe(() => this.refreshSession()),
     );
 
+    // One browser profile stores one shop session, so signing in to another shop in a
+    // second tab replaces the token this tab uses. Never keep showing the other shop's
+    // data under this shop's URL: go back to this shop's sign-in instead.
+    this.subscriptions.add(
+      fromEvent<StorageEvent>(window, 'storage').subscribe((event) => {
+        if (event.key === 'tenant.session' || event.key === 'tenant.active_slug') this.ensureSessionMatches();
+      }),
+    );
+
     this.subscriptions.add(
       this.router.events
         .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
@@ -64,7 +73,7 @@ export class TenantShellComponent implements OnInit, OnDestroy {
 
   /** Re-reads user, modules and permissions; leaves a screen whose module was switched off. */
   private refreshSession(): void {
-    if (!this.slug) return;
+    if (!this.slug || !this.ensureSessionMatches()) return;
     this.auth.me(this.slug).subscribe({
       next: () => {
         const match = this.router.url.split(/[?#]/)[0].match(/^\/t\/[^/]+\/(.*)$/);
@@ -82,6 +91,15 @@ export class TenantShellComponent implements OnInit, OnDestroy {
 
   toggleSidebar(): void {
     this.sidebarOpen = !this.sidebarOpen;
+  }
+
+  /** False when another tab signed in to a different shop; this tab is sent to its own sign-in. */
+  private ensureSessionMatches(): boolean {
+    if (!this.slug) return true;
+    const session = this.storage.tenantSession;
+    if (session?.tenant.slug === this.slug) return true;
+    void this.router.navigate(['/t', this.slug, 'login']);
+    return false;
   }
 
   logout(): void {

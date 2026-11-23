@@ -1,7 +1,7 @@
 import { storefrontLink } from '../../../../core/utils/shop-url';
 import { TenantAuthService } from '../../../../../core/services/tenant-auth.service';
 import { storefrontLayoutName } from '../../../../../layout/tenant-nav-config';
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, QueryList, ViewChildren } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { environment } from '../../../../../../environments/environment';
 import { ApiService } from '../../../../core/services/api.service';
@@ -174,6 +174,16 @@ export class HomeSectionListComponent implements OnInit {
   savingSection = false;
   reordering = false;
 
+  /** Rail groups can be folded so the long section list stays short. */
+  private readonly collapsedGroups: Record<string, boolean> = {
+    'Optional extras': true,
+    'Fallback & advanced': true,
+  };
+  /** Filter the section rail by name/key. */
+  sectionQuery = '';
+
+  @ViewChildren('railTab') private railTabs?: QueryList<ElementRef<HTMLButtonElement>>;
+
   itemDrawerOpen = false;
   editItemId: number | null = null;
   itemForm: ItemForm = this.emptyItemForm();
@@ -217,7 +227,11 @@ export class HomeSectionListComponent implements OnInit {
       next: (sections) => {
         this.sections = sections;
         this.loading = false;
-        const key = this.activeKey && sections.some((s) => s.section_key === this.activeKey) ? this.activeKey : sections[0]?.section_key;
+        // Prefer the first layout block; the hero lives in the separate fallback group.
+        const firstLayoutKey = this.railGroups[0]?.sections[0]?.section_key;
+        const key = this.activeKey && sections.some((s) => s.section_key === this.activeKey)
+          ? this.activeKey
+          : firstLayoutKey || sections[0]?.section_key;
         // Reloading after a card change keeps unsaved edits to the section copy
         if (!(key === this.activeKey && this.sectionDirty)) this.select(key);
       },
@@ -243,7 +257,8 @@ export class HomeSectionListComponent implements OnInit {
   /** Sidebar groups: layout-only sections, every-page copy, optional extras. */
   get railGroups(): { label: string; sections: HomeSection[] }[] {
     const all = this.sections;
-    return [
+    const query = this.sectionQuery.trim().toLowerCase();
+    const groups = [
       {
         label: `${this.layoutName} home`,
         sections: all.filter((s) => !this.sharedSectionKeys.has(s.section_key)
@@ -263,10 +278,47 @@ export class HomeSectionListComponent implements OnInit {
         sections: all.filter((s) => this.fallbackSectionKeys.has(s.section_key)),
       },
     ].filter((group) => group.sections.length > 0);
+    if (!query) return groups;
+    return groups
+      .map((group) => ({
+        ...group,
+        sections: group.sections.filter((s) => `${s.name} ${s.section_key}`.toLowerCase().includes(query)),
+      }))
+      .filter((group) => group.sections.length > 0);
   }
 
   sectionNumber(section: HomeSection): number {
     return this.sections.indexOf(section) + 1;
+  }
+
+  isGroupCollapsed(label: string): boolean {
+    return !this.sectionQuery.trim() && !!this.collapsedGroups[label];
+  }
+
+  toggleGroup(label: string): void {
+    this.collapsedGroups[label] = !this.collapsedGroups[label];
+  }
+
+  get allGroupsCollapsed(): boolean {
+    return this.railGroups.every((g) => this.isGroupCollapsed(g.label));
+  }
+
+  toggleAllGroups(): void {
+    const collapse = !this.allGroupsCollapsed;
+    for (const group of this.railGroups) {
+      const hasActive = group.sections.some((s) => s.section_key === this.activeKey);
+      this.collapsedGroups[group.label] = collapse && !hasActive;
+    }
+  }
+
+  clearSectionQuery(): void {
+    this.sectionQuery = '';
+  }
+
+  /** Never hide the group that owns the section currently being edited. */
+  private revealGroupFor(key: string): void {
+    const group = this.railGroups.find((g) => g.sections.some((s) => s.section_key === key));
+    if (group) this.collapsedGroups[group.label] = false;
   }
 
   /** A switched-on section can still be absent from the website when it has no source content. */
@@ -398,6 +450,7 @@ export class HomeSectionListComponent implements OnInit {
     if (!key) return;
     if (this.sectionDirty && key !== this.activeKey && !confirm('Discard unsaved changes to this section?')) return;
     this.activeKey = key;
+    this.revealGroupFor(key);
     const s = this.active!;
     this.sectionForm = {
       eyebrow: s.eyebrow || '',
@@ -411,6 +464,15 @@ export class HomeSectionListComponent implements OnInit {
       is_active: s.is_active,
     };
     this.savedForm = JSON.stringify(this.sectionForm);
+    this.scrollActiveIntoView();
+  }
+
+  /** Keep the active section visible in the independently scrolling rail. */
+  private scrollActiveIntoView(): void {
+    setTimeout(() => {
+      const active = this.railTabs?.find((tab) => tab.nativeElement.classList.contains('active'));
+      active?.nativeElement.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
   }
 
   resetSection(): void {

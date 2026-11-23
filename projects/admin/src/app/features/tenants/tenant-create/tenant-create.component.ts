@@ -151,6 +151,13 @@ const PRESETS: { name: string; colors: Record<ColorKey, string> }[] = [
       background: '#fffdf7', text: '#1a1a1a', header: '#ffffff', footer: '#0f0f0f',
     },
   },
+  {
+    name: 'Home & Living',
+    colors: {
+      primary: '#7c5c3a', primary_dark: '#4e3821', tint: '#f0e6d6', soft: '#faf6f1',
+      background: '#faf8f5', text: '#2d1f10', header: '#ffffff', footer: '#3b2a1a',
+    },
+  },
 ];
 
 const COLOR_FIELDS: { key: ColorKey; label: string; hint: string }[] = [
@@ -575,6 +582,14 @@ export class TenantCreateComponent implements OnInit {
     if (layout === 'fashion' && previous !== 'fashion') {
       const rose = this.presets.find((preset) => preset.name === 'Rose Gold');
       if (rose) this.applyPreset(rose);
+    }
+    // Home & Living uses the warm, earthy Nesta palette and rounded buttons
+    if (layout === 'home-living' && previous !== 'home-living') {
+      const home = this.presets.find((preset) => preset.name === 'Home & Living');
+      if (home) {
+        this.applyPreset(home);
+        this.form.patchValue({ button_shape: 'rounded', button_style: 'gradient' });
+      }
     }
   }
 

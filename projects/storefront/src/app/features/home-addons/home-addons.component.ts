@@ -60,6 +60,11 @@ export class HomeAddonsComponent implements OnInit, OnDestroy {
       .sort((a, b) => ((a.s as any).sort_order ?? 0) - ((b.s as any).sort_order ?? 0));
   }
 
+  /** Deal of the Day + Flash Sale share one row when both have something to show. */
+  get sideBySideDealFlash(): boolean {
+    return !!this.sections['deal_countdown'] && !!this.sections['flash_sale'] && this.dealProducts.length > 0;
+  }
+
   get themeVars(): Record<string, string> {
     const t = this.bootstrap?.theme;
     return {

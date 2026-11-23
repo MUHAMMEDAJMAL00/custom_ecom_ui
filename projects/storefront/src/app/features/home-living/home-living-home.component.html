@@ -44,7 +44,7 @@
   <section class="hl-section" *ngIf="newest.length">
     <span class="hl-eyebrow">{{ t('new_arrivals', 'eyebrow', 'Just arrived') }}</span>
     <h2 class="hl-title">{{ t('new_arrivals', 'title', 'Our Newest In') }}</h2>
-    <div class="hl-wide hl-newest" [class.is-single]="newest.length === 1">
+    <div class="hl-wide hl-newest" [class.is-single]="newest.length === 1" [class.is-pair]="newest.length === 2">
       <article *ngFor="let p of newest; let i = index" class="hl-newest__tile" [class.is-big]="i === 0"
                (click)="openProduct(p)" tabindex="0" (keydown.enter)="openProduct(p)">
         <img [src]="img(p.image_url)" [alt]="p.name" loading="lazy" />
@@ -66,7 +66,7 @@
     <span class="hl-eyebrow">{{ t('most_loved', 'eyebrow', 'Most loved') }}</span>
     <h2 class="hl-title">{{ t('most_loved', 'title', 'Shop Our Bestsellers') }}</h2>
     <div class="hl-wide">
-      <div class="hl-best">
+      <div class="hl-best" [class.is-pair]="bestShown.length === 2">
         <article *ngFor="let p of bestShown" class="hl-best__card" (click)="openProduct(p)" tabindex="0" (keydown.enter)="openProduct(p)">
           <div class="hl-best__img">
             <img [src]="img(p.image_url)" [alt]="p.name" loading="lazy" />
@@ -139,7 +139,7 @@
       </a>
     </div>
 
-    <div class="hl-shell hl-cats">
+    <div class="hl-shell hl-cats" [class.is-pair]="catTiles.length === 2">
       <a *ngFor="let c of catTiles; let i = index" class="hl-cats__tile" (click)="openCategory(c)" role="link" tabindex="0" (keydown.enter)="openCategory(c)">
         <img *ngIf="c.image_url" [src]="img(c.image_url)" [alt]="c.name" loading="lazy" />
         <span class="hl-cats__veil"></span>

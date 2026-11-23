@@ -1,8 +1,13 @@
 // Neutral styling that takes the shop's theme colours, so it sits well in any layout.
 :host { display: block; }
-.ad-wrap { color: var(--ad-text); padding: 8px 0 48px; }
+.ad-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  color: var(--ad-text);
+  padding: 0 0 24px;
+}
 .ad-shell { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
-.ad-sec { padding-top: 40px; }
+.ad-sec { grid-column: 1 / -1; padding-top: 24px; }
 a[role='link'], [tabindex='0'] { cursor: pointer; }
 
 .ad-head {
@@ -73,9 +78,9 @@ a[role='link'], [tabindex='0'] { cursor: pointer; }
 .ad-promo__eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
 
 /* ── Deal of the day ─────────────────────────────────────────── */
-.ad-deal { padding: 26px; border-radius: 20px; background: var(--ad-tint); }
+.ad-deal { padding: 20px; border-radius: 18px; background: var(--ad-tint); }
 .ad-deal__head {
-  display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 20px;
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px;
   > div:first-child { flex: 1; min-width: 200px; }
   h2 { margin: 0; font-size: 1.45rem; font-weight: 700; i { color: var(--ad-primary); } }
   p { margin: 4px 0 0; font-size: 14px; color: #6b6b6b; }
@@ -87,6 +92,8 @@ a[role='link'], [tabindex='0'] { cursor: pointer; }
 }
 .ad-clock__label { margin-right: 6px; font-size: 13px; font-weight: 600; color: #6b6b6b; }
 .ad-deal__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.ad-deal__grid.is-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ad-deal__grid.is-pair .ad-card__img { aspect-ratio: 4 / 3; }
 .ad-card {
   background: #fff; border-radius: 14px; overflow: hidden; padding-bottom: 14px; transition: box-shadow .2s, transform .2s;
   &:hover { box-shadow: 0 12px 28px rgba(0,0,0,.08); transform: translateY(-3px); }
@@ -120,9 +127,11 @@ a[role='link'], [tabindex='0'] { cursor: pointer; }
 .ad-flash__art { align-self: stretch; img { width: 100%; height: 100%; object-fit: cover; display: block; } }
 
 /* ── Category showcase ───────────────────────────────────────── */
-.ad-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
+.ad-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.ad-cats.is-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ad-cats.is-pair .ad-cat__img { width: clamp(120px, 45%, 200px); height: auto; aspect-ratio: 1; }
 .ad-cat {
-  display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 18px 12px 16px; border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 10px 10px; border-radius: 16px;
   text-decoration: none; color: var(--ad-text); transition: transform .2s, box-shadow .2s;
   &:hover { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(0,0,0,.08); }
 }
@@ -135,8 +144,8 @@ a[role='link'], [tabindex='0'] { cursor: pointer; }
 
 /* ── Brand showcase ──────────────────────────────────────────── */
 .ad-brands {
-  display: grid; grid-template-columns: 1fr 1.6fr; align-items: center; gap: 32px;
-  padding: 34px 38px; border-radius: 20px; background: var(--ad-tint);
+  display: grid; grid-template-columns: 1fr 1.6fr; align-items: center; gap: 22px;
+  padding: 22px 26px; border-radius: 18px; background: var(--ad-tint);
 }
 .ad-brands__copy {
   display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
@@ -144,12 +153,43 @@ a[role='link'], [tabindex='0'] { cursor: pointer; }
   p { margin: 0 0 6px; color: #5f5f5f; }
 }
 .ad-brands__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+.ad-brands__grid.is-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ad-brands__grid.is-pair .ad-brand { height: 100px; }
 .ad-brand {
   display: grid; place-items: center; height: 76px; padding: 10px 14px; border-radius: 14px; background: #fff;
   text-decoration: none; color: var(--ad-text); font-weight: 700; font-size: 15px; text-align: center;
   box-shadow: 0 2px 8px rgba(0,0,0,.04); transition: transform .2s, box-shadow .2s;
   img { max-width: 100%; max-height: 100%; object-fit: contain; }
   &:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(0,0,0,.08); }
+}
+
+/* ── Deal of the day + Flash sale share a row ────────────────── */
+@media (min-width: 1100px) {
+  .ad-wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-sec.is-half { grid-column: span 1; display: flex; }
+  .ad-sec.is-half .ad-shell { flex: 1; min-width: 0; padding: 0 16px; }
+  .ad-sec.is-half .ad-deal,
+  .ad-sec.is-half .ad-flash { height: 100%; }
+
+  .ad-sec.is-half .ad-deal { padding: 18px; }
+  .ad-sec.is-half .ad-deal__head { gap: 10px; margin-bottom: 12px; align-items: flex-start; }
+  .ad-sec.is-half .ad-deal__head > div:first-child { flex-basis: 100%; min-width: 0; }
+  .ad-sec.is-half .ad-deal h2 { font-size: 1.2rem; }
+  .ad-sec.is-half .ad-deal p { font-size: 13px; }
+  .ad-sec.is-half .ad-clock b { min-width: 34px; height: 34px; font-size: 15px; }
+  .ad-sec.is-half .ad-deal__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+  .ad-sec.is-half .ad-flash {
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: 0;
+    padding: 18px;
+    gap: 12px;
+  }
+  .ad-sec.is-half .ad-flash__copy { padding: 0; gap: 8px; }
+  .ad-sec.is-half .ad-flash__copy h2 { font-size: 1.55rem; }
+  .ad-sec.is-half .ad-flash__art { display: none; }
+  .ad-sec.is-half .ad-flash__timer div { min-width: 50px; padding: 10px 7px; }
+  .ad-sec.is-half .ad-flash__timer b { font-size: 1.45rem; }
 }
 
 /* ── Responsive ──────────────────────────────────────────────── */

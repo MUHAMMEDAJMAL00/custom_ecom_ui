@@ -10,6 +10,11 @@
   background: var(--bg-page);
 }
 
+/* The Fashion header shrinks on scroll; scroll anchoring would otherwise adjust scrollY
+   after that height change and make the header flip between compact/full continuously. */
+.fo,
+.fo * { overflow-anchor: none; }
+
 h1 { font-weight: 800; letter-spacing: -0.01em; line-height: 1.05; }
 h2 { font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; }
 
