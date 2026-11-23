@@ -9,9 +9,9 @@
         Shops
       </a>
       <div class="head-title">
-        <span class="avatar">{{ (tenant?.name || '?').charAt(0).toUpperCase() }}</span>
+        <span class="avatar">{{ tenantInitial }}</span>
         <div>
-          <h2>{{ tenant ? tenant.name : 'Edit shop' }}</h2>
+          <h2>{{ tenant ? tenantLabel : 'Edit shop' }}</h2>
           <p *ngIf="tenant">
             <code>{{ tenant.slug }}</code>
             <span class="status" [class.is-active]="tenant.status === 'active'">{{ tenant.status }}</span>
@@ -21,6 +21,9 @@
     </div>
     <div class="head-actions" *ngIf="tenant">
       <a class="btn-ghost" [href]="storefrontUrl" target="_blank" rel="noopener">View storefront ↗</a>
+      <button class="btn-ghost" type="button" *ngIf="canEditProfile" [disabled]="inviteBusy" (click)="resendOwnerInvite()">
+        <i class="bi bi-envelope-paper"></i> {{ inviteBusy ? 'Creating invite…' : 'Owner invite' }}
+      </button>
       <a class="btn-ghost" [routerLink]="['/platform/tenants', tenant.id, 'domains']">Domains</a>
       <button
         class="btn-ghost is-danger"
@@ -46,6 +49,37 @@
 
   <div class="read-only-note" *ngIf="!loading && tenant && !canEditProfile && !canEditModules">
     Read-only access. You can view this shop, but your role cannot change its profile or modules.
+  </div>
+
+  <div class="alert is-error" *ngIf="!loading && tenant && provisioningError && !provisioningFailed">{{ provisioningError }}</div>
+
+  <div class="provisioning-alert" *ngIf="!loading && tenant && provisioningFailed" role="alert">
+    <div class="provisioning-alert__icon"><i class="bi bi-exclamation-octagon"></i></div>
+    <div class="provisioning-alert__copy">
+      <strong>Shop setup failed at “{{ provisioningStep }}”.</strong>
+      <p>{{ tenant.provisioning?.error || 'The setup run did not finish.' }}</p>
+      <p class="is-error" *ngIf="provisioningError">{{ provisioningError }}</p>
+      <p *ngIf="!canRetryProvisioning">Your role cannot retry provisioning. Ask the Super Admin to retry it.</p>
+      <div class="provisioning-alert__invite" *ngIf="inviteUrl">
+        <span>Owner invite:</span>
+        <a [href]="inviteUrl" target="_blank" rel="noopener">{{ inviteUrl }}</a>
+      </div>
+      <button class="btn-ghost is-success" type="button" *ngIf="canRetryProvisioning" [disabled]="provisioningBusy" (click)="retryProvisioning()">
+        <i class="bi bi-arrow-clockwise"></i>
+        {{ provisioningBusy ? 'Retrying setup…' : 'Retry shop setup' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="provisioning-alert is-success" *ngIf="!loading && tenant && inviteUrl && !provisioningFailed" role="status">
+    <div class="provisioning-alert__icon"><i class="bi bi-check2-circle"></i></div>
+    <div class="provisioning-alert__copy">
+      <strong>Shop setup completed. Owner invite is ready.</strong>
+      <div class="provisioning-alert__invite">
+        <span>Invite link:</span>
+        <a [href]="inviteUrl" target="_blank" rel="noopener">{{ inviteUrl }}</a>
+      </div>
+    </div>
   </div>
 
   <form class="layout" [formGroup]="form" (ngSubmit)="save()" *ngIf="!loading && tenant">
@@ -130,38 +164,199 @@
         </div>
       </section>
 
-      <!-- 4. Branding -->
-      <section class="card" id="sec-branding">
+      <!-- 4. Design: layout cards + theme -->
+      <section class="card" id="sec-design">
         <div class="card-head">
           <span class="step">4</span>
           <div>
-            <h3>Storefront &amp; branding</h3>
-            <p>Layout template and the images used in the shop header and browser tab.</p>
+            <h3>Design</h3>
+            <p>Layout template, theme colours and button style for the storefront.</p>
           </div>
         </div>
-        <div class="grid cols-2">
-          <div class="field">
-            <label for="layout_template">Layout template</label>
-            <select id="layout_template" formControlName="layout_template">
-              <option *ngFor="let layout of layouts" [value]="layout.value">{{ layout.label }}</option>
-            </select>
-          </div>
+
+        <!-- Layout cards -->
+        <div class="layout-grid">
+          <button type="button" class="layout-card" *ngFor="let layout of layouts"
+            [class.is-selected]="form.controls.layout_template.value === layout.key"
+            (click)="setLayout(layout.key)">
+            <span class="layout-thumb"
+              [class.electro]="layout.key === 'electro'"
+              [class.fashion]="layout.key === 'fashion'"
+              [class.home-living]="layout.key === 'home-living'"
+              [class.minimal]="layout.key === 'minimal'"
+              [class.grocery]="layout.key === 'grocery'">
+              <span class="thumb-head"></span>
+              <span class="thumb-hero"></span>
+              <span class="thumb-row"><i></i><i></i><i></i></span>
+            </span>
+            <span class="layout-copy">
+              <strong>{{ layout.name }}</strong>
+              <small>{{ layout.text }}</small>
+            </span>
+            <span class="layout-tick" *ngIf="form.controls.layout_template.value === layout.key">✓</span>
+          </button>
+        </div>
+
+        <!-- Logo / favicon -->
+        <div class="grid cols-2" style="margin-bottom: 16px;">
           <div class="field">
             <label for="logo_url">Logo URL <span>optional</span></label>
             <div class="with-preview">
               <input id="logo_url" type="text" formControlName="logo_url" placeholder="https://cdn.shop.com/logo.png" />
-              <span class="preview">
-                <img *ngIf="form.controls.logo_url.value" [src]="form.controls.logo_url.value" alt="" />
-              </span>
+              <span class="preview"><img *ngIf="form.controls.logo_url.value" [src]="form.controls.logo_url.value" alt="" /></span>
             </div>
           </div>
           <div class="field">
             <label for="favicon_url">Favicon URL <span>optional</span></label>
             <div class="with-preview">
               <input id="favicon_url" type="text" formControlName="favicon_url" placeholder="https://cdn.shop.com/favicon.png" />
-              <span class="preview">
-                <img *ngIf="form.controls.favicon_url.value" [src]="form.controls.favicon_url.value" alt="" />
-              </span>
+              <span class="preview"><img *ngIf="form.controls.favicon_url.value" [src]="form.controls.favicon_url.value" alt="" /></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Theme: presets + colors + button shape/style + live preview -->
+        <div class="design-grid">
+          <div class="design-form">
+            <div class="subhead"><h4>Preset palettes</h4><p>Start from a ready-made combination.</p></div>
+            <div class="preset-row">
+              <button type="button" class="preset" *ngFor="let preset of presets" (click)="applyPreset(preset)">
+                <span class="preset-swatch">
+                  <i [style.background]="preset.colors.primary"></i>
+                  <i [style.background]="preset.colors.primary_dark"></i>
+                  <i [style.background]="preset.colors.tint"></i>
+                </span>
+                {{ preset.name }}
+              </button>
+            </div>
+
+            <div class="subhead"><h4>Colours</h4><p>Every value is a hex colour.</p></div>
+            <div class="color-grid">
+              <label class="color-field" *ngFor="let field of colorFields">
+                <span class="color-label">{{ field.label }}</span>
+                <span class="color-input">
+                  <input type="color" [formControl]="themeForm.controls[field.key]" />
+                  <code>{{ themeForm.controls[field.key].value }}</code>
+                </span>
+                <small>{{ field.hint }}</small>
+              </label>
+            </div>
+
+            <div class="shape-grid">
+              <div class="subhead"><h4>Button shape</h4></div>
+              <div class="segment-row">
+                <button type="button" class="segment"
+                  *ngFor="let shape of ['pill', 'rounded', 'square']"
+                  [class.is-selected]="themeForm.controls.button_shape.value === shape"
+                  (click)="themeForm.controls.button_shape.setValue($any(shape)); themeForm.markAsDirty()">
+                  {{ shape }}
+                </button>
+              </div>
+              <div class="subhead"><h4>Button style</h4></div>
+              <div class="segment-row">
+                <button type="button" class="segment"
+                  *ngFor="let style of ['gradient', 'solid', 'outline']"
+                  [class.is-selected]="themeForm.controls.button_style.value === style"
+                  (click)="themeForm.controls.button_style.setValue($any(style)); themeForm.markAsDirty()">
+                  {{ style }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="preview-wrap">
+            <div class="preview-label">
+              <span>Live preview</span>
+              <span>{{ layoutName(form.controls.layout_template.value) }}</span>
+            </div>
+
+            <!-- Electro preview -->
+            <div class="preview ex" [ngStyle]="previewVars" *ngIf="form.controls.layout_template.value === 'electro'">
+              <div class="ex-top"><span>Free delivery ₹999+</span><span>Track · Help</span></div>
+              <div class="ex-main"><span class="ex-logo">⚡</span><strong class="ex-name">{{ tenantLabel }}</strong><span class="ex-search"><span>All categories</span></span></div>
+              <div class="ex-cats"><span class="ex-all">All categories</span><span>Mobiles</span><span>Laptops</span><span class="ex-deal">Deals</span></div>
+              <div class="ex-hero">
+                <div class="ex-slide" [style.background-image]="'url(' + demoImg('photo-1498049794561-7780e7231661') + ')'">
+                  <span class="ex-tag">Mega sale</span><strong>Up to 40% off on top tech</strong><span class="ex-btn">Shop now</span>
+                </div>
+              </div>
+              <div class="ex-title">⚡ Deals of the Day</div>
+              <div class="ex-products">
+                <div class="ex-product" *ngFor="let p of electroProducts">
+                  <span class="ex-img" [style.background-image]="'url(' + p.image + ')'"><em>{{ p.off }}</em></span>
+                  <small>{{ p.brand }}</small><strong>{{ p.name }}</strong><b>{{ p.price }}</b>
+                </div>
+              </div>
+              <div class="ex-footer">© {{ tenantLabel }}</div>
+            </div>
+
+            <!-- Fashion preview -->
+            <div class="preview fx" [ngStyle]="previewVars" *ngIf="form.controls.layout_template.value === 'fashion'">
+              <div class="ex-top"><span>Free delivery ₹999+</span><span>Track · Help</span></div>
+              <div class="ex-main"><span class="ex-logo">🌸</span><strong class="ex-name">{{ tenantLabel }}</strong></div>
+              <div class="ex-cats"><span>Dresses</span><span>Tops</span><span>Ethnic</span><span class="ex-deal">New in</span></div>
+              <div class="ex-hero">
+                <div class="ex-slide" [style.background-image]="'url(' + demoImg('photo-1490481651871-ab68de25d43d') + ')'">
+                  <span class="ex-tag">New season</span><strong>Dresses for every occasion</strong><span class="ex-btn">Shop now</span>
+                </div>
+              </div>
+              <div class="ex-title">⭐ Style of the Week</div>
+              <div class="ex-products">
+                <div class="ex-product" *ngFor="let p of fashionProducts">
+                  <span class="ex-img" [style.background-image]="'url(' + p.image + ')'"><em>{{ p.off }}</em></span>
+                  <small>{{ p.brand }}</small><strong>{{ p.name }}</strong><b>{{ p.price }}</b>
+                </div>
+              </div>
+              <div class="ex-footer">© {{ tenantLabel }}</div>
+            </div>
+
+            <!-- Classic / Default preview -->
+            <div class="preview mx" [ngStyle]="previewVars" *ngIf="form.controls.layout_template.value === 'classic' || form.controls.layout_template.value === 'default'">
+              <div class="mx-topbar"><span>Free delivery ₹999+</span><span>Track · Login</span></div>
+              <div class="mx-header">
+                <div class="mx-logo"><span class="mx-logo-name">{{ tenantLabel }}</span></div>
+                <nav class="mx-hnav"><span class="mx-hlink mx-hlink--on">Home</span><span class="mx-hlink">Products</span><span class="mx-hlink">Brands</span></nav>
+                <div class="mx-hactions"><span class="mx-hcta">Login</span></div>
+              </div>
+              <div class="mx-hero">
+                <div class="mx-hcopy">
+                  <span class="mx-heyebrow">{{ classicHero.eyebrow }}</span>
+                  <strong>{{ classicHero.title }}<br/>{{ classicHero.titleLine2 }}</strong>
+                  <span class="mx-hpill">{{ classicHero.cta }} →</span>
+                </div>
+                <img class="mx-hmodel" [src]="classicHero.model" alt="" />
+              </div>
+              <div class="mx-sechead"><span>Shop By Category</span><span>View All →</span></div>
+              <div class="mx-catgrid">
+                <div class="mx-catitem" *ngFor="let cat of classicCategories">
+                  <span class="mx-catcircle"><img [src]="cat.image" [alt]="cat.name" /></span>
+                  <small>{{ cat.name }}</small>
+                </div>
+              </div>
+              <div class="mx-prodgrid">
+                <div class="mx-prodcard" *ngFor="let p of classicProducts">
+                  <span class="mx-prodimg"><img [src]="p.image" [alt]="p.name" /></span>
+                  <strong>{{ p.name }}</strong><b>{{ p.price }}</b>
+                </div>
+              </div>
+              <div class="mx-footer">© {{ tenantLabel }}</div>
+            </div>
+
+            <!-- Generic preview for all other layouts -->
+            <div class="preview gx" [ngStyle]="previewVars" *ngIf="!['electro','fashion','classic','default'].includes(form.controls.layout_template.value)">
+              <div class="gx-header"><span class="gx-logo">{{ tenantLabel }}</span><span class="gx-nav">Home · Products · About</span></div>
+              <div class="gx-hero">
+                <span class="gx-eyebrow">{{ layoutName(form.controls.layout_template.value) }}</span>
+                <strong>{{ tenantLabel }}</strong>
+                <span class="gx-btn">Shop now</span>
+              </div>
+              <div class="gx-products">
+                <div class="gx-product" *ngFor="let p of classicProducts">
+                  <span class="gx-img"><img [src]="p.image" [alt]="p.name" /></span>
+                  <strong>{{ p.name }}</strong><b>{{ p.price }}</b>
+                </div>
+              </div>
+              <div class="gx-footer">© {{ tenantLabel }}</div>
             </div>
           </div>
         </div>

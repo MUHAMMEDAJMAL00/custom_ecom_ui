@@ -1,0 +1,171 @@
+<header class="fh" [class.is-scrolled]="scrolled">
+  <!-- Utility bar -->
+  @if (!noAnnounce) {
+  <div class="fh-top">
+    <div class="fh-container fh-top__inner">
+      <span>@if (announceText) {<i class="bi bi-truck"></i> {{ announceText }} }</span>
+      <nav class="fh-top__links">
+        @if (announceLinkLabel) {
+          <a (click)="openAnnounceLink()" tabindex="0" role="link" (keydown.enter)="openAnnounceLink()"><i class="bi bi-box-seam"></i> {{ announceLinkLabel }}</a>
+        }
+        <a (click)="go(['/pages', 'about'])" tabindex="0" role="link" (keydown.enter)="go(['/pages', 'about'])"><i class="bi bi-info-circle"></i> About us</a>
+        @if (bootstrap.tenant.phone) {
+          <a [href]="'tel:' + bootstrap.tenant.phone"><i class="bi bi-telephone"></i> {{ bootstrap.tenant.phone }}</a>
+        }
+      </nav>
+    </div>
+  </div>
+  }
+
+  <!-- Main bar -->
+  <div class="fh-main">
+    <div class="fh-container fh-main__inner">
+      <button type="button" class="fh-icon fh-burger" aria-label="Open menu" (click)="menuOpen = true"><i class="bi bi-list"></i></button>
+
+      <a class="fh-logo" (click)="go(['/'])" [attr.aria-label]="shopName + ' home'" tabindex="0" role="link" (keydown.enter)="go(['/'])">
+        @if (bootstrap.tenant.logo_url) {
+          <img [src]="logoUrl" [alt]="shopName" />
+        } @else {
+          <span class="fh-logo__mark"><i class="bi bi-flower2"></i></span>
+          <span class="fh-logo__name">{{ shopName }}</span>
+        }
+      </a>
+
+      <form class="fh-search" (submit)="search(); $event.preventDefault()">
+        <select name="cat" [(ngModel)]="searchCategory" aria-label="Category">
+          <option value="">All categories</option>
+          @for (c of categories; track c.id) {
+            <option [value]="c.slug">{{ c.name }}</option>
+          }
+        </select>
+        <input type="search" name="q" [(ngModel)]="searchTerm" placeholder="Search for dresses, tops, ethnic wear…" />
+        <button type="submit" aria-label="Search"><i class="bi bi-search"></i></button>
+      </form>
+
+      <div class="fh-actions">
+        <a class="fh-action" (click)="account()" tabindex="0" role="link" (keydown.enter)="account()">
+          <i class="bi bi-person"></i>
+          <span><small>{{ auth.isLoggedIn ? 'Hello' : 'Sign in' }}</small><strong>{{ auth.isLoggedIn ? (auth.user?.name || 'Account') : 'Account' }}</strong></span>
+        </a>
+        @if (wishlistEnabled) {
+          <a class="fh-icon" title="Wishlist" (click)="go(['/wishlist'])" tabindex="0" role="link" (keydown.enter)="go(['/wishlist'])">
+            <i class="bi bi-heart"></i>
+            @if (wishlist.count$ | async; as n) { <span class="fh-badge">{{ n }}</span> }
+          </a>
+        }
+        <a class="fh-icon" title="Cart" (click)="go(['/cart'])" tabindex="0" role="link" (keydown.enter)="go(['/cart'])">
+          <i class="bi bi-cart3"></i>
+          @if (cart.count$ | async; as n) { <span class="fh-badge">{{ n }}</span> }
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category bar -->
+  <div class="fh-cats">
+    <div class="fh-container fh-cats__inner">
+      <div class="fh-all" (mouseenter)="allOpen = true; closeCatMenu()" (mouseleave)="allOpen = false">
+        <button type="button" class="fh-all__btn" (click)="allOpen = !allOpen" [attr.aria-expanded]="allOpen">
+          <i class="bi bi-grid-3x3-gap-fill"></i> All categories <i class="bi bi-chevron-down"></i>
+        </button>
+        @if (allOpen) {
+          <div class="fh-all__menu">
+            @for (c of categories; track c.id) {
+              <div class="fh-all__item">
+                <a (click)="openCategory(c)" tabindex="0" role="link" (keydown.enter)="openCategory(c)">{{ c.name }} @if (c.children.length) { <i class="bi bi-chevron-right"></i> }</a>
+                @if (c.children.length) {
+                  <div class="fh-all__sub">
+                    @for (child of c.children; track child.id) {
+                      <a (click)="openCategory(child)" tabindex="0" role="link" (keydown.enter)="openCategory(child)">{{ child.name }}</a>
+                    }
+                  </div>
+                }
+              </div>
+            }
+            <a class="fh-all__all" (click)="go(['/catalog'])" tabindex="0" role="link" (keydown.enter)="go(['/catalog'])">Browse all products <i class="bi bi-arrow-right"></i></a>
+          </div>
+        }
+      </div>
+      <nav class="fh-cats__links">
+        @for (c of topCategories; track c.id) {
+          <a
+            [class.on]="isActive(c) || hoverCat?.id === c.id"
+            (click)="openCategory(c)"
+            (mouseenter)="openCatMenu(c, $event)"
+            (mouseleave)="scheduleCatClose()"
+           tabindex="0" role="link" (keydown.enter)="openCategory(c)">
+            {{ c.name }} <i class="bi bi-chevron-down fh-cats__caret"></i>
+          </a>
+        }
+      </nav>
+
+      <!-- Hover dropdown for the category under the pointer: sub-categories + a few of its products -->
+      @if (hoverCat; as hc) {
+        <div class="fh-mega" [style.left.px]="megaLeft" (mouseenter)="cancelCatClose()" (mouseleave)="scheduleCatClose()">
+          @if (hc.children.length) {
+            <div class="fh-mega__subs">
+              <span class="fh-mega__title">{{ hc.name }}</span>
+              @for (child of hc.children; track child.id) {
+                <a (click)="openCategory(child)" tabindex="0" role="link" (keydown.enter)="openCategory(child)"><i class="bi bi-chevron-right"></i> {{ child.name }}</a>
+              }
+            </div>
+          }
+          <div class="fh-mega__products">
+            <span class="fh-mega__title">New in {{ hc.name }}</span>
+            @if (catProducts[hc.slug]; as list) {
+              @for (p of list; track p.id) {
+                <a class="fh-mega__product" (click)="openProduct(p)" tabindex="0" role="link" (keydown.enter)="openProduct(p)">
+                  <img [src]="productImage(p)" [alt]="p.name" loading="lazy" />
+                  <span>
+                    <strong>{{ p.name }}</strong>
+                    <small>{{ p.selling_price | currency: bootstrap.tenant.currency || 'INR' : 'symbol' : '1.0-0' }}</small>
+                  </span>
+                </a>
+              } @empty {
+                <p class="fh-mega__empty">No products yet.</p>
+              }
+            } @else {
+              <p class="fh-mega__empty">Loading…</p>
+            }
+          </div>
+          <a class="fh-mega__all" (click)="openCategory(hc)" tabindex="0" role="link" (keydown.enter)="openCategory(hc)">Shop all {{ hc.name }} <i class="bi bi-arrow-right"></i></a>
+        </div>
+      }
+      <div class="fh-cats__right">
+        @if (brandsEnabled) {
+          <a (click)="go(['/catalog', 'brands'])" tabindex="0" role="link" (keydown.enter)="go(['/catalog', 'brands'])"><i class="bi bi-award"></i> Labels</a>
+        }
+        <a class="fh-deals" (click)="newIn()" tabindex="0" role="link" (keydown.enter)="newIn()"><i class="bi bi-stars"></i> New in</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile drawer -->
+@if (menuOpen) {
+  <div class="fh-scrim" (click)="menuOpen = false"></div>
+  <aside class="fh-drawer" aria-label="Menu">
+    <div class="fh-drawer__head">
+      <strong>{{ shopName }}</strong>
+      <button type="button" class="fh-icon" aria-label="Close" (click)="menuOpen = false"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <a class="fh-drawer__link" (click)="go(['/'])" tabindex="0" role="link" (keydown.enter)="go(['/'])"><i class="bi bi-house"></i> Home</a>
+    <a class="fh-drawer__link" (click)="go(['/catalog'])" tabindex="0" role="link" (keydown.enter)="go(['/catalog'])"><i class="bi bi-grid"></i> All products</a>
+    <div class="fh-drawer__caption">Categories</div>
+    @for (c of categories; track c.id) {
+      <div class="fh-drawer__link" (click)="c.children.length ? (openParent = openParent === c.id ? null : c.id) : openCategory(c)">
+        {{ c.name }}
+        @if (c.children.length) { <i class="bi" [class.bi-chevron-down]="openParent !== c.id" [class.bi-chevron-up]="openParent === c.id"></i> }
+      </div>
+      @if (openParent === c.id) {
+        <a class="fh-drawer__link is-child" (click)="openCategory(c)" tabindex="0" role="link" (keydown.enter)="openCategory(c)">All {{ c.name }}</a>
+        @for (child of c.children; track child.id) {
+          <a class="fh-drawer__link is-child" (click)="openCategory(child)" tabindex="0" role="link" (keydown.enter)="openCategory(child)">{{ child.name }}</a>
+        }
+      }
+    }
+    <div class="fh-drawer__caption">Account</div>
+    <a class="fh-drawer__link" (click)="account()" tabindex="0" role="link" (keydown.enter)="account()"><i class="bi bi-person"></i> {{ auth.isLoggedIn ? 'My account' : 'Sign in' }}</a>
+    <a class="fh-drawer__link" (click)="go(['/my-orders'])" tabindex="0" role="link" (keydown.enter)="go(['/my-orders'])"><i class="bi bi-box-seam"></i> My orders</a>
+  </aside>
+}

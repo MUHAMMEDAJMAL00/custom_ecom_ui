@@ -13,4 +13,12 @@ export class SettingsService {
   set(data: { config_key: string; config_value: string; data_type: string }): Observable<void> {
     return this.api.post<void>('/config', data).pipe(map(() => undefined));
   }
+
+  getSection<T = any>(key: string): Observable<T> {
+    return this.api.get<T>(`/settings/${key}`).pipe(map((r) => r.data));
+  }
+
+  saveSection<T = any>(key: string, body: unknown): Observable<T> {
+    return this.api.put<T>(`/settings/${key}`, body).pipe(map((r) => r.data));
+  }
 }

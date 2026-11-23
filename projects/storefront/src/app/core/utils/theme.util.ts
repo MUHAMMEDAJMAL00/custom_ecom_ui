@@ -56,5 +56,12 @@ export function applyClassicTheme(t: StoreTheme): void {
   set('--shadow', `0 6px 20px ${rgba(t.primary_dark, 0.12)}`);
   set('--shadow-lg', `0 14px 40px ${rgba(t.primary_dark, 0.18)}`);
   set('--btn-radius', RADIUS[t.button_shape] || RADIUS['pill']);
+  // Main buttons of every layout: fill, text and border from the button style
+  const outline = t.button_style === 'outline';
+  set('--btn-bg', outline ? 'transparent' : solid ? t.primary : `linear-gradient(135deg, ${t.primary} 0%, ${t.primary_dark} 100%)`);
+  set('--btn-bg-hover', outline ? t.primary : solid ? t.primary_dark : `linear-gradient(135deg, ${shade(t.primary, -0.12)} 0%, ${shade(t.primary_dark, -0.15)} 100%)`);
+  set('--btn-text', outline ? t.primary : '#ffffff');
+  set('--btn-text-hover', '#ffffff');
+  set('--btn-border', t.primary);
   root.dataset['btnStyle'] = t.button_style;
 }

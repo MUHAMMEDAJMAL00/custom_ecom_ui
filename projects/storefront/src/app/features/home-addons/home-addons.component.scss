@@ -1,0 +1,172 @@
+// Neutral styling that takes the shop's theme colours, so it sits well in any layout.
+:host { display: block; }
+.ad-wrap { color: var(--ad-text); padding: 8px 0 48px; }
+.ad-shell { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+.ad-sec { padding-top: 40px; }
+a[role='link'], [tabindex='0'] { cursor: pointer; }
+
+.ad-head {
+  margin-bottom: 18px;
+  h2 { margin: 0; font-size: 1.45rem; font-weight: 700; letter-spacing: -.01em; }
+  p { margin: 4px 0 0; color: #6b6b6b; font-size: 14px; }
+  &--center { text-align: center; }
+}
+
+.ad-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 22px; border: none; border-radius: 999px;
+  background: var(--ad-primary); color: #fff; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none;
+  transition: filter .15s, transform .15s;
+  &:hover { filter: brightness(.92); transform: translateY(-1px); }
+  &--light { background: #fff; color: var(--ad-primary); }
+  &--sm { padding: 7px 16px; font-size: 12.5px; }
+}
+.ad-chip {
+  display: inline-block; padding: 5px 12px; border-radius: 999px;
+  background: rgba(255,255,255,.2); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+}
+.ad-link { display: inline-flex; align-items: center; gap: 6px; color: var(--ad-primary); font-size: 14px; font-weight: 600; text-decoration: none; }
+
+/* ── Sale banner ─────────────────────────────────────────────── */
+.ad-sale {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center;
+  min-height: 300px; border-radius: 20px;
+  background: radial-gradient(circle at 80% 20%, rgba(255,255,255,.18), transparent 45%), linear-gradient(135deg, var(--ad-primary), var(--ad-dark));
+  color: #fff;
+}
+.ad-sale__copy { padding: 40px 44px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.ad-sale__big { font-size: clamp(2.4rem, 5vw, 4.2rem); font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+.ad-sale__title { margin: 0; font-size: 1.35rem; font-weight: 600; }
+.ad-sale__text { margin: 0 0 6px; opacity: .9; }
+.ad-sale__art { height: 100%; img { width: 100%; height: 100%; object-fit: cover; display: block; } }
+.ad-perks {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px;
+}
+.ad-perk {
+  display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 14px; background: var(--ad-tint);
+  i { font-size: 20px; color: var(--ad-primary); }
+  strong { display: block; font-size: 13.5px; }
+  small { display: block; font-size: 12px; color: #6b6b6b; }
+}
+
+/* ── Promo grid ──────────────────────────────────────────────── */
+.ad-promo {
+  display: grid; grid-template-columns: 1.5fr 1fr; grid-template-rows: 1fr 1fr; gap: 16px; height: 420px;
+  &[data-count='1'] { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+  &[data-count='2'] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+}
+.ad-promo__tile {
+  position: relative; overflow: hidden; border-radius: 18px; background: var(--ad-tint);
+  &.is-main { grid-row: span 2; }
+  img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
+  &::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.5), rgba(0,0,0,0) 65%); }
+  &:hover img { transform: scale(1.04); }
+}
+.ad-promo[data-count='2'] .ad-promo__tile.is-main { grid-row: auto; }
+.ad-promo__copy {
+  position: absolute; left: 26px; bottom: 24px; right: 26px; z-index: 1;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; color: #fff;
+  strong { font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
+  small { font-size: 13.5px; opacity: .9; margin-bottom: 6px; }
+}
+.ad-promo__tile.is-main .ad-promo__copy strong { font-size: 2rem; }
+.ad-promo__eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
+
+/* ── Deal of the day ─────────────────────────────────────────── */
+.ad-deal { padding: 26px; border-radius: 20px; background: var(--ad-tint); }
+.ad-deal__head {
+  display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 20px;
+  > div:first-child { flex: 1; min-width: 200px; }
+  h2 { margin: 0; font-size: 1.45rem; font-weight: 700; i { color: var(--ad-primary); } }
+  p { margin: 4px 0 0; font-size: 14px; color: #6b6b6b; }
+}
+.ad-clock {
+  display: flex; align-items: center; gap: 5px;
+  b { display: grid; place-items: center; min-width: 40px; height: 40px; border-radius: 10px; background: var(--ad-primary); color: #fff; font-size: 17px; }
+  i { font-style: normal; font-weight: 700; color: var(--ad-primary); }
+}
+.ad-clock__label { margin-right: 6px; font-size: 13px; font-weight: 600; color: #6b6b6b; }
+.ad-deal__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.ad-card {
+  background: #fff; border-radius: 14px; overflow: hidden; padding-bottom: 14px; transition: box-shadow .2s, transform .2s;
+  &:hover { box-shadow: 0 12px 28px rgba(0,0,0,.08); transform: translateY(-3px); }
+}
+.ad-card__img { position: relative; aspect-ratio: 1 / 1; overflow: hidden; img { width: 100%; height: 100%; object-fit: cover; display: block; } }
+.ad-card__off { position: absolute; top: 10px; left: 10px; padding: 4px 9px; border-radius: 999px; background: var(--ad-primary); color: #fff; font-size: 11.5px; font-weight: 700; }
+.ad-card__name {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  margin: 12px 14px 6px; font-size: 13.5px; font-weight: 500; line-height: 1.35; min-height: 2.7em;
+}
+.ad-card__price { display: flex; gap: 8px; align-items: baseline; padding: 0 14px; b { font-size: 15px; } s { font-size: 12px; color: #9a9a9a; } }
+
+/* ── Flash sale ──────────────────────────────────────────────── */
+.ad-flash {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: 1.2fr auto 1fr; align-items: center; gap: 28px;
+  min-height: 300px; padding: 0 0 0 44px; border-radius: 20px; color: #fff;
+  background: radial-gradient(circle at 70% 50%, color-mix(in srgb, var(--ad-primary) 45%, transparent), transparent 55%), #1b1024;
+}
+.ad-flash__copy {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 36px 0;
+  h2 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 800; line-height: 1.1; span { color: color-mix(in srgb, var(--ad-primary) 60%, #fff); } }
+  p { margin: 0 0 6px; opacity: .85; }
+}
+.ad-flash__eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+.ad-flash__timer {
+  display: flex; gap: 10px;
+  div { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 70px; padding: 14px 10px; border-radius: 14px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
+  b { font-size: 2rem; font-weight: 800; line-height: 1; }
+  small { font-size: 11px; opacity: .75; text-transform: uppercase; letter-spacing: .08em; }
+}
+.ad-flash__art { align-self: stretch; img { width: 100%; height: 100%; object-fit: cover; display: block; } }
+
+/* ── Category showcase ───────────────────────────────────────── */
+.ad-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
+.ad-cat {
+  display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 18px 12px 16px; border-radius: 18px;
+  text-decoration: none; color: var(--ad-text); transition: transform .2s, box-shadow .2s;
+  &:hover { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(0,0,0,.08); }
+}
+.ad-cat__img {
+  display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; overflow: hidden; background: rgba(255,255,255,.7);
+  img { width: 100%; height: 100%; object-fit: cover; }
+  i { font-size: 28px; color: var(--ad-primary); }
+}
+.ad-cat__name { font-size: 14px; font-weight: 600; text-align: center; line-height: 1.3; }
+
+/* ── Brand showcase ──────────────────────────────────────────── */
+.ad-brands {
+  display: grid; grid-template-columns: 1fr 1.6fr; align-items: center; gap: 32px;
+  padding: 34px 38px; border-radius: 20px; background: var(--ad-tint);
+}
+.ad-brands__copy {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  h2 { margin: 0; font-size: clamp(1.6rem, 2.6vw, 2.2rem); font-weight: 800; line-height: 1.15; }
+  p { margin: 0 0 6px; color: #5f5f5f; }
+}
+.ad-brands__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+.ad-brand {
+  display: grid; place-items: center; height: 76px; padding: 10px 14px; border-radius: 14px; background: #fff;
+  text-decoration: none; color: var(--ad-text); font-weight: 700; font-size: 15px; text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,.04); transition: transform .2s, box-shadow .2s;
+  img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  &:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(0,0,0,.08); }
+}
+
+/* ── Responsive ──────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .ad-sec { padding-top: 28px; }
+  .ad-shell { padding: 0 16px; }
+  .ad-sale { grid-template-columns: 1fr; }
+  .ad-sale__copy { padding: 28px 24px; }
+  .ad-sale__art { height: 200px; }
+  .ad-perks { grid-template-columns: repeat(2, 1fr); }
+  .ad-promo { grid-template-columns: 1fr; grid-template-rows: none; height: auto;
+    .ad-promo__tile { aspect-ratio: 16 / 9; &.is-main { grid-row: auto; } }
+  }
+  .ad-deal { padding: 18px; }
+  .ad-deal__grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .ad-flash { grid-template-columns: 1fr; padding: 0 22px 22px; gap: 16px; }
+  .ad-flash__art { display: none; }
+  .ad-flash__timer div { min-width: 60px; }
+  .ad-brands { grid-template-columns: 1fr; padding: 24px; }
+}

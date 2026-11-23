@@ -1,0 +1,87 @@
+<div class="mb-wrap">
+  <!-- Header -->
+  <header class="mb-header">
+    <div class="mb-container mb-header__inner">
+      <a class="mb-brand" href="/">
+        <i class="bi bi-grid-fill mb-brand__icon"></i>
+        <span>{{ tenantName }}</span>
+      </a>
+      <nav class="mb-nav">
+        <a *ngFor="let cat of cats | slice:0:5" href="/catalog">{{ cat.name }}</a>
+      </nav>
+      <a href="/catalog" class="mb-btn">Shop Now</a>
+    </div>
+  </header>
+
+  <!-- Banner grid: 1 large + 2 stacked -->
+  <section class="mb-container mb-banners">
+    <div class="mb-banner mb-banner--main"
+         [style.background-image]="'url(' + mainImg + ')'">
+      <div class="mb-banner__overlay"></div>
+      <div class="mb-banner__content">
+        <span *ngIf="mainBanner?.eyebrow" class="mb-banner__eyebrow">{{ mainBanner!.eyebrow }}</span>
+        <h2 class="mb-banner__title">{{ mainBanner?.title || 'Special Offer' }}</h2>
+        <p class="mb-banner__sub">{{ mainBanner?.text || 'Up to 50% OFF' }}</p>
+        <a href="/catalog" class="mb-btn">{{ mainBanner?.cta_label || 'Shop Now' }} <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+    <div class="mb-banners__side">
+      <div class="mb-banner mb-banner--side"
+           [style.background-image]="'url(' + sideImg1 + ')'">
+        <div class="mb-banner__overlay"></div>
+        <div class="mb-banner__content mb-banner__content--sm">
+          <span *ngIf="sideBanner1?.eyebrow" class="mb-banner__eyebrow mb-banner__eyebrow--sm">{{ sideBanner1!.eyebrow }}</span>
+          <h3 class="mb-banner__title mb-banner__title--sm">{{ sideBanner1?.title || 'Summer Vibes' }}</h3>
+          <p class="mb-banner__sub mb-banner__sub--sm">{{ sideBanner1?.text || 'Up to 40% OFF' }}</p>
+          <a href="/catalog" class="mb-btn mb-btn--sm">Shop Now <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+      <div class="mb-banner mb-banner--side"
+           [style.background-image]="'url(' + sideImg2 + ')'">
+        <div class="mb-banner__overlay"></div>
+        <div class="mb-banner__content mb-banner__content--sm">
+          <span *ngIf="sideBanner2?.eyebrow" class="mb-banner__eyebrow mb-banner__eyebrow--sm">{{ sideBanner2!.eyebrow }}</span>
+          <h3 class="mb-banner__title mb-banner__title--sm">{{ sideBanner2?.title || 'Better Life' }}</h3>
+          <p class="mb-banner__sub mb-banner__sub--sm">{{ sideBanner2?.text || 'Up to 30% OFF' }}</p>
+          <a href="/catalog" class="mb-btn mb-btn--sm">Shop Now <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section class="mb-section">
+    <div class="mb-container">
+      <div class="mb-sec-head">
+        <h2>Featured Products</h2>
+        <a href="/catalog">View All <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="mb-prod-grid" *ngIf="prods.length; else noProds">
+        <a *ngFor="let p of prods" href="/catalog" class="mb-prod">
+          <div class="mb-prod__img-wrap">
+            <img [src]="img(p.image_url)" [alt]="p.name" loading="lazy" class="mb-prod__img" />
+            <span *ngIf="discount(p) as d" class="mb-prod__disc">{{ d }}% OFF</span>
+          </div>
+          <div class="mb-prod__info">
+            <strong class="mb-prod__name">{{ p.name }}</strong>
+            <div class="mb-prod__price">
+              <b>₹{{ p.selling_price }}</b>
+              <s *ngIf="p.mrp && +p.mrp > +p.selling_price">₹{{ p.mrp }}</s>
+            </div>
+          </div>
+        </a>
+      </div>
+      <ng-template #noProds>
+        <p class="mb-empty">Products will appear here once the shop is stocked.</p>
+      </ng-template>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="mb-footer">
+    <div class="mb-container mb-footer__inner">
+      <span>{{ tenantName }}</span>
+      <span>© {{ currentYear }}</span>
+    </div>
+  </footer>
+</div>

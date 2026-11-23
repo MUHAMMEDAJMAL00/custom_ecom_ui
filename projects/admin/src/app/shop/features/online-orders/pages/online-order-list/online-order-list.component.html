@@ -242,7 +242,7 @@
             <button class="btn btn-outline btn-sm" (click)="closeDrawer()">Close</button>
             <select class="form-select form-select-sm" style="width:auto;" (change)="updateStatus(item, $any($event.target).value)" *ngIf="nextStatuses(item.status).length">
               <option value="" disabled selected>Update Status ▾</option>
-              <option *ngFor="let next of nextStatuses(item.status)" [value]="next">
+              <option *ngFor="let next of nextStatuses(item.status); trackBy: trackByValue" [value]="next">
                 {{ next === 'cancelled' ? 'Cancel Order' : next.charAt(0).toUpperCase() + next.slice(1) }}
               </option>
             </select>

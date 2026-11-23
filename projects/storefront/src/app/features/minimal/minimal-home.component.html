@@ -1,0 +1,214 @@
+<div class="mn-wrap">
+
+  <app-minimal-header [bootstrap]="bootstrap" [categories]="categoryTree"></app-minimal-header>
+
+  <!-- Hero: editorial split, cycles through the shop's banners -->
+  <section class="mn-hero" *ngIf="slides.length || isOn('hero')" [class.is-paused]="paused" (mouseenter)="paused = true" (mouseleave)="paused = false">
+    <div class="mn-hero__copy">
+      <div class="mn-hero__meta">
+        <span>{{ tenantName }} — The Collection</span>
+        <span>No. {{ pad(slide + 1) }} / {{ pad(slides.length || 1) }}</span>
+      </div>
+
+      <!-- re-created on every slide so the text animates in -->
+      @for (b of [current]; track slide) {
+        <div class="mn-hero__text-block">
+          <span class="mn-hero__eyebrow"><i></i>{{ heroEyebrow(b) }}</span>
+          <h1 class="mn-hero__title">
+            {{ heroTitle(b) }}<ng-container *ngIf="heroTitleLine2(b)"><br /><em>{{ heroTitleLine2(b) }}</em></ng-container>
+          </h1>
+          <p class="mn-hero__text">{{ heroText(b) }}</p>
+          <div class="mn-hero__actions">
+            <button type="button" class="mn-btn" (click)="openBanner(b)">{{ heroCta(b) }} <i class="bi bi-arrow-right"></i></button>
+            <a class="mn-link" (click)="go('/catalog')" role="link" tabindex="0" (keydown.enter)="go('/catalog')">View all products</a>
+          </div>
+        </div>
+      }
+
+      <div class="mn-hero__controls" *ngIf="slides.length > 1">
+        <span class="mn-hero__count"><b>{{ pad(slide + 1) }}</b> / {{ pad(slides.length) }}</span>
+        <span class="mn-hero__bars">
+          <button type="button" *ngFor="let s of slides; let i = index" [class.is-done]="i < slide" [class.is-active]="i === slide"
+                  (click)="slide = i" [attr.aria-label]="'Slide ' + (i + 1)">
+            <span *ngIf="i === slide" (animationend)="next()"></span>
+          </button>
+        </span>
+        <span class="mn-hero__arrows">
+          <button type="button" aria-label="Previous slide" (click)="prev()"><i class="bi bi-arrow-left"></i></button>
+          <button type="button" aria-label="Next slide" (click)="next()"><i class="bi bi-arrow-right"></i></button>
+        </span>
+      </div>
+    </div>
+
+    <div class="mn-hero__media">
+      <img *ngFor="let b of slides; let i = index" [src]="img(b.image_url)" [alt]="b.title" [class.is-active]="i === slide"
+           [attr.loading]="i === 0 ? 'eager' : 'lazy'" />
+
+      <span class="mn-hero__stamp">{{ heroEyebrow(current) }}</span>
+
+      <!-- next slide peeking in, framed -->
+      <button type="button" class="mn-hero__peek" *ngIf="nextSlide as n" (click)="next()" [attr.aria-label]="'Next: ' + n.title">
+        <img [src]="img(n.image_url)" alt="" />
+        <span>Next <i class="bi bi-arrow-right"></i></span>
+      </button>
+
+      <!-- featured product on the photo: admin picks, else the slide's newest product -->
+      <article class="mn-hero__product" *ngIf="featuredProduct as p" (click)="openProduct(p)" tabindex="0" (keydown.enter)="openProduct(p)">
+        <img [src]="img(p.image_url)" [alt]="p.name" />
+        <span class="mn-hero__product-copy">
+          <small>{{ featuredLabel }}</small>
+          <strong>{{ p.name }}</strong>
+          <b>₹{{ p.selling_price | number:'1.0-0' }}</b>
+        </span>
+        <i class="bi bi-arrow-up-right"></i>
+      </article>
+    </div>
+  </section>
+
+  <!-- Service strip: the shop's Perks cards, else the starter copy -->
+  <section class="mn-services" *ngIf="services.length">
+    <div class="mn-shell mn-services__grid">
+      <div class="mn-service" *ngFor="let s of services">
+        <i class="bi" [ngClass]="s.icon"></i>
+        <div><strong>{{ s.title }}</strong><small>{{ s.text }}</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="mn-sec" *ngIf="cats.length" appReveal>
+    <div class="mn-shell">
+      <div class="mn-head">
+        <div class="mn-head__copy">
+          <span class="mn-eyebrow">{{ sectionEyebrow('categories', 'The edit') }}</span>
+          <h2>{{ sectionTitle('categories', 'Shop by Category') }}</h2>
+        </div>
+        <a class="mn-link mn-link--arrow" (click)="openSection('categories', '/catalog')" role="link" tabindex="0"
+           (keydown.enter)="openSection('categories', '/catalog')">{{ sectionCta('categories', 'All categories') }} <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="mn-cats" [style.--cols]="cats.length">
+        <a *ngFor="let c of cats; let i = index" class="mn-cat" appTilt (click)="openCategory(c)" role="link" tabindex="0" (keydown.enter)="openCategory(c)">
+          <span class="mn-cat__img">
+            <img *ngIf="c.image_url" [src]="img(c.image_url)" [alt]="c.name" loading="lazy" />
+            <span class="mn-cat__placeholder" *ngIf="!c.image_url">{{ c.name.charAt(0) }}</span>
+            <span class="mn-cat__veil"></span>
+            <span class="mn-cat__num">{{ pad(i + 1) }}</span>
+            <span class="mn-cat__arrow"><i class="bi bi-arrow-up-right"></i></span>
+            <span class="mn-cat__body">
+              <span class="mn-cat__name">{{ c.name }}</span>
+              <span class="mn-cat__meta">{{ c.children?.length ? (c.children.length + ' collections') : 'Explore the edit' }}</span>
+            </span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- New arrivals -->
+  <section class="mn-sec" *ngIf="newArrivals.length" appReveal>
+    <div class="mn-shell">
+      <div class="mn-head">
+        <div class="mn-head__copy">
+          <span class="mn-eyebrow">{{ sectionEyebrow('new_arrivals', 'Just landed') }}</span>
+          <h2>{{ sectionTitle('new_arrivals', 'New Arrivals') }}</h2>
+        </div>
+        <a class="mn-link mn-link--arrow" (click)="openSection('new_arrivals', '/catalog')" role="link" tabindex="0"
+           (keydown.enter)="openSection('new_arrivals', '/catalog')">{{ sectionCta('new_arrivals', 'View all') }} <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="mn-grid">
+        <ng-container *ngTemplateOutlet="productCards; context: { $implicit: newArrivals }"></ng-container>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full-bleed editorial from the shop's section cards, else banners 2 and 3 -->
+  <section class="mn-editorial" *ngIf="edits.length" appReveal>
+    <article *ngFor="let e of edits; let i = index" class="mn-editorial__row" [class.is-reverse]="i % 2 === 1"
+             (click)="e.open()" tabindex="0" (keydown.enter)="e.open()">
+      <img [src]="e.image" [alt]="e.title" />
+      <span class="mn-editorial__scrim"></span>
+      <div class="mn-editorial__copy">
+        <span class="mn-editorial__count">{{ pad(i + 1) }} <i></i> {{ pad(edits.length) }}</span>
+        <span class="mn-editorial__eyebrow" *ngIf="e.eyebrow">{{ e.eyebrow }}</span>
+        <h3>{{ e.title }}</h3>
+        <p *ngIf="e.text">{{ e.text }}</p>
+        <span class="mn-link">{{ e.cta }} <i class="bi bi-arrow-right"></i></span>
+      </div>
+    </article>
+  </section>
+
+  <!-- Most loved: admin product cards, else best rated / biggest discounts -->
+  <section class="mn-sec" *ngIf="mostLoved.length" appReveal>
+    <div class="mn-shell">
+      <div class="mn-head">
+        <div class="mn-head__copy">
+          <span class="mn-eyebrow">{{ sectionEyebrow('most_loved', 'Loved by you') }}</span>
+          <h2>{{ sectionTitle('most_loved', 'Most Loved') }}</h2>
+        </div>
+        <a class="mn-link mn-link--arrow" (click)="openSection('most_loved', '/catalog')" role="link" tabindex="0"
+           (keydown.enter)="openSection('most_loved', '/catalog')">{{ sectionCta('most_loved', 'Shop all') }} <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="mn-grid">
+        <ng-container *ngTemplateOutlet="productCards; context: { $implicit: mostLoved }"></ng-container>
+      </div>
+    </div>
+  </section>
+
+  <!-- Brand names: admin brand cards, else brands found on the products -->
+  <section class="mn-brands" *ngIf="brandLinks.length" appReveal>
+    <div class="mn-shell">
+      <span class="mn-eyebrow">{{ sectionTitle('brands', 'Our brands') }}</span>
+      <div class="mn-brands__row">
+        <a *ngFor="let b of brandLinks" (click)="b.open()" role="link" tabindex="0" (keydown.enter)="b.open()">{{ b.name }}</a>
+      </div>
+    </div>
+  </section>
+
+  <app-home-addons [bootstrap]="bootstrap" [sections]="sections" [products]="products" [categoryTree]="categoryTree" [banners]="banners"></app-home-addons>
+
+  <!-- Newsletter: copy from Home Sections, sign-up writes to the shop's newsletter list -->
+  <section class="mn-news" *ngIf="showNewsletter" appReveal>
+    <span class="mn-news__word" aria-hidden="true">{{ tenantName }}</span>
+    <div class="mn-shell mn-news__inner">
+      <div class="mn-news__copy">
+        <span class="mn-eyebrow">{{ sectionEyebrow('newsletter', 'The list') }}</span>
+        <h2>{{ sectionTitle('newsletter', 'Join the list') }}</h2>
+        <p>{{ sectionSubtitle('newsletter', 'New arrivals and quiet sales, a few times a month. No spam.') }}</p>
+      </div>
+      <form class="mn-news__form" (submit)="subscribe($event)">
+        <input type="email" name="newsletterEmail" [(ngModel)]="newsletterEmail" placeholder="Your email address"
+               aria-label="Email" required [disabled]="newsletterState === 'sending'" />
+        <button type="submit" [disabled]="newsletterState === 'sending'">
+          {{ newsletterState === 'sending' ? 'Subscribing…' : sectionCta('newsletter', 'Subscribe') }} <i class="bi bi-arrow-right"></i>
+        </button>
+      </form>
+    </div>
+    <p class="mn-shell mn-news__msg" *ngIf="newsletterMessage" [class.is-error]="newsletterState === 'error'">{{ newsletterMessage }}</p>
+  </section>
+
+  <app-minimal-footer [bootstrap]="bootstrap" [categories]="categoryTree"></app-minimal-footer>
+
+</div>
+
+<ng-template #productCards let-list>
+  <article *ngFor="let p of list" class="mn-card" appTilt (click)="openProduct(p)" tabindex="0" (keydown.enter)="openProduct(p)">
+    <div class="mn-card__img">
+      <img [src]="img(p.image_url)" [alt]="p.name" loading="lazy" />
+      <span class="mn-card__tag" *ngIf="discount(p) as d">−{{ d }}%</span>
+      <button type="button" class="mn-card__add" [class.is-added]="addedId === p.id" (click)="addToCart(p, $event)"
+              [attr.aria-label]="addedId === p.id ? 'Added to bag' : ('Add ' + p.name + ' to bag')">
+        <i class="bi" [ngClass]="addedId === p.id ? 'bi-check2' : 'bi-bag-plus'"></i>
+        <span>{{ addedId === p.id ? 'Added' : 'Add to bag' }}</span>
+      </button>
+    </div>
+    <span class="mn-card__meta">
+      <span class="mn-card__brand" *ngIf="p.Brand?.name || p.brand">{{ p.Brand?.name || p.brand }}</span>
+      <span class="mn-card__rating" *ngIf="p.rating_count"><i class="bi bi-star-fill"></i> {{ p.rating_avg }}</span>
+    </span>
+    <strong class="mn-card__name">{{ p.name }}</strong>
+    <span class="mn-card__price">
+      ₹{{ p.selling_price | number:'1.0-0' }}
+      <s *ngIf="p.mrp && +p.mrp > +p.selling_price">₹{{ p.mrp | number:'1.0-0' }}</s>
+    </span>
+  </article>
+</ng-template>

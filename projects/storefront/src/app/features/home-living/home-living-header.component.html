@@ -1,0 +1,50 @@
+<div class="hl-topbar" *ngIf="!noAnnounce">
+  <div class="hl-shell hl-topbar__inner">
+    <span><ng-container *ngIf="announceText"><i class="bi bi-truck"></i> {{ announceText }}</ng-container></span>
+    <span class="hl-topbar__right">
+      <a *ngIf="bootstrap.tenant.phone" [href]="'tel:' + bootstrap.tenant.phone"><i class="bi bi-telephone"></i> {{ bootstrap.tenant.phone }}</a>
+      <a *ngIf="bootstrap.tenant.email" [href]="'mailto:' + bootstrap.tenant.email"><i class="bi bi-envelope"></i> {{ bootstrap.tenant.email }}</a>
+      <a *ngIf="announceLinkLabel" (click)="openAnnounceLink()" role="link" tabindex="0" (keydown.enter)="openAnnounceLink()"><i class="bi bi-box-seam"></i> {{ announceLinkLabel }}</a>
+    </span>
+  </div>
+</div>
+
+<header class="hl-header">
+  <div class="hl-shell hl-row">
+    <button class="hl-burger" type="button" aria-label="Menu" (click)="menuOpen = !menuOpen"><i class="bi" [ngClass]="menuOpen ? 'bi-x-lg' : 'bi-list'"></i></button>
+
+    <form class="hl-search" (submit)="$event.preventDefault(); search()">
+      <input [(ngModel)]="searchTerm" name="q" type="search" placeholder="Search for products" autocomplete="off" />
+      <button type="submit" aria-label="Search"><i class="bi bi-search"></i></button>
+    </form>
+
+    <a class="hl-logo" (click)="home()" role="link" tabindex="0" (keydown.enter)="home()" [attr.aria-label]="tenantName">
+      <img *ngIf="bootstrap.tenant.logo_url" [src]="img(bootstrap.tenant.logo_url)" [alt]="tenantName" />
+      <span *ngIf="!bootstrap.tenant.logo_url" class="hl-logo__word">{{ tenantName | lowercase }}</span>
+    </a>
+
+    <div class="hl-actions">
+      <button type="button" class="hl-icon hl-icon--account" aria-label="Account" (click)="openAccount()"><i class="bi bi-person"></i></button>
+      <button type="button" class="hl-icon" *ngIf="wishlistEnabled" aria-label="Wishlist" (click)="go('/wishlist')">
+        <i class="bi bi-heart"></i>
+        <span class="hl-badge" *ngIf="wishlist.count$ | async as c">{{ c }}</span>
+      </button>
+      <button type="button" class="hl-icon" aria-label="Cart" (click)="go('/cart')">
+        <i class="bi bi-cart3"></i>
+        <span class="hl-badge">{{ (cart.count$ | async) || 0 }}</span>
+      </button>
+    </div>
+  </div>
+
+  <nav class="hl-nav" [class.is-open]="menuOpen">
+    <div class="hl-shell hl-nav__inner">
+      <form class="hl-nav__search" (submit)="$event.preventDefault(); search()">
+        <input [(ngModel)]="searchTerm" name="qm" type="search" placeholder="Search for products" autocomplete="off" />
+        <button type="submit" aria-label="Search"><i class="bi bi-search"></i></button>
+      </form>
+      <a [class.is-active]="onHome" (click)="home()" role="link" tabindex="0">Home</a>
+      <a *ngFor="let cat of navCats" [class.is-active]="isActive(cat)" (click)="openCategory(cat)" role="link" tabindex="0">{{ cat.name }}</a>
+      <a [class.is-active]="onCatalog" (click)="go('/catalog')" role="link" tabindex="0">Shop All</a>
+    </div>
+  </nav>
+</header>

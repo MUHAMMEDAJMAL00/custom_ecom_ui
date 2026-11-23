@@ -59,14 +59,16 @@ export class HomeComponent implements OnInit {
     this.load();
   }
 
-  /** Classic = the MySkin storefront design (features/classic); Minimal = the page below. */
-  /** Electro = the electronics store design (features/electro). */
-  get isElectro(): boolean {
-    return this.bootstrap?.layout_template === 'electro';
-  }
-
-  get isClassic(): boolean {
-    return this.bootstrap?.layout_template === 'classic';
+  get isElectro(): boolean { return this.bootstrap?.layout_template === 'electro'; }
+  get isFashion(): boolean { return this.bootstrap?.layout_template === 'fashion'; }
+  get isClassic(): boolean { return ['classic', 'default', 'cosmetics'].includes(this.bootstrap?.layout_template ?? ''); }
+  get isHomeLiving(): boolean { return this.bootstrap?.layout_template === 'home-living'; }
+  get isMinimal(): boolean { return this.bootstrap?.layout_template === 'minimal'; }
+  get isGrocery(): boolean { return this.bootstrap?.layout_template === 'grocery'; }
+  /** Anything else (including retired promotional layouts) renders the Classic home. */
+  get isAnySpecialized(): boolean {
+    return this.isElectro || this.isFashion || this.isClassic || this.isHomeLiving ||
+      this.isMinimal || this.isGrocery;
   }
 
   get tenantName(): string {
@@ -166,10 +168,14 @@ export class HomeComponent implements OnInit {
   }
 
   private loadContent(): void {
+    // Fashion sorts the whole catalogue by discount; Minimal and Home & Living fill
+    // their product blocks from more than the newest dozen (API max 100).
+    const richHome = ['fashion', 'minimal', 'home-living'].includes(this.bootstrap?.layout_template ?? '');
     forkJoin({
       banners: this.api.banners(this.tenantSlug),
       sections: this.api.homeSections(this.tenantSlug),
-      products: this.api.products(this.tenantSlug).pipe(catchError(() => of([] as StoreProduct[]))),
+      products: this.api.products(this.tenantSlug, richHome ? 100 : 12)
+        .pipe(catchError(() => of([] as StoreProduct[]))),
     }).subscribe({
       next: ({ banners, sections, products }) => {
         this.products = products;

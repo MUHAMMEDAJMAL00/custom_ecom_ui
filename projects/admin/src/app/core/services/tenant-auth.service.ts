@@ -49,6 +49,17 @@ export class TenantAuthService {
     return this.api.get<TenantBootstrap>('/storefront/bootstrap', { tenant: slug });
   }
 
+  /** Invite link: sets the first password and signs the user in. */
+  acceptInvite(slug: string, token: string, newPassword: string, confirmPassword: string): Observable<TenantSession> {
+    return this.api
+      .post<TenantSession>(
+        '/auth/accept-invite',
+        { token, new_password: newPassword, confirm_password: confirmPassword },
+        slug ? { 'X-Tenant': slug } : undefined,
+      )
+      .pipe(tap((session) => this.saveSession(session.tenant.slug || slug, session)));
+  }
+
   /** Refreshes user, tenant and module keys using the stored tenant token. */
   me(slug: string): Observable<TenantSession> {
     const stored = this.storage.tenantSession;
@@ -57,7 +68,6 @@ export class TenantAuthService {
       .pipe(
         map((profile) => ({
           token: stored?.token ?? '',
-          refresh_token: stored?.refresh_token ?? '',
           ...profile,
         })),
         tap((session) => this.saveSession(slug, session)),
@@ -88,13 +98,9 @@ export class TenantAuthService {
   }
 
   logout(slug: string): Observable<void> {
-    const refreshToken = this.storage.tenantSession?.refresh_token ?? '';
+    // The refresh cookie goes with the request; the API revokes it and clears the cookie
     return this.api
-      .post<void>(
-        '/auth/logout',
-        { refresh_token: refreshToken },
-        { 'X-Tenant': slug },
-      )
+      .post<void>('/auth/logout', {}, { 'X-Tenant': slug })
       .pipe(
         catchError(() => of(undefined)),
         map(() => undefined),

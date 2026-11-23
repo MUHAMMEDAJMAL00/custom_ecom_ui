@@ -28,6 +28,21 @@ export interface StorefrontBootstrap {
   features: Record<string, boolean>;
   navigation: { header: unknown[]; footer: unknown[] };
   seo: { title: string; description: string; keywords: string };
+  /** Section keys switched off in Website → Home Sections (hide, don't show fallbacks). */
+  hidden_sections?: string[];
+  /** Site-wide copy managed as sections: announcement bar, footer. */
+  site?: Partial<Record<'announcement' | 'footer' | 'newsletter', SiteContent>>;
+}
+
+export interface SiteContent {
+  eyebrow: string | null;
+  title: string | null;
+  subtitle: string | null;
+  highlight: string | null;
+  cta_label: string | null;
+  link_url: string | null;
+  category_id: number | null;
+  items: { id: number; title: string; subtitle: string | null; icon: string | null; link_url: string | null }[];
 }
 
 export interface StoreCategory {
@@ -70,6 +85,8 @@ export interface HomeSectionItem {
   category_id: number | null;
   product_id: number | null;
   sort_order: number;
+  /** Public product attached by the API for product cards. */
+  product?: StoreProduct | null;
 }
 
 export interface HomeSection {

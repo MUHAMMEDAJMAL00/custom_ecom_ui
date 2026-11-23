@@ -1,5 +1,6 @@
+import { PlatformConfigService } from '../../../core/services/platform-config.service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -170,9 +171,12 @@ const TIMEZONES = [
 ];
 const LOCALES = ['en-IN', 'en-US', 'en-GB', 'en-AE', 'en-SG', 'de-DE'];
 const LAYOUTS = [
-  { key: 'classic', name: 'Classic', text: 'Full storefront layout with hero banners, sections, and category rows.' },
-  { key: 'minimal', name: 'Minimal', text: 'Clean hero, featured products, and a short category row.' },
-  { key: 'electro', name: 'Electro', text: 'Electronics & electrical store: category bar, deals, product rows, brands.' },
+  { key: 'default', name: 'Default (Beauty)', tag: 'Beauty & General Store Layout', thumbId: 'photo-1519699047748-de8e457a634e', text: 'Beauty & general-purpose storefront: topbar, header with search, hero, categories and product grid.' },
+  { key: 'fashion', name: 'Fashion', tag: 'Apparel Layout', thumbId: 'photo-1490481651871-ab68de25d43d', text: 'Apparel & dresses store: lookbook hero, new arrivals, size guide and style edit.' },
+  { key: 'electro', name: 'Electro', tag: 'Electronics Layout', thumbId: 'photo-1498049794561-7780e7231661', text: 'Electronics & electrical store: category bar, deals, product rows and brand strips.' },
+  { key: 'home-living', name: 'Home & Living', tag: 'Lifestyle Layout', thumbId: 'photo-1556911220-bff31c812dba', text: 'Furniture & home decor store: full-screen photo slider, newest-in tiles, bestsellers, shop-the-look, category tiles and a décor band.' },
+  { key: 'minimal', name: 'Minimal Store', tag: 'Clean & Minimal Layout', thumbId: 'photo-1526947425960-945c6e72858f', text: 'Clean whitespace layout: minimal header, large lifestyle hero and a no-distraction product grid.' },
+  { key: 'grocery', name: 'Grocery Store', tag: 'Fresh Grocery Layout', thumbId: 'photo-1611930022073-b7a4ba5fcccd', text: 'Fresh grocery store: delivery bar, category pills, fresh deal banner and quick-add cards.' },
 ];
 
 @Component({
@@ -198,7 +202,9 @@ export class TenantCreateComponent implements OnInit {
   readonly layouts = LAYOUTS;
   readonly presets = PRESETS;
   readonly colorFields = COLOR_FIELDS;
-  readonly rootDomain = environment.rootDomain;
+  /** Shop addresses are <slug>.<rootDomain>, as the API creates them. */
+  private readonly platformConfig = inject(PlatformConfigService);
+  get rootDomain(): string { return this.platformConfig.rootDomain; }
 
   readonly form: FormGroup<TenantFormControls>;
 
@@ -256,7 +262,7 @@ export class TenantCreateComponent implements OnInit {
       locale: ['en-IN', Validators.required],
       logo_url: ['', [Validators.maxLength(500)]],
 
-      layout_template: ['classic', Validators.required],
+      layout_template: ['default', Validators.required],
       primary: [DEFAULT_THEME.primary, [Validators.required, Validators.pattern(HEX_PATTERN)]],
       primary_dark: [DEFAULT_THEME.primary_dark, [Validators.required, Validators.pattern(HEX_PATTERN)]],
       tint: [DEFAULT_THEME.tint, [Validators.required, Validators.pattern(HEX_PATTERN)]],
@@ -521,22 +527,20 @@ export class TenantCreateComponent implements OnInit {
     };
   }
 
-  /** Sample products for the Electro preview (same Unsplash photos as the demo shop). */
-  readonly electroProducts = [
-    { name: 'Wireless Headphones', brand: 'AUREX', price: '₹7,999', off: '33% OFF', image: this.electroImg('photo-1505740420928-5e560c06d30e') },
-    { name: '5G Smartphone', brand: 'VOLTIX', price: '₹18,999', off: '24% OFF', image: this.electroImg('photo-1511707171634-5f897ff02aa9') },
-    { name: 'LED Bulb (6 pack)', brand: 'LUMORA', price: '₹549', off: '39% OFF', image: this.electroImg('photo-1532007271951-c487760934ae') },
-  ];
-
-  electroImg(id: string, w = 200, h = 200): string {
-    return `https://images.unsplash.com/${id}?w=${w}&h=${h}&q=70&auto=format&fit=crop`;
+  /** Layout picker thumbnails (local demo assets). The previews live in <app-layout-preview>. */
+  layoutImg(id: string): string {
+    return `assets/demo/${id}.jpg`;
   }
 
   get previewVars(): Record<string, string> {
     const t = this.theme;
     const solid = t.button_style !== 'gradient';
+    const outline = t.button_style === 'outline';
     const radius = { pill: '999px', rounded: '10px', square: '3px' }[t.button_shape];
     return {
+      // Button style: outline = transparent with a coloured border and text
+      '--pv-btn-text': outline ? t.primary : '#ffffff',
+      '--pv-btn-border': t.primary,
       '--pv-primary': t.primary,
       '--pv-dark': t.primary_dark,
       '--pv-tint': t.tint,
@@ -546,9 +550,11 @@ export class TenantCreateComponent implements OnInit {
       '--pv-header': t.header,
       '--pv-footer': t.footer,
       '--pv-radius': radius,
-      '--pv-btn': solid
-        ? t.primary
-        : `linear-gradient(135deg, ${t.primary}, ${t.primary_dark})`,
+      '--pv-btn': outline
+        ? 'transparent'
+        : solid
+          ? t.primary
+          : `linear-gradient(135deg, ${t.primary}, ${t.primary_dark})`,
       '--pv-banner': `radial-gradient(circle at 72% 38%, ${this.shade(t.primary, 0.06)} 0%, ${this.shade(t.primary, -0.18)} 48%, ${this.shade(t.primary_dark, -0.25)} 100%)`,
     };
   }
@@ -564,6 +570,11 @@ export class TenantCreateComponent implements OnInit {
     if (layout === 'electro' && previous !== 'electro') {
       const electric = this.presets.find((preset) => preset.name === 'Electric Blue');
       if (electric) this.applyPreset(electric);
+    }
+    // Fashion looks best in the rose gold palette; switch to it once when picked
+    if (layout === 'fashion' && previous !== 'fashion') {
+      const rose = this.presets.find((preset) => preset.name === 'Rose Gold');
+      if (rose) this.applyPreset(rose);
     }
   }
 
@@ -811,7 +822,7 @@ export class TenantCreateComponent implements OnInit {
   }
 
   createTenant(): void {
-    if (!this.isStepValid(6)) {
+    if (!this.isStepValid(7)) {
       this.form.markAllAsTouched();
       return;
     }
@@ -924,7 +935,7 @@ export class TenantCreateComponent implements OnInit {
     this.form.reset({
       name: '', slug: '', legal_name: '', gstin: '', email: '', phone: '',
       currency: 'INR', timezone: 'Asia/Kolkata', locale: 'en-IN', logo_url: '',
-      layout_template: 'classic', ...DEFAULT_THEME,
+      layout_template: 'default', ...DEFAULT_THEME,
       owner_name: '', owner_email: '', owner_phone: '', owner_mode: 'invite', owner_password: '',
       subdomain: '', custom_domain: '',
     });

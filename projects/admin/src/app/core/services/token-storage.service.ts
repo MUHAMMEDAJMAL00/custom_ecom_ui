@@ -3,19 +3,38 @@ import { PlatformUser } from '../models/auth.model';
 import { TenantSession, TenantUser } from '../models/tenant-auth.model';
 
 const TOKEN_KEY = 'platform.access_token';
-const REFRESH_KEY = 'platform.refresh_token';
+/** Old builds kept the refresh token here; it now lives only in an HttpOnly cookie. */
+const LEGACY_REFRESH_KEY = 'platform.refresh_token';
 const USER_KEY = 'platform.user';
 const TENANT_SESSION_KEY = 'tenant.session';
 const TENANT_SLUG_KEY = 'tenant.active_slug';
 
+/**
+ * Only short-lived access tokens are kept here. Refresh tokens are HttpOnly cookies the
+ * API sets on login, so page scripts (and any injected script) can never read them.
+ */
 @Injectable({ providedIn: 'root' })
 export class TokenStorageService {
+  constructor() {
+    try {
+      localStorage.removeItem(LEGACY_REFRESH_KEY);
+      const raw = localStorage.getItem(TENANT_SESSION_KEY);
+      if (raw && raw.includes('"refresh_token"')) {
+        const { refresh_token, ...rest } = JSON.parse(raw);
+        localStorage.setItem(TENANT_SESSION_KEY, JSON.stringify(rest));
+      }
+    } catch {
+      // storage unavailable or corrupt: nothing to clean
+    }
+  }
+
   get token(): string | null {
     return localStorage.getItem(TOKEN_KEY);
   }
 
-  get refreshToken(): string | null {
-    return localStorage.getItem(REFRESH_KEY);
+  /** New access token after a cookie refresh. */
+  saveToken(token: string): void {
+    localStorage.setItem(TOKEN_KEY, token);
   }
 
   get user(): PlatformUser | null {
@@ -28,9 +47,8 @@ export class TokenStorageService {
     }
   }
 
-  save(token: string, refreshToken: string, user: PlatformUser): void {
+  save(token: string, user: PlatformUser): void {
     localStorage.setItem(TOKEN_KEY, token);
-    localStorage.setItem(REFRESH_KEY, refreshToken);
     localStorage.setItem(USER_KEY, JSON.stringify(user));
   }
 
@@ -40,7 +58,6 @@ export class TokenStorageService {
 
   clear(): void {
     localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(REFRESH_KEY);
     localStorage.removeItem(USER_KEY);
   }
 
@@ -68,8 +85,15 @@ export class TokenStorageService {
   }
 
   saveTenantSession(session: TenantSession): void {
-    localStorage.setItem(TENANT_SESSION_KEY, JSON.stringify(session));
+    const { refresh_token, ...safe } = session;
+    localStorage.setItem(TENANT_SESSION_KEY, JSON.stringify(safe));
     localStorage.setItem(TENANT_SLUG_KEY, session.tenant.slug);
+  }
+
+  /** New shop access token after a cookie refresh; the rest of the session is kept. */
+  saveTenantToken(token: string): void {
+    const session = this.tenantSession;
+    if (session) localStorage.setItem(TENANT_SESSION_KEY, JSON.stringify({ ...session, token }));
   }
 
   clearTenantSession(): void {

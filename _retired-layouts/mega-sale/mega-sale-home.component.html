@@ -1,0 +1,80 @@
+<div class="ms-wrap">
+  <!-- Header -->
+  <header class="ms-header">
+    <div class="ms-container ms-header__inner">
+      <a class="ms-brand" href="/">
+        <i class="bi bi-bag-fill ms-brand__icon"></i>
+        <span>{{ tenantName }}</span>
+      </a>
+      <nav class="ms-nav">
+        <a *ngFor="let cat of cats | slice:0:5" href="/catalog">{{ cat.name }}</a>
+      </nav>
+      <a href="/catalog" class="ms-btn ms-btn--outline">View All Deals</a>
+    </div>
+  </header>
+
+  <!-- Hero banner -->
+  <section class="ms-hero" [style.background-image]="heroImg ? 'url(' + heroImg + ')' : ''">
+    <div class="ms-hero__overlay"></div>
+    <div class="ms-container ms-hero__content">
+      <span class="ms-hero__badge">{{ heroBanner?.eyebrow || 'Big Sale' }}</span>
+      <h1 class="ms-hero__title">
+        <span class="ms-hero__up">UP TO</span>
+        <span class="ms-hero__pct">{{ maxDiscount }}%</span>
+        <span class="ms-hero__off">OFF</span>
+      </h1>
+      <p class="ms-hero__sub">{{ heroBanner?.text || 'Big Sale. Bigger Savings.' }}</p>
+      <a href="/catalog" class="ms-btn">Shop the Sale <i class="bi bi-arrow-right"></i></a>
+    </div>
+  </section>
+
+  <!-- Perks strip -->
+  <section class="ms-perks">
+    <div class="ms-container ms-perks__inner">
+      <div *ngFor="let perk of perks" class="ms-perk">
+        <i class="bi" [ngClass]="perk.icon"></i>
+        <div>
+          <strong>{{ perk.label }}</strong>
+          <span>{{ perk.note }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section class="ms-section">
+    <div class="ms-container">
+      <div class="ms-sec-head">
+        <h2>Today's Best Deals</h2>
+        <a href="/catalog">View All <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="ms-prod-grid" *ngIf="prods.length; else noProds">
+        <a *ngFor="let p of prods" href="/catalog" class="ms-prod">
+          <div class="ms-prod__img-wrap">
+            <img [src]="img(p.image_url)" [alt]="p.name" loading="lazy" class="ms-prod__img" />
+            <span *ngIf="discount(p) as d" class="ms-prod__disc">-{{ d }}%</span>
+          </div>
+          <div class="ms-prod__info">
+            <span class="ms-prod__brand">{{ p.brand || '' }}</span>
+            <strong class="ms-prod__name">{{ p.name }}</strong>
+            <div class="ms-prod__price">
+              <b class="ms-prod__sp">₹{{ p.selling_price }}</b>
+              <s *ngIf="p.mrp && +p.mrp > +p.selling_price" class="ms-prod__mrp">₹{{ p.mrp }}</s>
+            </div>
+          </div>
+        </a>
+      </div>
+      <ng-template #noProds>
+        <p class="ms-empty">Products will appear here once the shop is stocked.</p>
+      </ng-template>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="ms-footer">
+    <div class="ms-container ms-footer__inner">
+      <span>{{ tenantName }}</span>
+      <span>© {{ currentYear }} All rights reserved</span>
+    </div>
+  </footer>
+</div>

@@ -1,0 +1,97 @@
+<app-seller-topbar [mode]="mode"></app-seller-topbar>
+
+<div class="seller-page">
+  @if (mode === 'login') {
+    <div class="seller-auth">
+      <div class="seller-auth__intro">
+        <span class="seller-auth__eyebrow">{{ ui.shopName }} Seller Centre</span>
+        <h1>Welcome back</h1>
+        <p>Sign in to manage your products, orders and payouts.</p>
+      </div>
+      <form class="seller-form" (ngSubmit)="login()">
+        <label>Email<input type="email" name="email" [(ngModel)]="email" autocomplete="username" required /></label>
+        <label>Password<input type="password" name="password" [(ngModel)]="password" autocomplete="current-password" required /></label>
+        <button type="submit" class="seller-btn" [disabled]="loading">{{ loading ? 'Signing in…' : 'Sign In' }}</button>
+        <p class="seller-form__switch">New seller? <a routerLink="/seller/register">Apply to sell</a></p>
+      </form>
+    </div>
+  } @else if (submitted) {
+    <div class="seller-auth">
+      <div class="seller-done">
+        <i class="bi bi-patch-check"></i>
+        <h2>Application received</h2>
+        <p>{{ submittedMessage }}</p>
+        <a class="seller-btn" routerLink="/seller/login">Go to Seller Sign In</a>
+      </div>
+    </div>
+  } @else {
+    <div class="seller-reg">
+      <aside class="seller-reg__aside">
+        <span class="seller-reg__eyebrow">{{ ui.shopName }} Seller Centre</span>
+        <h1>Sell on {{ ui.shopName }}</h1>
+        <p>Reach {{ ui.shopName }} shoppers. Our team reviews every application before you go live.</p>
+
+        <ol class="seller-reg__steps">
+          <li><span>1</span><div><strong>Apply</strong>Tell us about your business.</div></li>
+          <li><span>2</span><div><strong>Get approved</strong>We review and confirm your account.</div></li>
+          <li><span>3</span><div><strong>Start selling</strong>List products, ship orders, get paid.</div></li>
+        </ol>
+
+        <ul class="seller-reg__perks">
+          <li><i class="bi bi-people"></i> Sell to our customers</li>
+          <li><i class="bi bi-wallet2"></i> Regular payouts to bank or UPI</li>
+          <li><i class="bi bi-graph-up"></i> Your own sales dashboard</li>
+        </ul>
+      </aside>
+
+      <form class="seller-form seller-form--register" (ngSubmit)="register()">
+        <section class="seller-block">
+          <h2 class="seller-block__title"><span>1</span> Business details</h2>
+          <div class="seller-form__grid">
+            <label><span>Business name <span class="req">*</span></span><input name="business_name" [(ngModel)]="form.business_name" placeholder="Your business name" required /></label>
+            <label><span>Owner name <span class="req">*</span></span><input name="owner_name" [(ngModel)]="form.owner_name" placeholder="Full name" required /></label>
+            <label><span>Email <span class="req">*</span></span><input type="email" name="email" [(ngModel)]="form.email" autocomplete="email" placeholder="you@brand.com" required /></label>
+            <label><span>Mobile <span class="req">*</span></span><input type="tel" name="phone" [(ngModel)]="form.phone" inputmode="tel" placeholder="10-digit mobile" required /></label>
+            <label>GSTIN<input name="gst_number" [(ngModel)]="form.gst_number" maxlength="15" placeholder="Optional" /></label>
+            <label>PAN<input name="pan_number" [(ngModel)]="form.pan_number" maxlength="10" placeholder="Optional" /></label>
+            <label class="span-2">Address<input name="address" [(ngModel)]="form.address" placeholder="Street, area, landmark" /></label>
+            <div class="seller-form__trio span-2">
+              <label>City<input name="city" [(ngModel)]="form.city" /></label>
+              <label>State<input name="state" [(ngModel)]="form.state" /></label>
+              <label>PIN code<input name="postal_code" [(ngModel)]="form.postal_code" inputmode="numeric" maxlength="6" /></label>
+            </div>
+          </div>
+        </section>
+
+        <section class="seller-block">
+          <h2 class="seller-block__title"><span>2</span> Payout details <em>Optional — you can add these later</em></h2>
+          <div class="seller-form__grid">
+            <label>Account holder<input name="bank_account_name" [(ngModel)]="form.bank_account_name" /></label>
+            <label>Account number<input name="bank_account_number" [(ngModel)]="form.bank_account_number" inputmode="numeric" /></label>
+            <label>IFSC<input name="bank_ifsc" [(ngModel)]="form.bank_ifsc" maxlength="11" /></label>
+            <label>UPI ID<input name="upi_id" [(ngModel)]="form.upi_id" placeholder="name@bank" /></label>
+          </div>
+        </section>
+
+        <section class="seller-block">
+          <h2 class="seller-block__title"><span>3</span> Sign-in password</h2>
+          <div class="seller-form__grid">
+            <label><span>Password <span class="req">*</span></span><input type="password" name="password" [(ngModel)]="form.password" autocomplete="new-password" placeholder="At least 8 characters" required /></label>
+            <label><span>Confirm password <span class="req">*</span></span><input type="password" name="confirm_password" [(ngModel)]="form.confirm_password" autocomplete="new-password" placeholder="Re-enter password" required /></label>
+          </div>
+        </section>
+
+        @if (errors.length) {
+          <ul class="seller-form__errors">
+            @for (e of errors; track e) { <li>{{ e }}</li> }
+          </ul>
+        }
+
+        <div class="seller-register__actions">
+          <p>By submitting, you agree to {{ ui.shopName }}'s seller terms. Already a seller? <a routerLink="/seller/login">Sign in</a></p>
+          <button type="submit" class="seller-btn" [disabled]="loading">{{ loading ? 'Submitting…' : 'Submit Application' }}</button>
+        </div>
+      </form>
+    </div>
+  }
+</div>

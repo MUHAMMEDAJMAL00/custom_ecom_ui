@@ -16,7 +16,8 @@ export interface CustomerUser {
 
 export interface CustomerSession {
   token: string;
-  refresh_token: string;
+  /** Not sent any more: the refresh token lives in an HttpOnly cookie. */
+  refresh_token?: string;
   customer: CustomerUser;
 }
 

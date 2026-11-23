@@ -36,6 +36,38 @@ export class ProductsService {
     return this.api.get<CategoryOption[]>('/categories').pipe(map((res) => res.data));
   }
 
+  /** Inline "add" actions used by the product form. */
+  createCategory(data: { name: string; slug: string; description?: string | null }): Observable<CategoryOption> {
+    return this.api.post<CategoryOption>('/categories', data).pipe(map((res) => res.data));
+  }
+
+  createBrand(data: { name: string; description?: string | null }): Observable<NamedOption> {
+    return this.api.post<NamedOption>('/brands', data).pipe(map((res) => res.data));
+  }
+
+  createUnit(data: { name: string; symbol?: string | null }): Observable<UnitOption> {
+    return this.api.post<UnitOption>('/units', data).pipe(map((res) => res.data));
+  }
+
+  createTaxGroup(data: { name: string; rate: number; tax_type: 'inclusive' | 'exclusive' }): Observable<TaxGroupOption> {
+    return this.api.post<TaxGroupOption>('/taxes', { ...data, category: 'GST' }).pipe(map((res) => res.data));
+  }
+
+  createSeller(data: {
+    business_name: string;
+    owner_name: string;
+    email: string;
+    phone: string;
+    password: string;
+    confirm_password: string;
+  }): Observable<SellerOption> {
+    return this.api.post<SellerOption>('/seller-auth/signup', data).pipe(map((res) => res.data));
+  }
+
+  approveSeller(id: number): Observable<SellerOption> {
+    return this.api.patch<SellerOption>(`/sellers/${id}/approve`).pipe(map((res) => res.data));
+  }
+
   getBrands(): Observable<NamedOption[]> {
     if (!this.auth.hasModule('brands')) return of([]);
     return this.api.getPaginated<NamedOption>('/brands', { is_active: 1, limit: 500 }).pipe(map((res) => res.data));

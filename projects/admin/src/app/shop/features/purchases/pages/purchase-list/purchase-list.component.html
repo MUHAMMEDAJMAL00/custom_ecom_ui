@@ -204,7 +204,7 @@
                   [ngModel]="row.variantId"
                   (ngModelChange)="row.variantId = $event; onVariantChange(row)">
             <option [ngValue]="null">Select variant…</option>
-            <option *ngFor="let v of selectedProductVariants(row)" [ngValue]="v.id" [attr.data-cost]="v.purchase_price">{{ v.variant_name }}</option>
+            <option *ngFor="let v of selectedProductVariants(row); trackBy: trackById" [ngValue]="v.id" [attr.data-cost]="v.purchase_price">{{ v.variant_name }}</option>
           </select>
           <input type="number" class="form-control" placeholder="Qty" min="1" style="flex:1;min-width:60px"
                  [(ngModel)]="row.qty" (ngModelChange)="calcTotal()" />

@@ -6,57 +6,54 @@ import { ShopContextService } from '../../core/services/shop-context.service';
 import { StorefrontApiService } from '../../core/services/storefront-api.service';
 import { resolveImageUrl } from '../../core/utils/image.util';
 
-/** All brands of the shop: /catalog/brands. A searchable grid, A–Z; the biggest brands get a "Top" tag. */
+/** All brands of the shop: /catalog/brands. A clean text label index. */
 @Component({
   selector: 'app-brands-page',
   standalone: false,
   template: `
     <app-shop-shell>
       <div class="ms-container page">
-        <nav class="crumbs"><a routerLink="/">Home</a><span>›</span><span>Brands</span></nav>
+        <nav class="crumbs"><a routerLink="/">Home</a><span>›</span><span>Labels</span></nav>
 
         <header class="head">
-          <div>
-            <h1>Shop by brand</h1>
+          <div class="head__copy">
+            <h1>Shop by label</h1>
+            <p>Discover the labels we carry, chosen for their craft and character.</p>
             @if (!loading && brands.length) {
-              <small>{{ brands.length }} brands</small>
+              <small>{{ brands.length }} {{ brands.length === 1 ? 'label' : 'labels' }}</small>
             }
           </div>
           @if (brands.length) {
             <label class="search">
               <i class="bi bi-search"></i>
-              <input type="search" placeholder="Search brands" [value]="query" (input)="onSearch($any($event.target).value)" />
+              <input type="search" placeholder="Search labels" [value]="query" (input)="onSearch($any($event.target).value)" />
             </label>
           }
         </header>
 
         @if (loading) {
-          <p class="muted">Loading brands…</p>
+          <p class="muted">Loading labels…</p>
         } @else if (!brands.length) {
           <div class="empty">
             <i class="bi bi-tags"></i>
-            <h2>No brands yet</h2>
+            <h2>No labels yet</h2>
             <a class="ms-pill" routerLink="/catalog">Browse all products</a>
           </div>
         } @else if (!visible.length) {
-          <p class="muted">No brands match “{{ query }}”.</p>
+          <p class="muted">No labels match “{{ query }}”.</p>
         } @else {
-          <div class="grid">
+          <div class="label-index">
             @for (b of visible; track b.id) {
-              <a class="brand" [style.--bh]="hue(b)" [title]="b.name" [routerLink]="['/catalog', 'brand', b.slug]">
-                @if (topIds.has(b.id)) {
-                  <span class="brand__tag"><i class="bi bi-star-fill"></i> Top</span>
-                }
-                <span class="brand__mark">
-                  @if (b.logo_url) {
-                    <img [src]="logo(b)" [alt]="b.name" loading="lazy" />
-                  } @else {
-                    {{ initials(b) }}
+              <a class="label-row" [title]="b.name" [routerLink]="['/catalog', 'brand', b.slug]">
+                <span class="label-row__name">
+                  {{ b.name }}
+                  @if (topIds.has(b.id)) {
+                    <i class="bi bi-star-fill" title="Top label"></i>
                   }
                 </span>
-                <span class="brand__info">
-                  <strong>{{ b.name }}</strong>
+                <span class="label-row__meta">
                   <small>{{ b.product_count }} {{ b.product_count === 1 ? 'product' : 'products' }}</small>
+                  <i class="bi bi-arrow-up-right"></i>
                 </span>
               </a>
             }
@@ -70,53 +67,66 @@ import { resolveImageUrl } from '../../core/utils/image.util';
     a { color: inherit; text-decoration: none; }
     .muted { color: var(--text-muted); }
 
-    .page { padding: 14px 0 40px; }
-    .crumbs { display: flex; gap: 6px; font-size: 0.78rem; color: var(--text-muted); }
+    .page { padding: 16px 0 56px; }
+    .crumbs { display: flex; gap: 6px; font-size: 0.76rem; color: var(--text-muted); }
     .crumbs a:hover { color: var(--brand-primary); }
 
-    .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px;
-      padding: 8px 0 10px; margin-bottom: 14px; border-bottom: 2px solid var(--border-light); }
-    .head h1 { margin: 0; font-size: 1.35rem; font-weight: 700; }
-    .head small { font-size: 0.8rem; color: var(--text-muted); }
+    .head {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px;
+      padding: 14px 0 22px; margin-bottom: 18px;
+    }
+    .head__copy h1 {
+      margin: 0; font-size: clamp(1.55rem, 3vw, 2.2rem); font-weight: 700;
+      letter-spacing: -0.02em; color: var(--brand-dark);
+    }
+    .head__copy p { margin: 7px 0 0; max-width: 480px; font-size: 0.86rem; color: var(--text-muted); }
+    .head__copy small { display: block; margin-top: 8px; font-size: 0.74rem; color: var(--text-muted); }
 
-    .search { display: flex; align-items: center; gap: 8px; width: min(280px, 100%); height: 36px; padding: 0 12px;
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; }
-    .search:focus-within { border-color: var(--brand-primary); }
-    .search i { color: var(--text-muted); }
-    .search input { flex: 1; min-width: 0; font: inherit; font-size: 0.86rem; color: var(--text-primary); background: none; border: 0; outline: 0; }
+    .search {
+      display: flex; align-items: center; gap: 8px; width: min(300px, 100%); height: 38px; padding: 0 14px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .search:focus-within { border-color: var(--brand-primary); box-shadow: 0 0 0 3px var(--brand-soft); }
+    .search i { color: var(--text-muted); font-size: 0.8rem; }
+    .search input { flex: 1; min-width: 0; font: inherit; font-size: 0.84rem; color: var(--text-primary); background: none; border: 0; outline: 0; }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+    .label-index {
+      display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px;
+      border-top: 1px solid var(--border-light);
+    }
+    .label-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      padding: 17px 2px; border-bottom: 1px solid var(--border-light);
+      transition: color 0.2s ease;
+    }
+    .label-row__name {
+      display: flex; align-items: center; gap: 8px; min-width: 0;
+      overflow: hidden; font-size: 0.94rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--text-primary);
+      text-overflow: ellipsis; white-space: nowrap; transition: color 0.2s ease;
+    }
+    .label-row__name i { flex-shrink: 0; font-size: 0.58rem; color: #c39a3c; }
+    .label-row:hover .label-row__name { color: var(--brand-primary); }
 
-    /* --bh is a per-brand hue set from the template */
-    .brand { --c: hsl(var(--bh, 210) 70% 45%); --c-soft: hsl(var(--bh, 210) 80% 96%);
-      position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 12px; overflow: hidden;
-      background: linear-gradient(135deg, var(--c-soft), var(--bg-card) 70%); border: 1px solid var(--border-light);
-      border-left: 3px solid var(--c); border-radius: 8px;
-      transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition); }
-    .brand:hover { border-color: var(--c); box-shadow: 0 4px 12px hsl(var(--bh, 210) 70% 45% / 0.18); transform: translateY(-1px); }
-    .brand:hover .brand__mark { color: #fff; background: var(--c); }
-    .brand:hover strong { color: var(--c); }
-
-    .brand__mark { display: grid; flex: 0 0 42px; place-items: center; width: 42px; height: 42px; overflow: hidden;
-      font-size: 0.85rem; font-weight: 800; color: var(--c); background: #fff;
-      border: 1px solid hsl(var(--bh, 210) 70% 45% / 0.25); border-radius: 8px; transition: color var(--transition), background var(--transition); }
-    .brand__mark img { width: 100%; height: 100%; padding: 4px; object-fit: contain; background: #fff; }
-
-    .brand__info { display: flex; flex-direction: column; min-width: 0; }
-    .brand__info strong { overflow: hidden; font-size: 0.88rem; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; transition: color var(--transition); }
-    .brand__info small { font-size: 0.72rem; color: var(--text-muted); }
-
-    .brand__tag { position: absolute; top: 0; right: 0; padding: 2px 7px; font-size: 0.62rem; font-weight: 700; color: #fff;
-      text-transform: uppercase; letter-spacing: 0.03em; background: var(--c); border-bottom-left-radius: 6px; }
-    .brand__tag i { font-size: 0.55rem; }
+    .label-row__meta { display: inline-flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .label-row__meta small { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
+    .label-row__meta > i { font-size: 0.76rem; color: var(--text-muted); transition: color 0.2s ease, transform 0.2s ease; }
+    .label-row:hover .label-row__meta > i { color: var(--brand-primary); transform: translate(2px, -2px); }
 
     .empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 56px 16px; text-align: center; }
     .empty i { font-size: 2.2rem; color: var(--brand-primary); }
     .ms-pill { padding: 10px 22px; font-size: 0.85rem; color: #fff; background: var(--brand-gradient); border-radius: var(--btn-radius, var(--radius-full)); }
 
-    @media (max-width: 560px) {
-      .grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 760px) {
+      .label-index { grid-template-columns: 1fr; }
+      .label-row { padding: 14px 2px; }
+      .label-row__name { font-size: 0.86rem; }
+    }
+    @media (max-width: 520px) {
+      .head { align-items: flex-start; }
       .search { width: 100%; }
+      .label-row__meta small { display: none; }
     }
   `],
 })
@@ -158,13 +168,6 @@ export class BrandsPageComponent implements OnInit {
 
   logo(b: StoreBrand): string {
     return resolveImageUrl(b.logo_url);
-  }
-
-  /** Stable hue per brand (hashed from its name) so each tile gets its own accent colour. */
-  hue(b: StoreBrand): number {
-    let h = 0;
-    for (const ch of b.name) h = (h * 31 + ch.charCodeAt(0)) % 360;
-    return h;
   }
 
   initials(b: StoreBrand): string {

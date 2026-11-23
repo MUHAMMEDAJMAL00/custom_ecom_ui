@@ -112,5 +112,65 @@
       </div>
     </div>
 
+    <!-- Checkout & Shipping -->
+    <div class="card settings-card">
+      <div class="card-header">
+        <span class="card-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:6px;opacity:.7"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          Checkout &amp; Shipping
+        </span>
+      </div>
+      <div class="card-body">
+        <div class="settings-row">
+          <div class="settings-row-label">
+            <div class="settings-row-title">Minimum Order Value</div>
+            <div class="settings-row-hint">Storefront blocks orders below this amount; 0 = no minimum</div>
+          </div>
+          <div class="settings-row-control">
+            <input type="number" min="0" step="0.01" class="form-control" [(ngModel)]="checkout.min_order_value" style="max-width:140px" />
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-label">
+            <div class="settings-row-title">Shipping Fee (Customer)</div>
+            <div class="settings-row-hint">Flat amount added to storefront orders; 0 = free shipping</div>
+          </div>
+          <div class="settings-row-control">
+            <input type="number" min="0" step="0.01" class="form-control" [(ngModel)]="checkout.flat_shipping_fee" style="max-width:140px" />
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-label">
+            <div class="settings-row-title">Courier Cost (Shop)</div>
+            <div class="settings-row-hint">What the shop pays the courier. Used for real shipping profit.</div>
+          </div>
+          <div class="settings-row-control">
+            <input type="number" min="0" step="0.01" class="form-control" [(ngModel)]="checkout.flat_shipping_cost" style="max-width:140px" />
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-label">
+            <div class="settings-row-title">Free Shipping Above</div>
+            <div class="settings-row-hint">Order subtotal after discounts; leave blank to always charge the fee</div>
+          </div>
+          <div class="settings-row-control">
+            <input type="number" min="0" step="0.01" class="form-control" [(ngModel)]="checkout.free_shipping_above" placeholder="No free-shipping threshold" style="max-width:180px" />
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-label">
+            <div class="settings-row-title">&nbsp;</div>
+            <div class="settings-row-hint">Changes apply to new storefront quotes and orders.</div>
+          </div>
+          <div class="settings-row-control"></div>
+          <div class="settings-row-action">
+            <button class="btn btn-primary btn-sm" [disabled]="checkoutSaving" (click)="saveCheckout()">
+              {{ checkoutSaved || (checkoutSaving ? 'Saving…' : 'Save Shipping') }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 </div>

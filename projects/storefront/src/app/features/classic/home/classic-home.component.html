@@ -28,33 +28,39 @@
   </section>
 
   <!-- Offer strips -->
+  @if (offers.length) {
   <section class="ms-container offers">
     @for (offer of offers; track offer.title) {
       <div class="offer">
         <span class="offer__icon"><i class="bi" [ngClass]="offer.icon"></i></span>
         <div>
-          <div class="offer__title">{{ offer.title }} <span>| {{ offer.highlight }}</span></div>
+          <div class="offer__title">{{ offer.title }} @if (offer.highlight) {<span>| {{ offer.highlight }}</span>}</div>
           <div class="offer__note">{{ offer.note }}</div>
         </div>
       </div>
     }
   </section>
+  }
 
   <!-- Shop by category -->
+  @if (show('categories') && categories.length) {
   <section class="ms-container ms-section">
     <div class="ms-head">
-      <h2 class="ms-title">Shop By Category</h2>
-      <a class="ms-viewall" (click)="viewAllCategories()">View All <i class="bi bi-arrow-right"></i></a>
+      <h2 class="ms-title">{{ categoriesTitle }}</h2>
+      @if (categoriesCta) {
+        <a class="ms-viewall" (click)="viewAllCategories()" tabindex="0" role="link" (keydown.enter)="viewAllCategories()">{{ categoriesCta }} <i class="bi bi-arrow-right"></i></a>
+      }
     </div>
     <div class="cats">
       @for (cat of categories; track cat.name) {
-        <a class="cat" (click)="openCategory(cat)">
+        <a class="cat" (click)="openCategory(cat)" tabindex="0" role="link" (keydown.enter)="openCategory(cat)">
           <span class="cat__img"><img [src]="cat.image" [alt]="cat.name" loading="lazy" /></span>
           <span class="cat__name">{{ cat.name }}</span>
         </a>
       }
     </div>
   </section>
+  }
 
   <!-- Limited time deals -->
   @if (show('deals') && deals.length) {
@@ -62,12 +68,12 @@
     <div class="ms-head">
       <h2 class="ms-title ms-title--caps">{{ heads['deals'].title }}</h2>
       @if (heads['deals'].cta) {
-        <a class="ms-viewall" (click)="open(heads['deals'].link)">{{ heads['deals'].cta }} <i class="bi bi-arrow-right"></i></a>
+        <a class="ms-viewall" (click)="open(heads['deals'].link)" tabindex="0" role="link" (keydown.enter)="open(heads['deals'].link)">{{ heads['deals'].cta }} <i class="bi bi-arrow-right"></i></a>
       }
     </div>
     <div class="deals">
       @for (deal of deals; track $index) {
-        <a class="deal" [ngClass]="'deal--' + deal.style" (click)="open(deal)">
+        <a class="deal" [ngClass]="'deal--' + deal.style" (click)="open(deal)" tabindex="0" role="link" (keydown.enter)="open(deal)">
           <div class="deal__copy">
             <span class="deal__eyebrow">{{ deal.eyebrow }}</span>
             <span class="deal__value">{{ deal.value }}</span>
@@ -86,7 +92,7 @@
     <div class="ms-head">
       <h2 class="ms-title">{{ heads['packs'].title }}</h2>
       @if (heads['packs'].cta) {
-        <a class="ms-viewall" (click)="open(heads['packs'].link)">{{ heads['packs'].cta }} <i class="bi bi-arrow-right"></i></a>
+        <a class="ms-viewall" (click)="open(heads['packs'].link)" tabindex="0" role="link" (keydown.enter)="open(heads['packs'].link)">{{ heads['packs'].cta }} <i class="bi bi-arrow-right"></i></a>
       }
     </div>
     <div class="packs">
@@ -95,7 +101,7 @@
           <div class="pack__title">{{ pack.title }}</div>
           <div class="pack__sub">{{ pack.subtitle }}</div>
           <img class="pack__img" [src]="pack.image" [alt]="pack.title" loading="lazy" />
-          <button type="button" class="ms-pill ms-pill--outline ms-pill--sm" (click)="open(pack)">Shop Now <i class="bi bi-arrow-right"></i></button>
+          <button type="button" class="ms-pill ms-pill--outline ms-pill--sm" (click)="open(pack)">{{ packButton }} <i class="bi bi-arrow-right"></i></button>
         </div>
       }
     </div>
@@ -109,7 +115,7 @@
       <h2 class="ms-ribbon">{{ heads['brands'].title }}</h2>
       <div class="brands">
         @for (brand of brands; track $index) {
-          <a class="brand" (click)="open(brand)">
+          <a class="brand" (click)="open(brand)" tabindex="0" role="link" (keydown.enter)="open(brand)">
             <span class="brand__name">{{ brand.name }}</span>
             <span class="brand__img"><img [src]="brand.image" [alt]="brand.name" loading="lazy" /></span>
             <span class="brand__offer">{{ brand.offer }}</span>
@@ -146,7 +152,7 @@
     <h2 class="ms-ribbon">{{ heads['value'].title }}</h2>
     <div class="values">
       @for (item of valueItems; track $index) {
-        <a class="value" (click)="open(item.link)">
+        <a class="value" (click)="open(item.link)" tabindex="0" role="link" (keydown.enter)="open(item.link)">
           <span class="value__img"><img [src]="item.image" [alt]="item.name" loading="lazy" /></span>
           <span class="value__name">{{ item.name }}</span>
           <span class="value__price">{{ item.price }}</span>
@@ -167,13 +173,13 @@
       }
       <div class="luxe__cards">
         @for (card of luxeCards; track $index) {
-          <a class="luxe-card" (click)="open(card)">
+          <a class="luxe-card" (click)="open(card)" tabindex="0" role="link" (keydown.enter)="open(card)">
             <img [src]="card.image" [alt]="card.title" loading="lazy" />
             <div class="luxe-card__copy">
               <strong>{{ card.title }}</strong>
               <span>{{ card.subtitle }}</span>
             </div>
-            <span class="luxe-card__btn">Shop Now <i class="bi bi-arrow-right"></i></span>
+            <span class="luxe-card__btn">{{ luxeButton }} <i class="bi bi-arrow-right"></i></span>
           </a>
         }
       </div>
@@ -208,7 +214,7 @@
     }
 
     @if (show('trending')) {
-    <a class="trend" (click)="open(trending)">
+    <a class="trend" (click)="open(trending)" tabindex="0" role="link" (keydown.enter)="open(trending)">
       <div class="trend__copy">
         <div class="trend__title">{{ trending.title }}<br />{{ trending.subtitle }}</div>
         <div class="trend__offer">{{ trending.offer }}</div>
@@ -224,6 +230,7 @@
   }
 
   <!-- Connect with us -->
+  @if (show('connect')) {
   <section class="connect">
     <div class="connect__photos">
       @for (photo of connectPhotos; track photo) {
@@ -233,14 +240,17 @@
     <div class="connect__overlay">
       <h2 class="connect__title">{{ heads['connect'].title }}</h2>
       <div class="connect__icons">
-        @for (social of socials; track social.label) {
-          <a [href]="social.url" target="_blank" rel="noopener" [attr.aria-label]="social.label">
+        @for (social of socialLinks; track $index) {
+          <a [href]="social.url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="social.label">
             <i class="bi" [ngClass]="social.icon"></i>
           </a>
         }
       </div>
     </div>
   </section>
+  }
 </main>
+
+<app-home-addons [bootstrap]="bootstrap" [sections]="sections" [products]="products" [categoryTree]="categoryTree" [banners]="banners"></app-home-addons>
 
 <app-classic-footer [bootstrap]="bootstrap" [categories]="categoryTree"></app-classic-footer>

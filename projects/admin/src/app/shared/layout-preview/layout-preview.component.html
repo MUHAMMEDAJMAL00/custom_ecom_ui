@@ -1,0 +1,264 @@
+<!-- A scaled-down copy of each storefront layout, coloured by the theme variables (--pv-*). -->
+<!-- Electro: a scaled-down copy of the Electro storefront (header, category bar, hero, deals) -->
+<div class="preview ex" [ngStyle]="vars" *ngIf="layout === 'electro'">
+  <div class="ex-top"><span><i class="bi bi-truck"></i> Free delivery above ₹999</span><span>Track order · Help</span></div>
+  <div class="ex-main">
+    <span class="ex-logo"><i class="bi bi-lightning-charge-fill"></i></span>
+    <strong class="ex-name">{{ shopName || 'Your shop' }}</strong>
+    <span class="ex-search"><span>All categories</span><i class="bi bi-search"></i></span>
+    <span class="ex-icons"><i class="bi bi-person"></i><i class="bi bi-heart"></i><i class="bi bi-cart3"></i></span>
+  </div>
+  <div class="ex-cats">
+    <span class="ex-all"><i class="bi bi-grid-3x3-gap-fill"></i> All categories</span>
+    <span>Mobiles</span><span>Laptops</span><span>Audio</span><span>TV</span>
+    <span class="ex-deal">Today&#39;s deals</span>
+  </div>
+  <div class="ex-hero">
+    <div class="ex-slide" [style.background-image]="'url(' + electroImg('photo-1498049794561-7780e7231661', 520, 260) + ')'">
+      <span class="ex-tag">Mega sale</span>
+      <strong>Up to 40% off on top tech</strong>
+      <span class="ex-btn">Shop now</span>
+    </div>
+    <div class="ex-tiles">
+      <span [style.background-image]="'url(' + electroImg('photo-1505740420928-5e560c06d30e', 220, 120) + ')'"><b>Audio</b></span>
+      <span [style.background-image]="'url(' + electroImg('photo-1513506003901-1e6a229e2d15', 220, 120) + ')'"><b>Lighting</b></span>
+    </div>
+  </div>
+  <div class="ex-services">
+    <span><i class="bi bi-truck"></i> Free delivery</span><span><i class="bi bi-shield-check"></i> Warranty</span><span><i class="bi bi-headset"></i> Support</span>
+  </div>
+  <div class="ex-title"><i class="bi bi-lightning-charge-fill"></i> Deals of the Day</div>
+  <div class="ex-products">
+    <div class="ex-product" *ngFor="let p of electroProducts">
+      <span class="ex-img" [style.background-image]="'url(' + p.image + ')'"><em>{{ p.off }}</em></span>
+      <small>{{ p.brand }}</small>
+      <strong>{{ p.name }}</strong>
+      <b>{{ p.price }}</b>
+    </div>
+  </div>
+  <div class="ex-footer">© {{ shopName || 'Your shop' }} · Cards · UPI · Wallets</div>
+</div>
+
+<!-- Fashion: a scaled-down copy of the Fashion storefront (header, category bar, hero, style of the week) -->
+<div class="preview fx" [ngStyle]="vars" *ngIf="layout === 'fashion'">
+  <div class="ex-top"><span><i class="bi bi-truck"></i> Free delivery above ₹999</span><span>Track order · Help</span></div>
+  <div class="ex-main">
+    <span class="ex-logo"><i class="bi bi-flower2"></i></span>
+    <strong class="ex-name">{{ shopName || 'Your shop' }}</strong>
+    <span class="ex-search"><span>All categories</span><i class="bi bi-search"></i></span>
+    <span class="ex-icons"><i class="bi bi-person"></i><i class="bi bi-heart"></i><i class="bi bi-cart3"></i></span>
+  </div>
+  <div class="ex-cats">
+    <span class="ex-all"><i class="bi bi-grid-3x3-gap-fill"></i> All categories</span>
+    <span>Dresses</span><span>Tops</span><span>Ethnic</span><span>Accessories</span>
+    <span class="ex-deal">New in</span>
+  </div>
+  <div class="ex-hero">
+    <div class="ex-slide" [style.background-image]="'url(' + fashionImg('photo-1490481651871-ab68de25d43d', 520, 260) + ')'">
+      <span class="ex-tag">New season</span>
+      <strong>Dresses for every occasion</strong>
+      <span class="ex-btn">Shop now</span>
+    </div>
+    <div class="ex-tiles">
+      <span [style.background-image]="'url(' + fashionImg('photo-1551232864-3f0890e580d9', 220, 120) + ')'"><b>Evening</b></span>
+      <span [style.background-image]="'url(' + fashionImg('photo-1469334031218-e382a71b716b', 220, 120) + ')'"><b>Casual</b></span>
+    </div>
+  </div>
+  <div class="ex-services">
+    <span><i class="bi bi-truck"></i> Free delivery</span><span><i class="bi bi-arrow-repeat"></i> Easy returns</span><span><i class="bi bi-award"></i> Quality checked</span>
+  </div>
+  <div class="ex-title"><i class="bi bi-stars"></i> Style of the Week</div>
+  <div class="ex-products">
+    <div class="ex-product" *ngFor="let p of fashionProducts">
+      <span class="ex-img" [style.background-image]="'url(' + p.image + ')'"><em>{{ p.off }}</em></span>
+      <small>{{ p.brand }}</small>
+      <strong>{{ p.name }}</strong>
+      <b>{{ p.price }}</b>
+    </div>
+  </div>
+  <div class="ex-footer">© {{ shopName || 'Your shop' }} · Cards · UPI · Wallets</div>
+</div>
+
+<!-- Default (MySkin): exact replica — crimson topbar, header+nav, 3-part hero, brand strip, 2×2 offer cards, circular categories, product grid -->
+<div class="preview mx" [ngStyle]="vars" *ngIf="isClassicLike">
+  <!-- Topbar: crimson gradient -->
+  <div class="mx-topbar">
+    <span><i class="bi bi-truck"></i> Free delivery above ₹999</span>
+    <span>Track order · Login · Cart</span>
+  </div>
+  <!-- Header: logo + nav + pill search + icons + login CTA -->
+  <div class="mx-header">
+    <div class="mx-logo">
+      <span class="mx-logo-name">{{ shopName || 'Your shop' }}</span>
+      <span class="mx-logo-tag">Beauty &amp; Skincare</span>
+    </div>
+    <nav class="mx-hnav">
+      <span class="mx-hlink mx-hlink--on">Home</span>
+      <span class="mx-hlink">Products</span>
+      <span class="mx-hlink">Brands</span>
+      <span class="mx-hlink">Offers</span>
+    </nav>
+    <div class="mx-hsearch"><i class="bi bi-search"></i><span>Search skincare…</span></div>
+    <div class="mx-hactions">
+      <i class="bi bi-stars"></i>
+      <i class="bi bi-heart"></i>
+      <i class="bi bi-bag"></i>
+      <span class="mx-hcta">Login</span>
+    </div>
+  </div>
+  <!-- Hero: banner bg, copy left, model center (masked), script text, products card right, dots -->
+  <div class="mx-hero">
+    <div class="mx-hcopy">
+      <span class="mx-heyebrow">{{ classicHero.eyebrow }}</span>
+      <strong>{{ classicHero.title }}<br/>{{ classicHero.titleLine2 }}</strong>
+      <small>{{ classicHero.text }}</small>
+      <span class="mx-hpill">{{ classicHero.cta }} <i class="bi bi-arrow-right"></i></span>
+    </div>
+    <img class="mx-hmodel" [src]="classicHero.model" alt="" />
+    <span class="mx-hscript">{{ classicHero.script }}</span>
+    <img class="mx-hpcard" [src]="classicHero.products" alt="" />
+    <div class="mx-hdots"><i></i><i class="is-on"></i><i></i></div>
+  </div>
+  <!-- Brand strip -->
+  <div class="mx-brandstrip">
+    <span class="mx-bslabel"><i class="bi bi-patch-check-fill"></i> Our Brands</span>
+    <span class="mx-bsitems">CERAVE · MINIMALIST · DOT &amp; KEY · MAMAEARTH · BIOTIQUE</span>
+  </div>
+  <!-- Offers: 2×2 white cards -->
+  <div class="mx-offers-grid">
+    <div class="mx-offer-card">
+      <span class="mx-oiconn"><i class="bi bi-truck"></i></span>
+      <div><b>Free delivery <em>| ₹999+</em></b><small>Pan India</small></div>
+    </div>
+    <div class="mx-offer-card">
+      <span class="mx-oiconn"><i class="bi bi-patch-check-fill"></i></span>
+      <div><b>100% Genuine <em>| Assured</em></b><small>Authentic</small></div>
+    </div>
+    <div class="mx-offer-card">
+      <span class="mx-oiconn"><i class="bi bi-arrow-repeat"></i></span>
+      <div><b>Easy Returns <em>| 7 days</em></b><small>No questions</small></div>
+    </div>
+    <div class="mx-offer-card">
+      <span class="mx-oiconn"><i class="bi bi-headset"></i></span>
+      <div><b>24/7 Support <em>| Chat</em></b><small>Always here</small></div>
+    </div>
+  </div>
+  <!-- Categories: circular images -->
+  <div class="mx-sechead"><span>Shop By Category</span><span>View All →</span></div>
+  <div class="mx-catgrid">
+    <div class="mx-catitem" *ngFor="let cat of classicCategories">
+      <span class="mx-catcircle"><img [src]="cat.image" [alt]="cat.name" /></span>
+      <small>{{ cat.name }}</small>
+    </div>
+  </div>
+  <!-- Products: 3-col cards -->
+  <div class="mx-sechead"><span>Recommended for You</span><span>View All →</span></div>
+  <div class="mx-prodgrid">
+    <div class="mx-prodcard" *ngFor="let p of classicProducts">
+      <span class="mx-prodimg"><img [src]="p.image" [alt]="p.name" /></span>
+      <small>{{ p.brand }}</small>
+      <strong>{{ p.name }}</strong>
+      <b>{{ p.price }}</b>
+    </div>
+  </div>
+  <!-- Footer -->
+  <div class="mx-footer">© {{ shopName || 'Your shop' }} · Beauty &amp; Skincare</div>
+</div>
+
+<!-- Home & Living: lifestyle hero overlay, square room categories -->
+<div class="preview hl" [ngStyle]="vars" *ngIf="layout === 'home-living'">
+  <div class="hl-header">
+    <div class="hl-logo"><span class="hl-logo-name">{{ shopName || 'Your shop' }}</span><span class="hl-logo-tag">Home &amp; Living</span></div>
+    <div class="hl-hsearch"><i class="bi bi-search"></i><span>Search furniture…</span></div>
+    <div class="hl-hicons"><i class="bi bi-heart"></i><i class="bi bi-bag"></i><span class="hl-hcta">Account</span></div>
+  </div>
+  <nav class="hl-nav">
+    <span class="hl-link hl-link--on">Home</span><span class="hl-link">Furniture</span><span class="hl-link">Decor</span><span class="hl-link">Lighting</span><span class="hl-link">Kitchen</span>
+  </nav>
+  <div class="hl-hero">
+    <img [src]="layoutImg('photo-1556911220-bff31c812dba')" alt="" />
+    <div class="hl-hero-copy">
+      <span class="hl-eyebrow">New Season</span>
+      <strong>Elevate Your Living Space</strong>
+      <span class="hl-btn">Explore Now →</span>
+    </div>
+  </div>
+  <div class="hl-sechead"><span>Shop By Room</span><span>All Rooms →</span></div>
+  <div class="hl-catgrid">
+    <div class="hl-catitem" *ngFor="let cat of classicCategories">
+      <span class="hl-catimg"><img [src]="cat.image" [alt]="cat.name" /></span>
+      <small>{{ cat.name }}</small>
+    </div>
+  </div>
+  <div class="hl-sechead"><span>Featured Products</span><span>View All →</span></div>
+  <div class="hl-prodgrid">
+    <div class="hl-prodcard" *ngFor="let p of classicProducts">
+      <span class="hl-prodimg"><img [src]="p.image" [alt]="p.name" /></span>
+      <strong>{{ p.name }}</strong><b>{{ p.price }}</b>
+    </div>
+  </div>
+  <div class="hl-footer">© {{ shopName || 'Your shop' }} · Home &amp; Living</div>
+</div>
+
+<!-- Mega Sale: bold sale banner, countdown strip, badge products -->
+<!-- Multi Banner: 1 large + 2 side banners, pill categories, products -->
+<!-- Deal Corner: deal-of-day block with timer, hot deals grid -->
+<!-- Minimal Store: no topbar, text hero, clean grid -->
+<div class="preview mn" [ngStyle]="vars" *ngIf="layout === 'minimal'">
+  <div class="mn-header">
+    <div class="mn-logo">{{ (shopName || 'YOUR SHOP') | uppercase }}</div>
+    <nav class="mn-nav">
+      <span class="mn-link mn-link--on">Home</span><span class="mn-link">Products</span><span class="mn-link">Collections</span>
+    </nav>
+    <div class="mn-hicons"><i class="bi bi-search"></i><i class="bi bi-bag"></i></div>
+  </div>
+  <div class="mn-divider"></div>
+  <div class="mn-hero">
+    <span class="mn-eyebrow">New Arrivals</span>
+    <strong>Beautifully Simple</strong>
+    <small>Curated products for the discerning shopper</small>
+    <span class="mn-btn">Explore →</span>
+  </div>
+  <div class="mn-divider"></div>
+  <div class="mn-sechead"><span>Products</span></div>
+  <div class="mn-prodgrid">
+    <div class="mn-prodcard" *ngFor="let p of classicProducts">
+      <span class="mn-prodimg"><img [src]="p.image" [alt]="p.name" /></span>
+      <strong>{{ p.name }}</strong><b>{{ p.price }}</b>
+    </div>
+  </div>
+  <div class="mn-footer">{{ shopName || 'Your shop' }}</div>
+</div>
+
+<!-- Grocery Store: delivery bar, pill categories, fresh banner, +add cards -->
+<div class="preview gr" [ngStyle]="vars" *ngIf="layout === 'grocery'">
+  <div class="gr-topbar">
+    <span><i class="bi bi-geo-alt-fill"></i> Mumbai · 2 hrs delivery</span>
+    <span>Free delivery ₹299+</span>
+  </div>
+  <div class="gr-header">
+    <div class="gr-logo">{{ shopName || 'FreshMart' }}</div>
+    <div class="gr-hsearch"><i class="bi bi-search"></i><span>Search groceries…</span></div>
+    <span class="gr-cart"><i class="bi bi-bag"></i> Cart</span>
+  </div>
+  <div class="gr-catstrip">
+    <span class="gr-cpill gr-cpill--on">All</span><span class="gr-cpill">Fruits</span><span class="gr-cpill">Vegetables</span><span class="gr-cpill">Dairy</span><span class="gr-cpill">Bakery</span>
+  </div>
+  <div class="gr-banner">
+    <div class="gr-banner-copy">
+      <span class="gr-banner-tag">Farm Fresh</span>
+      <strong>Delivered in 2 Hours</strong>
+      <span class="gr-btn">Order Now</span>
+    </div>
+    <img [src]="classicHero.model" alt="" />
+  </div>
+  <div class="gr-sechead"><span>Fresh Picks</span><span>View All →</span></div>
+  <div class="gr-prodgrid">
+    <div class="gr-prodcard" *ngFor="let p of classicProducts">
+      <span class="gr-prodimg"><img [src]="p.image" [alt]="p.name" /></span>
+      <strong>{{ p.name }}</strong><b>{{ p.price }}</b>
+      <span class="gr-add"><i class="bi bi-plus"></i> Add</span>
+    </div>
+  </div>
+  <div class="gr-footer">© {{ shopName || 'Your shop' }} · Fresh Every Day</div>
+</div>

@@ -1,0 +1,59 @@
+@if (profile) {
+  <div class="seller-card">
+    <h2>Business</h2>
+    <dl class="seller-dl">
+      <dt>Business</dt><dd>{{ profile.business_name }}</dd>
+      <dt>Owner</dt><dd>{{ profile.owner_name }}</dd>
+      <dt>Email</dt><dd>{{ profile.email }}</dd>
+      <dt>GSTIN</dt><dd>{{ profile.gst_number || '—' }}</dd>
+      <dt>PAN</dt><dd>{{ profile.pan_number || '—' }}</dd>
+    </dl>
+    <p class="seller-hint">To change your business name, owner, email, GSTIN or PAN, contact {{ ui.shopName }}.</p>
+  </div>
+
+  <div class="seller-card">
+    <h2>Contact &amp; payout details</h2>
+    <form class="seller-form" (ngSubmit)="save()">
+      <div class="seller-form__grid">
+        <label>Mobile *<input name="phone" [(ngModel)]="form.phone" /></label>
+        <label>PIN code<input name="postal_code" [(ngModel)]="form.postal_code" /></label>
+        <label class="span-2">Address<input name="address" [(ngModel)]="form.address" /></label>
+        <label>City<input name="city" [(ngModel)]="form.city" /></label>
+        <label>State<input name="state" [(ngModel)]="form.state" /></label>
+        <label>Account holder<input name="bank_account_name" [(ngModel)]="form.bank_account_name" /></label>
+        <label>Account number<input name="bank_account_number" [(ngModel)]="form.bank_account_number" /></label>
+        <label>IFSC<input name="bank_ifsc" [(ngModel)]="form.bank_ifsc" /></label>
+        <label>UPI ID<input name="upi_id" [(ngModel)]="form.upi_id" /></label>
+        @if (pendingPayout) {
+          <p class="span-2" style="margin:0;padding:10px 12px;border-radius:8px;background:#fff8e6;border:1px solid #f0c36d;font-size:0.85rem">
+            New payout details are waiting for {{ ui.shopName }} approval
+            ({{ pendingPayout.bank_account_number || pendingPayout.upi_id || 'details' }}). Payouts go to your current details until then.
+          </p>
+        }
+        @if (payoutChanged) {
+          <label class="span-2">Current password (required to change payout details)
+            <input type="password" name="payout_password" [(ngModel)]="payoutPassword" autocomplete="current-password" />
+          </label>
+        }
+      </div>
+      <button type="submit" class="seller-btn" [disabled]="saving">{{ saving ? 'Saving…' : 'Save Changes' }}</button>
+    </form>
+  </div>
+
+  <div class="seller-card">
+    <h2>Change password</h2>
+    <form class="seller-form" (ngSubmit)="changePassword()">
+      <div class="seller-form__grid">
+        <label>Current password<input type="password" name="current" [(ngModel)]="pw.current_password" autocomplete="current-password" /></label>
+        <span></span>
+        <label>New password<input type="password" name="new" [(ngModel)]="pw.new_password" autocomplete="new-password" /></label>
+        <label>Confirm new password<input type="password" name="confirm" [(ngModel)]="pw.confirm_password" autocomplete="new-password" /></label>
+      </div>
+      <button type="submit" class="seller-btn" [disabled]="changingPw">{{ changingPw ? 'Saving…' : 'Change Password' }}</button>
+    </form>
+  </div>
+} @else if (loadError) {
+  <div class="seller-card"><p>Your profile could not be loaded.</p></div>
+} @else {
+  <div class="seller-card"><p>Loading your profile…</p></div>
+}

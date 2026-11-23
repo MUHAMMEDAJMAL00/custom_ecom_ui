@@ -94,4 +94,43 @@ export class TenantListComponent implements OnInit {
   hasFilters(): boolean {
     return !!this.search.trim() || !!this.status;
   }
+
+  // ── Delete modal state ───────────────────────────────────────────
+  deleteTarget: Tenant | null = null;
+  deleteSlugInput = '';
+  deleteError = '';
+  deleting = false;
+
+  openDeleteModal(tenant: Tenant, event: Event): void {
+    event.stopPropagation();
+    this.deleteTarget = tenant;
+    this.deleteSlugInput = '';
+    this.deleteError = '';
+    this.deleting = false;
+  }
+
+  closeDeleteModal(): void {
+    if (this.deleting) return;
+    this.deleteTarget = null;
+  }
+
+  confirmDelete(): void {
+    if (!this.deleteTarget) return;
+    if (this.deleteSlugInput.trim() !== this.deleteTarget.slug) {
+      this.deleteError = `Slug doesn't match. Type "${this.deleteTarget.slug}" exactly.`;
+      return;
+    }
+    this.deleting = true;
+    this.deleteError = '';
+    this.api.delete(`/platform/tenants/${this.deleteTarget.id}`, { confirm_slug: this.deleteTarget.slug }).subscribe({
+      next: () => {
+        this.deleteTarget = null;
+        this.load();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.deleting = false;
+        this.deleteError = err.error?.message || 'Could not delete shop.';
+      },
+    });
+  }
 }

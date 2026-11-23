@@ -1,5 +1,6 @@
+import { PlatformConfigService } from '../../../core/services/platform-config.service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -34,7 +35,9 @@ export class TenantDomainsComponent implements OnInit {
   actionId: number | null = null;
   actionError = '';
 
-  readonly rootDomain = environment.rootDomain;
+  /** Shop addresses are <slug>.<rootDomain>, as the API creates them. */
+  private readonly platformConfig = inject(PlatformConfigService);
+  get rootDomain(): string { return this.platformConfig.rootDomain; }
 
   constructor(
     private fb: NonNullableFormBuilder,

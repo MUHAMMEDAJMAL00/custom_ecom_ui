@@ -1,0 +1,61 @@
+<footer class="hl-footer">
+  <span class="hl-footer__watermark" aria-hidden="true">{{ tenantName | lowercase }}</span>
+
+  <div class="hl-shell hl-footer__top">
+    <div class="hl-footer__brand">
+      <span class="hl-footer__eyebrow" *ngIf="label">{{ label }}</span>
+      <span class="hl-footer__word">{{ tenantName | lowercase }}</span>
+      <p>{{ about }}</p>
+      <div class="hl-footer__social" *ngIf="socials.length">
+        <ng-container *ngFor="let s of socials">
+          <a *ngIf="isExternal(s.url)" [href]="s.url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="s.label"><i class="bi" [ngClass]="s.icon"></i></a>
+          <a *ngIf="!isExternal(s.url)" (click)="openLink(s.url)" role="link" tabindex="0" [attr.aria-label]="s.label"><i class="bi" [ngClass]="s.icon"></i></a>
+        </ng-container>
+      </div>
+    </div>
+
+    <div class="hl-footer__news" *ngIf="showNews">
+      <span class="hl-footer__eyebrow" *ngIf="newsEyebrow">{{ newsEyebrow }}</span>
+      <h3>{{ newsTitle }}</h3>
+      <p *ngIf="newsText">{{ newsText }}</p>
+      <form class="hl-footer__form" (submit)="subscribe($event)">
+        <input type="email" name="footerEmail" [(ngModel)]="email" placeholder="Your email address" aria-label="Email" required [disabled]="state === 'sending'" />
+        <button type="submit" [attr.aria-label]="newsButton" [title]="newsButton" [disabled]="state === 'sending'"><i class="bi bi-arrow-right"></i></button>
+      </form>
+      <small *ngIf="message; else newsNoteTpl" [class.is-error]="state === 'error'">{{ message }}</small>
+      <ng-template #newsNoteTpl><small *ngIf="newsNote">{{ newsNote }}</small></ng-template>
+    </div>
+  </div>
+
+  <div class="hl-shell hl-footer__links">
+    <div class="hl-footer__col">
+      <h4>Shop</h4>
+      <a *ngFor="let cat of shopCats" (click)="openCategory(cat)" role="link" tabindex="0">{{ cat.name }}</a>
+      <a (click)="go('/catalog')" role="link" tabindex="0">Shop All</a>
+    </div>
+
+    <div class="hl-footer__col">
+      <h4>Customer care</h4>
+      <a (click)="go('/account')" role="link" tabindex="0">My Account</a>
+      <a (click)="go('/my-orders')" role="link" tabindex="0">Track Order</a>
+      <a (click)="go('/cart')" role="link" tabindex="0">Shopping Cart</a>
+      <a *ngIf="wishlistEnabled" (click)="go('/wishlist')" role="link" tabindex="0">Wishlist</a>
+    </div>
+
+    <div class="hl-footer__col">
+      <h4>Talk to us</h4>
+      <a *ngIf="bootstrap.tenant.email" [href]="'mailto:' + bootstrap.tenant.email">{{ bootstrap.tenant.email }}</a>
+      <a *ngIf="bootstrap.tenant.phone" [href]="'tel:' + bootstrap.tenant.phone">{{ bootstrap.tenant.phone }}</a>
+      <span *ngIf="hours">{{ hours }}</span>
+      <span *ngIf="extraLine">{{ extraLine }}</span>
+    </div>
+  </div>
+
+  <div class="hl-footer__bottom">
+    <div class="hl-shell hl-footer__bottom-inner">
+      <span>© {{ currentYear }} {{ tenantName }}. All rights reserved.</span>
+      <span class="hl-footer__note">{{ note }}</span>
+      <button type="button" (click)="backToTop()">Back to top <i class="bi bi-arrow-up"></i></button>
+    </div>
+  </div>
+</footer>

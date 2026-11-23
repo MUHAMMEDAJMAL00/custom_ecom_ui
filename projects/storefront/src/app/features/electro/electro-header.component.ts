@@ -52,6 +52,19 @@ export class ElectroHeaderComponent implements OnDestroy {
     readonly wishlist: WishlistService,
   ) {}
 
+  // ── Top bar: Website → Home Sections → Announcement bar ──
+  get noAnnounce(): boolean { return !!this.bootstrap?.hidden_sections?.includes('announcement'); }
+  get announce() { return this.bootstrap?.site?.announcement; }
+  get announceText(): string {
+    return this.announce ? this.announce.title || '' : `Free delivery on orders above ${this.bootstrap.tenant.currency} 999`;
+  }
+  get announceLinkLabel(): string { return this.announce ? this.announce.cta_label || '' : 'Track order'; }
+  openAnnounceLink(): void {
+    const a = this.announce;
+    if (a?.category_id) this.nav.open({ categoryId: a.category_id });
+    else this.nav.open({ url: a?.link_url || '/my-orders' });
+  }
+
   get shopName(): string {
     return this.bootstrap.tenant.name;
   }

@@ -35,7 +35,8 @@ export interface TenantInfo {
 
 export interface TenantSession {
   token: string;
-  refresh_token: string;
+  /** Not sent any more: the refresh token lives in an HttpOnly cookie. */
+  refresh_token?: string;
   user: TenantUser;
   tenant: TenantInfo;
   modules: string[];

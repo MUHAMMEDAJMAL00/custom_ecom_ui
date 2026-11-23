@@ -1,0 +1,72 @@
+<div class="cs-wrap">
+  <!-- Header -->
+  <header class="cs-header">
+    <div class="cs-container cs-header__inner">
+      <a class="cs-brand" href="/">
+        <i class="bi bi-grid-3x3-gap-fill cs-brand__icon"></i>
+        <span>{{ tenantName }}</span>
+      </a>
+      <nav class="cs-nav">
+        <a *ngFor="let cat of displayCategories | slice:0:4" href="/catalog">{{ cat.name }}</a>
+      </nav>
+      <a href="/catalog" class="cs-btn">All Categories</a>
+    </div>
+  </header>
+
+  <!-- Category-first hero -->
+  <section class="cs-hero">
+    <div class="cs-container">
+      <span class="cs-hero__eyebrow">{{ heroBanner?.eyebrow || 'Browse the collection' }}</span>
+      <h1 class="cs-hero__title">{{ heroBanner?.title || 'Shop by Category' }}</h1>
+      <p class="cs-hero__sub">{{ heroBanner?.text || 'Everything you need, organised into the categories you love.' }}</p>
+    </div>
+  </section>
+
+  <!-- Category cards -->
+  <section class="cs-categories">
+    <div class="cs-container cs-categories__grid">
+      <a *ngFor="let cat of displayCategories" href="/catalog" class="cs-cat" [style.background]="cat.tint">
+        <span class="cs-cat__img"><img [src]="cat.image" [alt]="cat.name" loading="lazy" /></span>
+        <strong class="cs-cat__name">{{ cat.name }}</strong>
+        <span class="cs-cat__arrow"><i class="bi bi-arrow-right"></i></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section class="cs-section">
+    <div class="cs-container">
+      <div class="cs-sec-head">
+        <h2>Popular Right Now</h2>
+        <a href="/catalog">View All <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="cs-prod-grid" *ngIf="prods.length; else noProds">
+        <a *ngFor="let p of prods" href="/catalog" class="cs-prod">
+          <div class="cs-prod__img-wrap">
+            <img [src]="img(p.image_url)" [alt]="p.name" loading="lazy" class="cs-prod__img" />
+            <span *ngIf="discount(p) as d" class="cs-prod__disc">-{{ d }}%</span>
+          </div>
+          <div class="cs-prod__info">
+            <span class="cs-prod__brand" *ngIf="p.brand">{{ p.brand }}</span>
+            <strong class="cs-prod__name">{{ p.name }}</strong>
+            <div class="cs-prod__price">
+              <b>₹{{ p.selling_price }}</b>
+              <s *ngIf="p.mrp && +p.mrp > +p.selling_price">₹{{ p.mrp }}</s>
+            </div>
+          </div>
+        </a>
+      </div>
+      <ng-template #noProds>
+        <p class="cs-empty">Products will appear here once the shop is stocked.</p>
+      </ng-template>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="cs-footer">
+    <div class="cs-container cs-footer__inner">
+      <span>{{ tenantName }}</span>
+      <span>© {{ currentYear }} All rights reserved</span>
+    </div>
+  </footer>
+</div>

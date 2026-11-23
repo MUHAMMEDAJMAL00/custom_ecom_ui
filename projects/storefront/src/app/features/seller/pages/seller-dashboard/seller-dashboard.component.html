@@ -1,0 +1,105 @@
+@if (loading) {
+  <div class="seller-empty">Loading…</div>
+} @else if (error) {
+  <div class="seller-empty seller-empty--error">{{ error }}</div>
+} @else {
+  <section class="sd-hero">
+    <div>
+      <span class="sd-hero__eyebrow">{{ greeting }}</span>
+      <h1>{{ seller.profile?.owner_name || seller.profile?.business_name }}</h1>
+      <p>Here's how {{ seller.profile?.business_name }} is doing on {{ ui.shopName }}.</p>
+    </div>
+    <div class="sd-hero__actions">
+      <a class="sd-hero__btn sd-hero__btn--solid" routerLink="/seller/products"><i class="bi bi-plus-lg"></i> Add product</a>
+      <a class="sd-hero__btn" routerLink="/seller/orders"><i class="bi bi-bag-check"></i> View orders</a>
+    </div>
+  </section>
+
+  <section class="sd-kpis">
+    @for (k of kpis; track k.label) {
+      <div class="sd-kpi">
+        <span class="sd-kpi__icon"><i class="bi" [ngClass]="k.icon"></i></span>
+        <div>
+          <span class="sd-kpi__label">{{ k.label }}</span>
+          <strong class="sd-kpi__value">{{ k.value }}</strong>
+          @if (k.note) { <span class="sd-kpi__note">{{ k.note }}</span> }
+        </div>
+      </div>
+    }
+  </section>
+
+  <div class="sd-grid">
+    <section class="sd-card">
+      <div class="sd-card__head">
+        <h2>Recent orders</h2>
+        <a routerLink="/seller/orders">View all <i class="bi bi-arrow-right"></i></a>
+      </div>
+      @if (!data.recent_orders.length) {
+        <div class="sd-empty">
+          <i class="bi bi-bag"></i>
+          <p>No orders yet. Live products appear in the {{ ui.shopName }} store straight away.</p>
+          <a class="seller-btn" routerLink="/seller/products">Manage products</a>
+        </div>
+      } @else {
+        <div class="seller-table-wrap">
+          <table class="seller-table">
+            <thead><tr><th>Order</th><th>Item</th><th class="num">Total</th><th class="num">You earn</th><th>Status</th></tr></thead>
+            <tbody>
+              @for (l of data.recent_orders; track l.id) {
+                <tr>
+                  <td>
+                    <div>{{ l.Sale?.invoice_number }}</div>
+                    <span class="seller-sub">{{ l.Sale?.sale_date | date: 'dd MMM yyyy' }}</span>
+                  </td>
+                  <td>{{ l.product_name }} <span class="seller-sub">× {{ l.quantity | number: '1.0-0' }}</span></td>
+                  <td class="num">{{ l.total_price | currency: ui.currency : 'symbol' : '1.2-2' }}</td>
+                  <td class="num">{{ l.seller_earning | currency: ui.currency : 'symbol' : '1.2-2' }}</td>
+                  <td><span class="seller-badge" [attr.data-status]="l.Sale?.status">{{ l.Sale?.status }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="sd-card">
+      <div class="sd-card__head">
+        <h2>Settlement</h2>
+        <a routerLink="/seller/payouts">Payouts <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <ul class="sd-settle">
+        <li>
+          <span class="sd-settle__dot sd-settle__dot--ready"></span>
+          <span>Ready for payout</span>
+          <strong>{{ data.settlement.ready_for_payout | currency: ui.currency : 'symbol' : '1.0-2' }}</strong>
+        </li>
+        <li>
+          <span class="sd-settle__dot sd-settle__dot--pending"></span>
+          <span>In a pending payout</span>
+          <strong>{{ data.settlement.in_payout | currency: ui.currency : 'symbol' : '1.0-2' }}</strong>
+        </li>
+        <li>
+          <span class="sd-settle__dot sd-settle__dot--paid"></span>
+          <span>Paid to you</span>
+          <strong>{{ data.settlement.paid | currency: ui.currency : 'symbol' : '1.0-2' }}</strong>
+        </li>
+        @if (data.settlement.clawback_open > 0) {
+          <li>
+            <span class="sd-settle__dot sd-settle__dot--pending"></span>
+            <span>Returns to recover from future payouts</span>
+            <strong>{{ data.settlement.clawback_open | currency: ui.currency : 'symbol' : '1.0-2' }}</strong>
+          </li>
+        }
+      </ul>
+      <p class="sd-note">
+        <i class="bi bi-info-circle"></i>
+        Earnings are your payout after commission, before your own product cost and GST.
+        @if (data.commission_rate != null) {
+          Example: an item sold for {{ 1000 | currency: ui.currency : 'symbol' : '1.0-0' }} earns you {{ 1000 - data.commission_rate * 10 | currency: ui.currency : 'symbol' : '1.0-2' }} ({{ data.commission_rate }}% commission {{ data.commission_rate * 10 | currency: ui.currency : 'symbol' : '1.0-2' }}).
+        }
+        They become payable once an order is delivered; {{ ui.shopName }} pays them to your bank or UPI in regular payouts.
+      </p>
+    </section>
+  </div>
+}

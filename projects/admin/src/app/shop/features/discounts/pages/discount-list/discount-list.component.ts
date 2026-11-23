@@ -126,23 +126,28 @@ export class DiscountListComponent implements OnInit {
     this.load(1);
   }
 
+  /**
+   * The same array objects every time: a getter that built new arrays made the <select>
+   * re-create its options on every check, an endless loop (Angular NG0103).
+   */
+  private static readonly OFFER_TYPE_OPTIONS = [
+    { value: '', label: 'All Offer Types ▾' },
+    { value: 'bogo', label: 'Buy X Get Y' },
+    { value: 'min_qty', label: 'Min Qty' },
+    { value: 'bundle', label: 'Bundle' },
+    { value: 'free_item', label: 'Free Item' },
+  ];
+  private static readonly DISCOUNT_TYPE_OPTIONS = [
+    { value: '', label: 'All Types ▾' },
+    { value: 'percent', label: 'Percent %' },
+    { value: 'flat', label: 'Flat ₹' },
+    { value: 'bulk', label: 'Bulk / Qty Tiers' },
+    { value: 'spend_get', label: 'Spend & Get' },
+    { value: 'category', label: 'Category' },
+  ];
+
   get typeFilterOptions(): Array<{ value: string; label: string }> {
-    return this.view === 'offers'
-      ? [
-          { value: '', label: 'All Offer Types ▾' },
-          { value: 'bogo', label: 'Buy X Get Y' },
-          { value: 'min_qty', label: 'Min Qty' },
-          { value: 'bundle', label: 'Bundle' },
-          { value: 'free_item', label: 'Free Item' },
-        ]
-      : [
-          { value: '', label: 'All Types ▾' },
-          { value: 'percent', label: 'Percent %' },
-          { value: 'flat', label: 'Flat ₹' },
-          { value: 'bulk', label: 'Bulk / Qty Tiers' },
-          { value: 'spend_get', label: 'Spend & Get' },
-          { value: 'category', label: 'Category' },
-        ];
+    return this.view === 'offers' ? DiscountListComponent.OFFER_TYPE_OPTIONS : DiscountListComponent.DISCOUNT_TYPE_OPTIONS;
   }
 
   private updateTypeFilterOptions(): void {

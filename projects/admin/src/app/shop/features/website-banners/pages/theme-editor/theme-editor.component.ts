@@ -2,7 +2,9 @@ import { storefrontLink } from '../../../../core/utils/shop-url';
 import { Component, OnInit } from '@angular/core';
 import { map } from 'rxjs/operators';
 import { ApiService } from '../../../../core/services/api.service';
+import { TenantAuthService } from '../../../../../core/services/tenant-auth.service';
 import { NotificationService } from '../../../../core/services/notification.service';
+import { ConfirmService } from '../../../../core/services/confirm.service';
 import { environment } from '../../../../../../environments/environment';
 
 export interface StoreTheme {
@@ -50,6 +52,14 @@ function shade(hex: string, amount: number): string {
   return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
 }
 
+function readShopName(): string {
+  try {
+    return JSON.parse(localStorage.getItem('tenant.session') || '{}')?.tenant?.name || 'Your shop';
+  } catch {
+    return 'Your shop';
+  }
+}
+
 /** Website → Theme: the storefront's colours, page background and button style. */
 @Component({
   selector: 'app-theme-editor',
@@ -70,18 +80,43 @@ export class ThemeEditorComponent implements OnInit {
   errorMessage = '';
 
   /** The signed-in shop's name, for the live preview header and footer. */
-  readonly shopName = JSON.parse(localStorage.getItem('tenant.session') || '{}')?.tenant?.name || 'Your shop';
+  readonly shopName = readShopName();
 
   /** Storefront layout (template): changes the whole structure of the website. */
   readonly layouts = [
-    { key: 'classic', name: 'Classic', text: 'Hero banners, offer sections and category rows — fashion, beauty, lifestyle.' },
-    { key: 'minimal', name: 'Minimal', text: 'Clean hero, featured products and a short category row.' },
-    { key: 'electro', name: 'Electro', text: 'Electronics & electrical store: category bar, deals, product rows, brands.' },
+    { key: 'default', name: 'Default (Beauty)', text: 'Beauty & general-purpose storefront with header, hero, categories and products.' },
+    { key: 'home-living', name: 'Home & Living', text: 'Lifestyle: full-screen photo slider, bestsellers, shop-the-look and category tiles.' },
+    { key: 'minimal', name: 'Minimal Store', text: 'Clean & minimal: large lifestyle hero and product grid.' },
+    { key: 'fashion', name: 'Fashion', text: 'Apparel & dresses: lookbook hero and new arrivals.' },
+    { key: 'electro', name: 'Electro', text: 'Electronics & electrical: category bar, deals and product rows.' },
+    { key: 'grocery', name: 'Grocery Store', text: 'Fresh grocery: delivery bar, category pills and quick-add cards.' },
   ];
   layout = '';
   savingLayout = false;
+  /** The layout list is folded to the shop's own layout; "Change layout" opens the others. */
+  showAllLayouts = false;
 
-  constructor(private api: ApiService, private notify: NotificationService) {}
+  get visibleLayouts() {
+    if (this.showAllLayouts) return this.layouts;
+    const own = this.layouts.filter((l) => l.key === this.layoutKey);
+    return own.length ? own : this.layouts;
+  }
+
+  /** Classic and Marketplace use the Default (Beauty) storefront. */
+  private get layoutKey(): string {
+    return ['classic', 'marketplace'].includes(this.layout) ? 'default' : this.layout;
+  }
+
+  get layoutName(): string {
+    return this.layouts.find((l) => l.key === this.layoutKey)?.name || '';
+  }
+
+  constructor(
+    private api: ApiService,
+    private auth: TenantAuthService,
+    private notify: NotificationService,
+    private confirmService: ConfirmService,
+  ) {}
 
   ngOnInit(): void {
     this.load();
@@ -92,14 +127,24 @@ export class ThemeEditorComponent implements OnInit {
   }
 
   /** Switches the storefront layout; colours stay as saved. */
-  setLayout(key: string): void {
+  async setLayout(key: string): Promise<void> {
     if (key === this.layout || this.savingLayout || !this.saved) return;
+    const name = this.layouts.find((l) => l.key === key)?.name || key;
+    const ok = await this.confirmService.show({
+      title: `Switch to the ${name} layout?`,
+      message: 'This changes the live website for every visitor straight away.',
+      confirmLabel: 'Switch layout',
+    });
+    if (!ok) return;
     this.savingLayout = true;
     this.api.put('/settings/theme', { theme: JSON.parse(this.saved), layout_template: key }).subscribe({
       next: () => {
         this.layout = key;
         this.savingLayout = false;
         this.notify.success(`Layout changed to ${this.layouts.find((l) => l.key === key)?.name} — open the website to see it`);
+        // Refresh the cached session so the Website menu label and layout-aware UI update now.
+        const slug = this.auth.tenant?.slug;
+        if (slug) this.auth.me(slug).subscribe({ error: () => undefined });
       },
       error: () => (this.savingLayout = false),
     });
@@ -209,8 +254,12 @@ export class ThemeEditorComponent implements OnInit {
   get previewVars(): Record<string, string> {
     const t = this.theme!;
     const solid = t.button_style !== 'gradient';
+    const outline = t.button_style === 'outline';
     const radius = { pill: '999px', rounded: '10px', square: '3px' }[t.button_shape];
     return {
+      // Same variables as Create shop, read by <app-layout-preview>
+      '--pv-btn-text': outline ? t.primary : '#ffffff',
+      '--pv-btn-border': t.primary,
       '--pv-primary': t.primary,
       '--pv-dark': t.primary_dark,
       '--pv-tint': t.tint,
@@ -220,7 +269,7 @@ export class ThemeEditorComponent implements OnInit {
       '--pv-header': t.header,
       '--pv-footer': t.footer,
       '--pv-radius': radius,
-      '--pv-btn': solid ? t.primary : `linear-gradient(135deg, ${t.primary}, ${t.primary_dark})`,
+      '--pv-btn': outline ? 'transparent' : solid ? t.primary : `linear-gradient(135deg, ${t.primary}, ${t.primary_dark})`,
       '--pv-banner': `radial-gradient(circle at 72% 38%, ${shade(t.primary, 0.06)} 0%, ${shade(t.primary, -0.18)} 48%, ${shade(t.primary_dark, -0.25)} 100%)`,
     };
   }

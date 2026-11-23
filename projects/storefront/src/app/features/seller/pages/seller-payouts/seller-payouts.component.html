@@ -1,0 +1,33 @@
+<div class="seller-card">
+  <h2>Payouts</h2>
+  @if (loading) {
+    <div class="seller-empty">Loading…</div>
+  } @else if (error) {
+    <div class="seller-empty seller-empty--error">{{ error }}</div>
+  } @else if (!payouts.length) {
+    <div class="seller-empty">No payouts yet. Once your orders are delivered, {{ ui.shopName }} bundles them into a payout.</div>
+  } @else {
+    <div class="seller-table-wrap">
+      <table class="seller-table">
+        <thead>
+          <tr><th>Payout</th><th>Period</th><th class="num">Lines</th><th class="num">Gross</th><th class="num">Commission</th><th class="num">Returns recovered</th><th class="num">Net to you</th><th>Status</th><th>Reference</th></tr>
+        </thead>
+        <tbody>
+          @for (p of payouts; track p.id) {
+            <tr>
+              <td>{{ p.payout_number }}</td>
+              <td>{{ p.period_from ? (p.period_from | date: 'dd MMM') + ' – ' : '' }}{{ p.period_to | date: 'dd MMM yyyy' }}</td>
+              <td class="num">{{ p.line_count }}</td>
+              <td class="num">{{ p.gross_sales | currency: ui.currency : 'symbol' : '1.2-2' }}</td>
+              <td class="num">{{ p.commission_amount | currency: ui.currency : 'symbol' : '1.2-2' }}</td>
+              <td class="num">{{ +p.clawback_amount ? '−' : '' }}{{ (p.clawback_amount || 0) | currency: ui.currency : 'symbol' : '1.2-2' }}</td>
+              <td class="num"><strong>{{ p.net_payable | currency: ui.currency : 'symbol' : '1.2-2' }}</strong></td>
+              <td><span class="seller-badge" [attr.data-status]="p.status === 'paid' ? 'approved' : p.status">{{ p.status }}</span></td>
+              <td>{{ p.status === 'paid' ? (p.payment_reference || '—') + ' · ' + (p.paid_at | date: 'dd MMM') : '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

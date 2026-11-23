@@ -6,6 +6,7 @@ export interface Customer {
   phone: string | null;
   address: string | null;
   date_of_birth: string | null;
+  customer_group: 'all' | 'member' | 'vip' | 'wholesale';
   loyalty_points: number;
   opening_balance: number;
   balance: number;

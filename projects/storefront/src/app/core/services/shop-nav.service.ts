@@ -80,7 +80,7 @@ export class ShopNavService {
 
   /** Links set in the admin: full URLs leave the site; paths like /catalog/category/x route here. */
   private toUrl(url: string): void {
-    if (/^https?:\/\//i.test(url)) {
+    if (/^(https?:\/\/|mailto:|tel:)/i.test(url)) {
       window.location.href = url;
       return;
     }

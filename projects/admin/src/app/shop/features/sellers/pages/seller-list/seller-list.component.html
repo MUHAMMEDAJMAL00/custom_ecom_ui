@@ -253,6 +253,16 @@
         <div class="detail-item"><label>Account Number</label><span>{{ s.bank_account_number || '—' }}</span></div>
         <div class="detail-item"><label>IFSC</label><span>{{ s.bank_ifsc || '—' }}</span></div>
         <div class="detail-item"><label>UPI ID</label><span>{{ s.upi_id || '—' }}</span></div>
+        <div class="detail-item col-span-2" *ngIf="s.pending_payout_details as p" style="border:1px solid #f0c36d;background:#fff8e6;border-radius:8px;padding:10px">
+          <label>Payout details change waiting for approval<ng-container *ngIf="s.payout_details_requested_at"> · requested {{ s.payout_details_requested_at | date: 'dd MMM yyyy, hh:mm a' }}</ng-container></label>
+          <span>
+            {{ p.bank_account_name || '—' }} · A/c {{ p.bank_account_number || '—' }} · IFSC {{ p.bank_ifsc || '—' }} · UPI {{ p.upi_id || '—' }}
+          </span>
+          <div style="margin-top:8px;display:flex;gap:8px">
+            <button type="button" class="btn btn-sm btn-success" (click)="decidePayoutDetails(s, true)">Approve change</button>
+            <button type="button" class="btn btn-sm btn-outline" (click)="decidePayoutDetails(s, false)">Reject</button>
+          </div>
+        </div>
         <div class="detail-item"><label>Approved At</label><span>{{ s.approved_at ? (s.approved_at | date: 'dd MMM yyyy, hh:mm a') : '—' }}</span></div>
         <div class="detail-item"><label>Last Login</label><span>{{ s.last_login ? (s.last_login | date: 'dd MMM yyyy, hh:mm a') : '—' }}</span></div>
         <div class="detail-item"><label>Joined</label><span>{{ s.created_at | date: 'dd MMM yyyy' }}</span></div>
@@ -274,6 +284,7 @@
           <div><span>Lines</span><strong>{{ preview.line_count }}</strong></div>
           <div><span>Gross</span><strong>₹{{ formatCurrency(preview.gross_sales) }}</strong></div>
           <div><span>Commission</span><strong>₹{{ formatCurrency(preview.commission_amount) }}</strong></div>
+          <div *ngIf="+(preview.clawback_amount || 0)"><span>Returns recovered</span><strong>−₹{{ formatCurrency(preview.clawback_amount!) }}</strong></div>
           <div><span>Net Payable</span><strong>₹{{ formatCurrency(preview.net_payable) }}</strong></div>
         </div>
 
@@ -301,7 +312,7 @@
         </div>
 
         <div class="payout-footer" *ngIf="preview">
-          <button class="btn btn-primary btn-sm" (click)="createPayout()" [disabled]="payoutSaving || !preview.line_count">
+          <button class="btn btn-primary btn-sm" (click)="createPayout()" [disabled]="payoutSaving || !preview.line_count || +preview.net_payable <= 0">
             {{ payoutSaving ? 'Creating…' : 'Create Payout' }}
           </button>
         </div>

@@ -52,6 +52,10 @@ export class SellersService {
     return this.api.patch<Seller>(`/sellers/${id}/reactivate`).pipe(map((res) => res.data));
   }
 
+  decidePayoutDetails(id: number, approve: boolean): Observable<Seller> {
+    return this.api.patch<Seller>(`/sellers/${id}/payout-details/${approve ? 'approve' : 'reject'}`).pipe(map((res) => res.data));
+  }
+
   previewPayout(id: number, periodTo: string): Observable<SellerPayoutPreview> {
     return this.api.get<SellerPayoutPreview>(`/sellers/${id}/payout-preview`, { period_to: periodTo }).pipe(map((res) => res.data));
   }

@@ -72,7 +72,7 @@
               <small *ngIf="item.show_on_website" class="dc-web-flag">On website</small>
             </td>
             <td><span class="badge" [style.background]="typeColor(item.discount_type).bg" [style.color]="typeColor(item.discount_type).color" [style.border]="'1px solid ' + typeColor(item.discount_type).border">{{ typeLabel(item.discount_type) }}</span></td>
-            <td [innerHTML]="valueDisplay(item)"></td>
+            <td>{{ valueDisplay(item) }}</td>
             <td style="color: #6b5a60; font-size: 13px">{{ scopeLabel(item) }}</td>
             <td style="color: #6b5a60">{{ item.usage_count || 0 }} / {{ item.usage_limit || '∞' }}</td>
             <td style="font-size: 0.78rem; color: #6b5a60">{{ item.start_date ? formatDate(item.start_date) : '∞' }} → {{ item.end_date ? formatDate(item.end_date) : '∞' }}</td>
@@ -411,8 +411,8 @@
     <div class="detail-grid">
       <div class="detail-item"><label>Name</label><span>{{ d.name }}</span></div>
       <div class="detail-item"><label>Code</label><span>{{ d.code || '—' }}</span></div>
-      <div class="detail-item"><label>Type</label><span [innerHTML]="typeLabel(d.discount_type)"></span></div>
-      <div class="detail-item"><label>Rule</label><span [innerHTML]="valueDisplay(d)"></span></div>
+      <div class="detail-item"><label>Type</label><span>{{ typeLabel(d.discount_type) }}</span></div>
+      <div class="detail-item"><label>Rule</label><span>{{ valueDisplay(d) }}</span></div>
       <div class="detail-item"><label>Applies To</label><span>{{ scopeLabel(d) }}</span></div>
       <div class="detail-item"><label>Website</label><span>{{ d.show_on_website ? 'Shown (Website → Offers)' : 'Hidden' }}</span></div>
       <div class="detail-item"><label>Status</label><span class="badge" [ngClass]="statusBadgeClass(d)">{{ statusBadgeLabel(d) }}</span></div>

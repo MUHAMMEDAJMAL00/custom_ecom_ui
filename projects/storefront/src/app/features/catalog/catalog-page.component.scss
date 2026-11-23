@@ -19,14 +19,14 @@ a {
 .cat-hero__inner {
   position: relative;
   display: block;
-  padding: 8px 0 6px;
+  padding: 4px 0 4px;
 }
 
 .crumbs {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   width: 100%;
   font-size: 0.56rem;
   line-height: 1;
@@ -45,8 +45,8 @@ a {
   min-width: 0;
 
   h1 {
-    margin: -1px 0 0;
-    font-size: 0.9rem;
+    margin: 1px 0 0;
+    font-size: 0.82rem;
     font-weight: 600;
     line-height: 1;
     color: var(--brand-dark);
@@ -75,7 +75,7 @@ a {
 }
 
 .cat-body {
-  padding: 16px 0 48px;
+  padding: 8px 0 44px;
 }
 
 /* Flipkart-style listing: filter rail + results */

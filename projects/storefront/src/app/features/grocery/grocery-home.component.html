@@ -1,0 +1,279 @@
+<div class="gr-wrap">
+
+  <!-- Announcement -->
+  <div class="gr-topbar" *ngIf="announceOn">
+    <div class="gr-shell gr-topbar__inner">
+      <span><ng-container *ngIf="site('announcement', 'title', 'Free delivery over ₹499') as a"><i class="bi bi-truck"></i> {{ a }}</ng-container></span>
+      <span class="gr-topbar__mid">{{ site('announcement', 'subtitle', 'Farm-sourced produce · delivered in 2 hours') }}</span>
+      <a *ngIf="site('announcement', 'cta_label', 'Track order') as l" (click)="openAnnounceLink()" role="link" tabindex="0" (keydown.enter)="openAnnounceLink()">{{ l }} <i class="bi bi-arrow-right"></i></a>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="gr-header">
+    <div class="gr-shell gr-header__main">
+      <a class="gr-brand" (click)="home()" role="link" tabindex="0" (keydown.enter)="home()" [attr.aria-label]="tenantName">
+        <span class="gr-brand__mark"><i class="bi bi-basket2"></i></span>
+        <span class="gr-brand__word">{{ tenantName }}</span>
+      </a>
+
+      <form class="gr-search" (submit)="search($event)">
+        <i class="bi bi-search"></i>
+        <input [(ngModel)]="searchTerm" name="q" type="search" placeholder="Search fruit, dairy, bakery…" autocomplete="off" />
+        <button type="submit" aria-label="Search"><i class="bi bi-arrow-right"></i></button>
+      </form>
+
+      <div class="gr-actions">
+        <button type="button" class="gr-icon" aria-label="Account" (click)="go('/account')"><i class="bi bi-person"></i></button>
+        <button type="button" class="gr-icon" *ngIf="wishlistEnabled" aria-label="Wishlist" (click)="go('/wishlist')">
+          <i class="bi bi-heart"></i>
+          <span class="gr-badge" *ngIf="wishlist.count$ | async as c">{{ c }}</span>
+        </button>
+        <button type="button" class="gr-icon" aria-label="Cart" (click)="go('/cart')">
+          <i class="bi bi-bag"></i>
+          <span class="gr-badge">{{ (cart.count$ | async) || 0 }}</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="gr-nav">
+      <div class="gr-shell gr-nav__inner">
+        <a (click)="go('/catalog')" role="link" tabindex="0"><i class="bi bi-grid-fill"></i>Shop all</a>
+        <a *ngFor="let cat of cats" (click)="openCategory(cat)" role="link" tabindex="0" (keydown.enter)="openCategory(cat)"><i class="bi" [ngClass]="iconFor(cat.name)"></i>{{ cat.name }}</a>
+        <span class="gr-nav__note" *ngIf="site('announcement', 'highlight', 'Delivering to your door') as n"><i class="bi bi-geo-alt"></i> {{ n }}</span>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="gr-hero">
+      <div class="gr-shell gr-hero__grid">
+        <div class="gr-hero__copy">
+          <span class="gr-eyebrow" *ngIf="heroEyebrow"><i class="bi bi-flower1"></i> {{ heroEyebrow }}</span>
+          <h1>{{ heroTitle }}</h1>
+          <p *ngIf="heroText">{{ heroText }}</p>
+          <div class="gr-hero__actions">
+            <button type="button" class="gr-btn" (click)="openHero()">{{ heroCta }} <i class="bi bi-arrow-right"></i></button>
+            <a class="gr-text-link" *ngIf="t('hero', 'highlight', 'Explore the market') as l" (click)="go('/catalog')" role="link" tabindex="0">{{ l }} <i class="bi bi-arrow-right"></i></a>
+          </div>
+          <div class="gr-hero__quick" *ngIf="cats.length">
+            <a *ngFor="let cat of cats | slice:0:4" (click)="openCategory(cat)" role="link" tabindex="0" (keydown.enter)="openCategory(cat)">
+              <i class="bi" [ngClass]="iconFor(cat.name)"></i>{{ cat.name }}
+            </a>
+          </div>
+          <div class="gr-hero__trust" *ngIf="isOn('trust')">
+            <span class="gr-hero__avatars" aria-hidden="true">
+              <img *ngFor="let p of products | slice:0:3" [src]="img(p.image_url)" alt="" />
+            </span>
+            <span class="gr-hero__trust-copy">
+              <b *ngIf="t('trust', 'eyebrow', '4.8') as r"><i class="bi bi-star-fill"></i> {{ r }}</b> {{ t('trust', 'title', 'loved by local homes') }}
+              <small *ngIf="t('trust', 'subtitle', 'Fresh stock every morning · No minimum order') as s">{{ s }}</small>
+            </span>
+          </div>
+        </div>
+
+        <div class="gr-hero__media" (mouseenter)="heroPaused = true" (mouseleave)="heroPaused = false">
+          <div class="gr-hero__gallery">
+            <div *ngFor="let slide of heroSlides; let i = index" class="gr-slide" [ngClass]="heroSlideClass(i)"
+                 [attr.aria-hidden]="heroSlideClass(i) !== 'is-center'">
+              <img [src]="slide.image" [alt]="slide.title" />
+              <span class="gr-slide__shade"></span>
+            </div>
+          </div>
+
+          <ng-container *ngIf="isOn('hero_badges')">
+            <span class="gr-hero__stamp" *ngIf="t('hero_badges', 'title', '100%') as b"><b>{{ b }}</b><small>{{ t('hero_badges', 'subtitle', 'farm fresh') }}</small></span>
+            <span class="gr-hero__eta" *ngIf="t('hero_badges', 'highlight', '2-hour delivery') as e"><i class="bi bi-lightning-charge-fill"></i> {{ e }}</span>
+          </ng-container>
+
+          <div class="gr-hero__pick" *ngIf="heroPick as p" (click)="openProduct(p)" tabindex="0" (keydown.enter)="openProduct(p)">
+            <span class="gr-hero__pick-img">
+              <img [src]="img(p.image_url)" [alt]="p.name" />
+              <span class="gr-hero__pick-360"><i class="bi bi-arrow-repeat"></i> 360°</span>
+            </span>
+            <span class="gr-hero__pick-copy">
+              <small>{{ pickLabel }}</small>
+              <strong>{{ p.name }}</strong>
+              <b>₹{{ p.selling_price | number:'1.0-0' }}</b>
+            </span>
+            <button type="button" class="gr-hero__pick-add" (click)="addToCart(p, $event)" aria-label="Add to basket">
+              <i class="bi bi-plus-lg"></i>
+            </button>
+          </div>
+
+          <div class="gr-hero__dots" *ngIf="heroSlides.length > 1">
+            <button type="button" *ngFor="let slide of heroSlides; let i = index" [class.is-active]="i === heroIndex"
+                    (click)="setHero(i)" [attr.aria-label]="'Image ' + (i + 1)">
+              <img [src]="slide.image" alt="" />
+            </button>
+            <span>{{ pad(heroIndex + 1) }} / {{ pad(heroSlides.length) }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Perks -->
+    <section class="gr-perks" appReveal *ngIf="perks.length">
+      <div class="gr-shell gr-perks__grid">
+        <div class="gr-perk" *ngFor="let perk of perks">
+          <span class="gr-perk__icon"><i class="bi" [ngClass]="perk.icon"></i></span>
+          <span><strong>{{ perk.title }}</strong><small>{{ perk.text }}</small></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="gr-section gr-cats" appReveal *ngIf="catsOn && cats.length">
+      <div class="gr-shell">
+        <div class="gr-head">
+          <div>
+            <span class="gr-eyebrow" *ngIf="t('categories', 'eyebrow', 'Shop the aisles') as e">{{ e }}</span>
+            <h2>{{ t('categories', 'title', 'Fresh departments') }}</h2>
+          </div>
+          <a class="gr-text-link" *ngIf="t('categories', 'cta_label', 'All categories') as l" (click)="openSection('categories')" role="link" tabindex="0">{{ l }} <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="gr-cats__grid">
+          <a *ngFor="let cat of cats" class="gr-cat" (click)="openCategory(cat)" role="link" tabindex="0" (keydown.enter)="openCategory(cat)">
+            <span class="gr-cat__thumb">
+              <img *ngIf="cat.image_url" [src]="img(cat.image_url)" [alt]="cat.name" loading="eager" />
+              <i *ngIf="!cat.image_url" class="bi" [ngClass]="iconFor(cat.name)"></i>
+            </span>
+            <span class="gr-cat__copy"><strong>{{ cat.name }}</strong><small>Shop now</small></span>
+            <i class="bi bi-arrow-up-right gr-cat__arrow"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Departments from CMS -->
+    <section class="gr-section gr-deps" appReveal *ngIf="departments.length">
+      <div class="gr-shell">
+        <div class="gr-head">
+          <div>
+            <span class="gr-eyebrow" *ngIf="t('deals', 'eyebrow', 'From the farm') as e">{{ e }}</span>
+            <h2>{{ t('deals', 'title', 'Shop by department') }}</h2>
+          </div>
+          <a class="gr-text-link" *ngIf="t('deals', 'cta_label', 'View all') as l" (click)="openSection('deals')" role="link" tabindex="0">{{ l }} <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="gr-deps__grid">
+          <article *ngFor="let d of departments" class="gr-dep" (click)="openDepartment(d)" tabindex="0" (keydown.enter)="openDepartment(d)">
+            <img [src]="img(d.image_url)" [alt]="d.title" loading="eager" />
+            <span class="gr-dep__shade"></span>
+            <div class="gr-dep__copy">
+              <span class="gr-dep__eyebrow" *ngIf="d.eyebrow">{{ d.eyebrow }}</span>
+              <h3>{{ d.title }}</h3>
+              <p *ngIf="d.subtitle">{{ d.subtitle }}</p>
+              <span class="gr-dep__link">Shop now <i class="bi bi-arrow-right"></i></span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Products -->
+    <section class="gr-section gr-products" appReveal *ngIf="products.length && isOn('new_arrivals')">
+      <div class="gr-shell">
+        <div class="gr-head">
+          <div>
+            <span class="gr-eyebrow" *ngIf="t('new_arrivals', 'eyebrow', 'Picked today') as e">{{ e }}</span>
+            <h2>{{ t('new_arrivals', 'title', 'Fresh picks') }}</h2>
+          </div>
+          <div class="gr-tabs" role="tablist" aria-label="Filter products">
+            <button type="button" role="tab" [class.is-active]="prodFilter === 'all'" [attr.aria-selected]="prodFilter === 'all'" (click)="setFilter('all')">All</button>
+            <button type="button" role="tab" *ngIf="hasOffers" [class.is-active]="prodFilter === 'offers'" [attr.aria-selected]="prodFilter === 'offers'" (click)="setFilter('offers')">
+              <i class="bi bi-lightning-charge-fill"></i>On offer
+            </button>
+            <button type="button" role="tab" *ngFor="let c of prodTabs" [class.is-active]="prodFilter === c.id" [attr.aria-selected]="prodFilter === c.id" (click)="setFilter(c.id)">{{ c.name }}</button>
+            <a class="gr-text-link" *ngIf="t('new_arrivals', 'cta_label', 'View all') as l" (click)="openSection('new_arrivals')" role="link" tabindex="0">{{ l }} <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </div>
+
+        <div class="gr-prod-grid">
+          <article *ngFor="let p of prods; let i = index" class="gr-prod" (click)="openProduct(p)" tabindex="0" (keydown.enter)="openProduct(p)">
+            <div class="gr-prod__media">
+              <img [src]="img(p.image_url)" [alt]="p.name" [attr.loading]="i < 4 ? 'eager' : 'lazy'" />
+              <span *ngIf="discount(p) as d" class="gr-prod__badge">{{ d }}% OFF</span>
+              <button type="button" *ngIf="wishlistEnabled" class="gr-prod__wish" [class.is-on]="isWished(p)" (click)="toggleWish(p, $event)"
+                      [attr.aria-label]="(isWished(p) ? 'Remove ' : 'Save ') + p.name" [attr.aria-pressed]="isWished(p)">
+                <i class="bi" [ngClass]="isWished(p) ? 'bi-heart-fill' : 'bi-heart'"></i>
+              </button>
+              <span class="gr-prod__eta is-out" *ngIf="!inStock(p)"><i class="bi bi-x-circle"></i>Sold out</span>
+            </div>
+            <div class="gr-prod__body">
+              <span class="gr-prod__meta">
+                <span class="gr-prod__brand">{{ p.Brand?.name || p.brand || p.Category?.name || 'Fresh' }}</span>
+                <span class="gr-prod__rating" *ngIf="rating(p) as r"><i class="bi bi-star-fill"></i>{{ r | number:'1.1-1' }}<small *ngIf="p.rating_count">({{ p.rating_count }})</small></span>
+              </span>
+              <strong class="gr-prod__name">{{ p.name }}</strong>
+              <div class="gr-prod__foot">
+                <span class="gr-prod__price">
+                  <span><b>₹{{ p.selling_price | number:'1.0-0' }}</b><s *ngIf="saving(p)">₹{{ p.mrp | number:'1.0-0' }}</s></span>
+                  <small *ngIf="saving(p) as s">Save ₹{{ s }}</small>
+                </span>
+                <button type="button" class="gr-prod__add" [class.is-added]="addedId === p.id" [disabled]="!inStock(p)" (click)="addToCart(p, $event)"
+                        [attr.aria-label]="'Add ' + p.name + ' to basket'">
+                  <span>{{ addedId === p.id ? 'Added' : 'Add' }}</span>
+                  <i class="bi" [ngClass]="addedId === p.id ? 'bi-check2' : 'bi-plus-lg'"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+          <p class="gr-prod-empty" *ngIf="!prods.length">Nothing here right now. <a (click)="setFilter('all')" role="link" tabindex="0">Show all products</a></p>
+        </div>
+      </div>
+    </section>
+
+    <app-home-addons [bootstrap]="bootstrap" [sections]="sections" [products]="products" [categoryTree]="categoryTree" [banners]="banners"></app-home-addons>
+  </main>
+
+  <!-- Footer -->
+  <footer class="gr-footer" *ngIf="isOn('footer')">
+    <div class="gr-shell gr-footer__top">
+      <div class="gr-footer__brand">
+        <span class="gr-footer__label" *ngIf="site('footer', 'eyebrow', 'Fresh, every day') as l">{{ l }}</span>
+        <span class="gr-footer__word">{{ tenantName }}</span>
+        <p>{{ site('footer', 'subtitle', 'Farm-sourced produce and everyday essentials, delivered with care.') || bootstrap.seo.description }}</p>
+        <div class="gr-footer__social" *ngIf="socials.length">
+          <a *ngFor="let s of socials" [href]="s.url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="s.label"><i class="bi" [ngClass]="s.icon"></i></a>
+        </div>
+      </div>
+
+      <div class="gr-footer__col">
+        <h4>Shop</h4>
+        <a *ngFor="let cat of cats" (click)="openCategory(cat)" role="link" tabindex="0">{{ cat.name }}</a>
+        <a (click)="go('/catalog')" role="link" tabindex="0">Shop all</a>
+      </div>
+
+      <div class="gr-footer__col">
+        <h4>Help</h4>
+        <a (click)="go('/account')" role="link" tabindex="0">My account</a>
+        <a (click)="go('/my-orders')" role="link" tabindex="0">Track order</a>
+        <a (click)="go('/cart')" role="link" tabindex="0">Shopping bag</a>
+        <a *ngIf="wishlistEnabled" (click)="go('/wishlist')" role="link" tabindex="0">Wishlist</a>
+      </div>
+
+      <div class="gr-footer__col gr-footer__news">
+        <ng-container *ngIf="newsOn">
+          <h4>{{ site('newsletter', 'title', 'Stay in the loop') }}</h4>
+          <p *ngIf="site('newsletter', 'subtitle', 'Seasonal produce, new arrivals and quiet offers.') as s">{{ s }}</p>
+          <form (submit)="subscribe($event)">
+            <input type="email" name="grNews" [(ngModel)]="newsEmail" placeholder="Your email address" aria-label="Email" required [disabled]="newsState === 'sending'" />
+            <button type="submit" [attr.aria-label]="site('newsletter', 'cta_label', 'Subscribe') || 'Subscribe'" [disabled]="newsState === 'sending'"><i class="bi bi-arrow-right"></i></button>
+          </form>
+          <span class="gr-footer__contact" *ngIf="newsMessage">{{ newsMessage }}</span>
+        </ng-container>
+        <span class="gr-footer__contact" *ngIf="bootstrap.tenant.phone"><i class="bi bi-telephone"></i> {{ bootstrap.tenant.phone }}</span>
+        <span class="gr-footer__contact" *ngIf="bootstrap.tenant.email"><i class="bi bi-envelope"></i> {{ bootstrap.tenant.email }}</span>
+      </div>
+    </div>
+
+    <div class="gr-footer__bottom">
+      <div class="gr-shell gr-footer__bottom-inner">
+        <span>© {{ currentYear }} {{ tenantName }}. All rights reserved.</span>
+        <span class="gr-footer__note">{{ site('footer', 'cta_label', 'Free delivery over ₹499 · 2-hour delivery') }}</span>
+        <button type="button" (click)="backToTop()">Back to top <i class="bi bi-arrow-up"></i></button>
+      </div>
+    </div>
+  </footer>
+</div>

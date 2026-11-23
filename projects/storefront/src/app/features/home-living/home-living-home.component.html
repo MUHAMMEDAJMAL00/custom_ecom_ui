@@ -1,0 +1,219 @@
+<div class="hl-wrap">
+
+  <app-home-living-header [bootstrap]="bootstrap" [categories]="categoryTree" [overlay]="true"></app-home-living-header>
+
+  <!-- Hero slider -->
+  <section class="hl-hero" *ngIf="slides.length || isOn('hero')" [class.is-paused]="paused" (mouseenter)="paused = true" (mouseleave)="paused = false">
+    <div class="hl-hero__slide" *ngFor="let b of slides; let i = index" [class.is-active]="i === slide">
+      <img [src]="img(b.image_url)" [alt]="b.title" [attr.loading]="i === 0 ? 'eager' : 'lazy'" />
+    </div>
+    <div class="hl-hero__shade"></div>
+
+    <div class="hl-hero__content">
+      <div class="hl-hero__copy">
+        <span class="hl-eyebrow hl-eyebrow--light">{{ heroEyebrow }}</span>
+        <h1 class="hl-hero__title">
+          {{ heroTitle }}
+          <em *ngIf="current?.title_line2">{{ current?.title_line2 }}</em>
+        </h1>
+        <p class="hl-hero__text" *ngIf="heroText">{{ heroText }}</p>
+        <div class="hl-hero__actions">
+          <button type="button" class="hl-btn hl-btn--light" (click)="openBanner(current)">{{ heroCta }} <i class="bi bi-arrow-right"></i></button>
+          <button type="button" class="hl-hero__link" *ngIf="heroLink" (click)="go('/catalog')">{{ heroLink }} <i class="bi bi-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <div class="hl-hero__foot" *ngIf="slides.length > 1">
+        <span class="hl-hero__count">{{ pad(slide + 1) }} <i></i> {{ pad(slides.length) }}</span>
+        <span class="hl-hero__bars">
+          <button type="button" *ngFor="let b of slides; let i = index" [class.is-done]="i < slide" [class.is-active]="i === slide"
+                  (click)="setSlide(i)" [attr.aria-label]="'Slide ' + (i + 1)">
+            <span *ngIf="i === slide"></span>
+          </button>
+        </span>
+      </div>
+    </div>
+
+    <ng-container *ngIf="slides.length > 1">
+      <button type="button" class="hl-hero__arrow hl-hero__arrow--prev" aria-label="Previous slide" (click)="prev()"><i class="bi bi-arrow-left"></i></button>
+      <button type="button" class="hl-hero__arrow hl-hero__arrow--next" aria-label="Next slide" (click)="next()"><i class="bi bi-arrow-right"></i></button>
+    </ng-container>
+  </section>
+
+  <!-- Our newest in -->
+  <section class="hl-section" *ngIf="newest.length">
+    <span class="hl-eyebrow">{{ t('new_arrivals', 'eyebrow', 'Just arrived') }}</span>
+    <h2 class="hl-title">{{ t('new_arrivals', 'title', 'Our Newest In') }}</h2>
+    <div class="hl-wide hl-newest" [class.is-single]="newest.length === 1">
+      <article *ngFor="let p of newest; let i = index" class="hl-newest__tile" [class.is-big]="i === 0"
+               (click)="openProduct(p)" tabindex="0" (keydown.enter)="openProduct(p)">
+        <img [src]="img(p.image_url)" [alt]="p.name" loading="lazy" />
+        <span class="hl-newest__badge">New</span>
+        <div class="hl-newest__label">
+          <span class="hl-newest__brand" *ngIf="p.Brand?.name || p.brand">{{ p.Brand?.name || p.brand }}</span>
+          <strong>{{ p.name }}</strong>
+          <span class="hl-newest__foot">
+            <b>₹{{ p.selling_price | number:'1.0-0' }}</b>
+            <span class="hl-newest__shop">{{ t('new_arrivals', 'cta_label', 'Shop now') }} <i class="bi bi-arrow-up-right"></i></span>
+          </span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Bestsellers -->
+  <section class="hl-section" *ngIf="bestShown.length">
+    <span class="hl-eyebrow">{{ t('most_loved', 'eyebrow', 'Most loved') }}</span>
+    <h2 class="hl-title">{{ t('most_loved', 'title', 'Shop Our Bestsellers') }}</h2>
+    <div class="hl-wide">
+      <div class="hl-best">
+        <article *ngFor="let p of bestShown" class="hl-best__card" (click)="openProduct(p)" tabindex="0" (keydown.enter)="openProduct(p)">
+          <div class="hl-best__img">
+            <img [src]="img(p.image_url)" [alt]="p.name" loading="lazy" />
+            <span *ngIf="discount(p) as d" class="hl-best__badge">-{{ d }}%</span>
+            <button type="button" class="hl-best__cart" [class.is-added]="addedId === p.id" (click)="addToCart(p, $event)">
+              <i class="bi" [ngClass]="addedId === p.id ? 'bi-check2' : 'bi-bag-plus'"></i>
+              {{ addedId === p.id ? 'Added' : t('most_loved', 'cta_label', 'Add to cart') }}
+            </button>
+          </div>
+          <span class="hl-best__brand" *ngIf="p.Brand?.name || p.brand">{{ p.Brand?.name || p.brand }}</span>
+          <h3>{{ p.name }}</h3>
+          <p class="hl-best__price">
+            <b>₹{{ p.selling_price | number:'1.0-0' }}</b>
+            <s *ngIf="p.mrp && +p.mrp > +p.selling_price">₹{{ p.mrp | number:'1.0-0' }}</s>
+          </p>
+        </article>
+      </div>
+      <div class="hl-dots" *ngIf="bestPages.length > 1">
+        <button type="button" *ngFor="let i of bestPages" [class.is-active]="i === bestPage" (click)="bestPage = i" [attr.aria-label]="'Page ' + (i + 1)"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shop by looks -->
+  <section class="hl-section hl-looks" *ngIf="lookImg && spots.length">
+    <div class="hl-shell hl-looks__inner">
+      <div class="hl-look">
+        <img [src]="lookImg" alt="" loading="lazy" />
+        <span class="hl-look__hint"><i class="bi bi-cursor"></i> Tap a marker to shop</span>
+        <button type="button" *ngFor="let s of spots" class="hl-spot" [style.left.%]="s.x" [style.top.%]="s.y" (click)="openProduct(s.p)" [attr.aria-label]="s.p.name">
+          <span class="hl-spot__dot"><i class="bi bi-plus"></i></span>
+          <span class="hl-spot__card">
+            <img [src]="img(s.p.image_url)" alt="" />
+            <span><strong>{{ s.p.name }}</strong><b>₹{{ s.p.selling_price | number:'1.0-0' }}</b></span>
+          </span>
+        </button>
+      </div>
+
+      <div class="hl-looks__panel">
+        <span class="hl-eyebrow">{{ t('looks', 'eyebrow', 'Room inspiration') }}</span>
+        <h2 class="hl-title">{{ t('looks', 'title', 'Shop The Look') }}</h2>
+        <p class="hl-looks__text" *ngIf="t('looks', 'subtitle')">{{ t('looks', 'subtitle') }}</p>
+
+        <div class="hl-looks__list">
+          <button type="button" *ngFor="let s of spots" class="hl-looks__item" (click)="openProduct(s.p)">
+            <img [src]="img(s.p.image_url)" [alt]="s.p.name" loading="lazy" />
+            <span class="hl-looks__item-copy">
+              <strong>{{ s.p.name }}</strong>
+              <b>₹{{ s.p.selling_price | number:'1.0-0' }}</b>
+            </span>
+            <i class="bi bi-arrow-up-right"></i>
+          </button>
+        </div>
+
+        <button type="button" class="hl-pill hl-looks__all" *ngIf="t('looks', 'cta_label')" (click)="openSection('looks')">{{ t('looks', 'cta_label') }} <i class="bi bi-arrow-right"></i></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shop by category -->
+  <section class="hl-section" *ngIf="catTiles.length">
+    <div class="hl-shell hl-cats__head">
+      <div>
+        <span class="hl-eyebrow">{{ t('categories', 'eyebrow', 'Shop the edit') }}</span>
+        <h2 class="hl-title">{{ t('categories', 'title', 'Shop By Category') }}</h2>
+        <p class="hl-cats__sub" *ngIf="t('categories', 'subtitle')">{{ t('categories', 'subtitle') }}</p>
+      </div>
+      <a class="hl-gallery__link" *ngIf="t('categories', 'cta_label', 'All categories') as label" (click)="openSection('categories')" role="link" tabindex="0" (keydown.enter)="openSection('categories')">
+        {{ label }} <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+
+    <div class="hl-shell hl-cats">
+      <a *ngFor="let c of catTiles; let i = index" class="hl-cats__tile" (click)="openCategory(c)" role="link" tabindex="0" (keydown.enter)="openCategory(c)">
+        <img *ngIf="c.image_url" [src]="img(c.image_url)" [alt]="c.name" loading="lazy" />
+        <span class="hl-cats__veil"></span>
+        <span class="hl-cats__num">{{ pad(i + 1) }}</span>
+        <span class="hl-cats__arrow"><i class="bi bi-arrow-up-right"></i></span>
+        <span class="hl-cats__body">
+          <strong>{{ c.name }}</strong>
+          <small>Explore <i class="bi bi-arrow-right"></i></small>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Décor band -->
+  <section class="hl-band-section" *ngIf="bandItems.length">
+    <div class="hl-shell hl-band">
+      <div class="hl-band__copy">
+        <span class="hl-eyebrow hl-eyebrow--light">{{ t('decor_band', 'eyebrow', 'The décor edit') }}</span>
+        <h3><ng-container *ngFor="let line of bandTitle; let last = last">{{ line }}<br *ngIf="!last" /></ng-container></h3>
+        <p *ngIf="t('decor_band', 'subtitle')">{{ t('decor_band', 'subtitle') }}</p>
+        <button type="button" class="hl-pill" *ngIf="t('decor_band', 'cta_label')" (click)="openBand()">{{ t('decor_band', 'cta_label') }} <i class="bi bi-arrow-right"></i></button>
+      </div>
+      <a *ngFor="let c of bandItems" class="hl-band__item" (click)="openCategory(c)" role="link" tabindex="0" (keydown.enter)="openCategory(c)">
+        <span class="hl-band__img"><img [src]="img(c.image_url)" [alt]="c.name" loading="lazy" /></span>
+        <span class="hl-band__label">{{ c.name }} <i class="bi bi-arrow-up-right"></i></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Styling help -->
+  <section class="hl-section hl-consult" *ngIf="consultImg">
+    <div class="hl-consult__img"><img [src]="consultImg" alt="" loading="lazy" /></div>
+    <div class="hl-consult__panel">
+      <span class="hl-eyebrow hl-eyebrow--light">{{ t('consult', 'eyebrow', 'Design services') }}</span>
+      <h3>{{ t('consult', 'title', 'Need Help Styling Your Space?') }}</h3>
+      <p *ngFor="let para of consultText">{{ para }}</p>
+      <ng-container *ngIf="t('consult', 'cta_label') as label">
+        <a class="hl-pill" *ngIf="!consultAppLink" [href]="contactHref">{{ label }}</a>
+        <a class="hl-pill" *ngIf="consultAppLink" (click)="openSection('consult')" role="link" tabindex="0">{{ label }}</a>
+      </ng-container>
+    </div>
+  </section>
+
+  <!-- Gallery / journal -->
+  <section class="hl-section hl-gallery" *ngIf="gallery.length >= 3">
+    <div class="hl-shell hl-gallery__head">
+      <div class="hl-gallery__intro">
+        <span class="hl-eyebrow">{{ t('gallery', 'eyebrow', 'The journal') }}</span>
+        <h2 class="hl-title hl-title--plain">{{ t('gallery', 'title', 'Get Inspired') }}</h2>
+        <p class="hl-gallery__sub" *ngIf="t('gallery', 'subtitle')">{{ t('gallery', 'subtitle') }}</p>
+      </div>
+      <a class="hl-gallery__link" *ngIf="t('gallery', 'cta_label') as label" (click)="openSection('gallery')" role="link" tabindex="0" (keydown.enter)="openSection('gallery')">
+        {{ label }} <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+
+    <div class="hl-shell hl-gallery__grid">
+      <a *ngFor="let p of gallery" (click)="openProduct(p)" role="link" tabindex="0" (keydown.enter)="openProduct(p)" [attr.aria-label]="p.name">
+        <img [src]="img(p.image_url)" [alt]="p.name" loading="lazy" />
+        <span class="hl-gallery__shade"></span>
+        <span class="hl-gallery__caption">
+          <span class="hl-gallery__copy">
+            <span class="hl-gallery__brand" *ngIf="p.Brand?.name || p.brand">{{ p.Brand?.name || p.brand }}</span>
+            <strong>{{ p.name }}</strong>
+            <b>₹{{ p.selling_price | number:'1.0-0' }}</b>
+          </span>
+          <span class="hl-gallery__arrow"><i class="bi bi-arrow-up-right"></i></span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <app-home-addons [bootstrap]="bootstrap" [sections]="sections" [products]="products" [categoryTree]="categoryTree" [banners]="banners"></app-home-addons>
+
+  <app-home-living-footer [bootstrap]="bootstrap" [categories]="categoryTree"></app-home-living-footer>
+
+</div>

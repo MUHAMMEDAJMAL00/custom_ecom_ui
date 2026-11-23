@@ -1,0 +1,57 @@
+<div class="tenant-login">
+  <div class="login-card" style="grid-template-columns: minmax(0, 560px); justify-content: center;">
+    <section class="form-pane">
+      <div class="form-head">
+        <p class="eyebrow">Shop invite</p>
+        <h2>Set your password</h2>
+        <p>Choose a password for your shop admin account.</p>
+      </div>
+
+      <div class="alert-error" *ngIf="errorMessage" role="alert">
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="field">
+          <label for="new_password">New password</label>
+          <div class="password-wrap">
+            <input
+              id="new_password"
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="new_password"
+              autocomplete="new-password"
+              placeholder="At least 8 characters"
+              [class.is-invalid]="form.controls.new_password.invalid && form.controls.new_password.touched"
+            />
+            <button type="button" class="reveal" (click)="togglePassword()">
+              {{ showPassword ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+          <small class="field-error" *ngIf="form.controls.new_password.invalid && form.controls.new_password.touched">
+            Use at least 8 characters.
+          </small>
+        </div>
+
+        <div class="field">
+          <label for="confirm_password">Confirm password</label>
+          <input
+            id="confirm_password"
+            [type]="showPassword ? 'text' : 'password'"
+            formControlName="confirm_password"
+            autocomplete="new-password"
+            placeholder="Repeat the password"
+            [class.is-invalid]="form.controls.confirm_password.invalid && form.controls.confirm_password.touched"
+          />
+          <small class="field-error" *ngIf="form.controls.confirm_password.invalid && form.controls.confirm_password.touched">
+            Repeat the same password.
+          </small>
+        </div>
+
+        <button class="submit-btn" type="submit" [disabled]="submitting || !token">
+          <span class="spinner" *ngIf="submitting" aria-hidden="true"></span>
+          {{ submitting ? 'Setting password…' : 'Set password & sign in' }}
+        </button>
+      </form>
+    </section>
+  </div>
+</div>

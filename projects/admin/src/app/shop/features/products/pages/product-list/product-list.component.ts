@@ -1,13 +1,16 @@
 import { mediaUrl } from '../../../../core/utils/media.util';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { Observable, forkJoin } from 'rxjs';
+import { map, switchMap } from 'rxjs/operators';
+import { AuthService } from '../../../../core/services/auth.service';
 import { ConfirmService } from '../../../../core/services/confirm.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { CategoryOption, NamedOption, Product, ProductVariantItem, SellerOption, TaxGroupOption, UnitOption } from '../../models/product.model';
 import { ProductsService } from '../../services/products.service';
 
 type DrawerMode = 'form' | 'view' | null;
+type QuickAddKind = 'category' | 'brand' | 'unit' | 'tax' | 'seller';
 
 @Component({
   selector: 'app-product-list',
@@ -56,11 +59,18 @@ export class ProductListComponent implements OnInit {
   variantSaving = false;
   variantForm: ReturnType<FormBuilder['group']>;
 
+  // Inline creation of the lookup values used by the form.
+  quickAddOpen = false;
+  quickAddKind: QuickAddKind | null = null;
+  quickAddSaving = false;
+  quickAddForm: ReturnType<FormBuilder['group']>;
+
   constructor(
     private fb: FormBuilder,
     private productsService: ProductsService,
     private notify: NotificationService,
     private confirmService: ConfirmService,
+    private auth: AuthService,
   ) {
     this.form = this.fb.group({
       name: ['', Validators.required],
@@ -96,11 +106,141 @@ export class ProductListComponent implements OnInit {
       image_url: [''],
       is_active: [1],
     });
+
+    this.quickAddForm = this.fb.group({
+      name: [''],
+      slug: [''],
+      description: [''],
+      symbol: [''],
+      rate: [18],
+      tax_type: ['exclusive'],
+      business_name: [''],
+      owner_name: [''],
+      email: [''],
+      phone: [''],
+      password: [''],
+      confirm_password: [''],
+    });
   }
 
   ngOnInit(): void {
     this.refreshLookups();
     this.load(1);
+  }
+
+  // ── Inline lookup creation ──────────────────────────────────────────────────
+  get canAddCategory(): boolean {
+    return this.auth.hasPermission('categories', 'create');
+  }
+
+  get canAddBrand(): boolean {
+    return this.auth.hasModule('brands') && this.auth.hasPermission('products', 'create');
+  }
+
+  get canAddUnit(): boolean {
+    return this.auth.hasPermission('units', 'create');
+  }
+
+  get canAddTaxGroup(): boolean {
+    return this.auth.hasPermission('taxes', 'create');
+  }
+
+  get canAddSeller(): boolean {
+    return this.auth.hasModule('marketplace') && this.auth.hasPermission('sellers', 'update');
+  }
+
+  get quickAddTitle(): string {
+    const labels: Record<QuickAddKind, string> = {
+      category: 'Add Category',
+      brand: 'Add Brand',
+      unit: 'Add Unit',
+      tax: 'Add Tax Group',
+      seller: 'Add Seller',
+    };
+    return this.quickAddKind ? labels[this.quickAddKind] : 'Add';
+  }
+
+  openQuickAdd(kind: QuickAddKind): void {
+    this.quickAddKind = kind;
+    this.quickAddForm.reset({
+      name: '', slug: '', description: '', symbol: '', rate: 18, tax_type: 'exclusive',
+      business_name: '', owner_name: '', email: '', phone: '', password: '', confirm_password: '',
+    });
+    this.quickAddOpen = true;
+  }
+
+  closeQuickAdd(): void {
+    this.quickAddOpen = false;
+    this.quickAddKind = null;
+  }
+
+  saveQuickAdd(): void {
+    if (!this.quickAddKind || this.quickAddSaving) return;
+    const f = this.quickAddForm.getRawValue();
+    const text = (value: unknown) => String(value ?? '').trim();
+    const name = text(f.name);
+
+    let request$: Observable<unknown>;
+    if (this.quickAddKind === 'category') {
+      if (!name) return this.notify.warning('Category name is required');
+      const slug = text(f.slug) || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      request$ = this.productsService.createCategory({ name, slug, description: text(f.description) || null });
+    } else if (this.quickAddKind === 'brand') {
+      if (!name) return this.notify.warning('Brand name is required');
+      request$ = this.productsService.createBrand({ name, description: text(f.description) || null });
+    } else if (this.quickAddKind === 'unit') {
+      if (!name) return this.notify.warning('Unit name is required');
+      request$ = this.productsService.createUnit({ name, symbol: text(f.symbol) || null });
+    } else if (this.quickAddKind === 'tax') {
+      const rate = Number(f.rate);
+      if (!name) return this.notify.warning('Tax group name is required');
+      if (!Number.isFinite(rate) || rate < 0 || rate > 100) return this.notify.warning('Tax rate must be between 0 and 100');
+      request$ = this.productsService.createTaxGroup({ name, rate, tax_type: f.tax_type === 'inclusive' ? 'inclusive' : 'exclusive' });
+    } else {
+      const business = text(f.business_name);
+      const owner = text(f.owner_name);
+      const email = text(f.email).toLowerCase();
+      const phone = text(f.phone);
+      const password = text(f.password);
+      if (!business || !owner || !email || !phone) return this.notify.warning('Business name, owner, email and phone are required');
+      if (password.length < 8) return this.notify.warning('Seller password must be at least 8 characters');
+      if (password !== text(f.confirm_password)) return this.notify.warning('Seller passwords do not match');
+      request$ = this.productsService
+        .createSeller({ business_name: business, owner_name: owner, email, phone, password, confirm_password: password })
+        .pipe(switchMap((seller) => this.productsService.approveSeller(seller.id).pipe(map(() => seller))));
+    }
+
+    this.quickAddSaving = true;
+    request$.subscribe({
+      next: (created: any) => {
+        this.quickAddSaving = false;
+        if (this.quickAddKind === 'category') {
+          this.categories = [...this.categories, created];
+          this.form.patchValue({ category_id: created.id });
+        } else if (this.quickAddKind === 'brand') {
+          this.brands = [...this.brands, created];
+          this.form.patchValue({ brand_id: created.id });
+        } else if (this.quickAddKind === 'unit') {
+          this.units = [...this.units, created];
+          this.form.patchValue({ unit_id: created.id });
+        } else if (this.quickAddKind === 'tax') {
+          this.taxGroups = [...this.taxGroups, created];
+          this.form.patchValue({
+            tax_group_id: created.id,
+            tax_included: created.tax_type === 'inclusive' ? 1 : 0,
+          });
+        } else {
+          this.sellers = [...this.sellers, created];
+          this.form.patchValue({ seller_id: created.id });
+        }
+        this.notify.success(`${this.quickAddTitle} saved`);
+        this.closeQuickAdd();
+      },
+      error: (err) => {
+        this.quickAddSaving = false;
+        this.notify.error(err.error?.message || 'Could not save');
+      },
+    });
   }
 
   load(page?: number): void {

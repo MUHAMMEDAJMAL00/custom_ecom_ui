@@ -28,15 +28,16 @@ export class ShopContextService {
   private snapshot: ShopContext | null = null;
 
   constructor(private api: StorefrontApiService) {
-    const fromUrl = new URLSearchParams(window.location.search).get('tenant') || '';
+    const fromUrl = (new URLSearchParams(window.location.search).get('tenant') || '').trim().toLowerCase();
     let saved = '';
     try {
-      saved = sessionStorage.getItem(TENANT_KEY) || '';
+      saved = (sessionStorage.getItem(TENANT_KEY) || '').trim().toLowerCase();
       if (fromUrl) sessionStorage.setItem(TENANT_KEY, fromUrl);
     } catch {
       // storage blocked: the URL parameter still works for this page
     }
-    this.slug = fromUrl || saved;
+    // In production the domain decides the shop; a slug left in this tab's session must not override it.
+    this.slug = fromUrl || (environment.production ? '' : saved);
   }
 
   /** True when running locally without a shop picked yet. */

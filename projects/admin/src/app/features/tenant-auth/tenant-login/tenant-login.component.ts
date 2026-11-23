@@ -1,5 +1,6 @@
+import { PlatformConfigService } from '../../../core/services/platform-config.service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormControl, FormGroup, NonNullableFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
@@ -19,7 +20,9 @@ export class TenantLoginComponent implements OnInit {
     password: FormControl<string>;
   }>;
 
-  readonly rootDomain = environment.rootDomain;
+  /** Shop addresses are <slug>.<rootDomain>, as the API creates them. */
+  private readonly platformConfig = inject(PlatformConfigService);
+  get rootDomain(): string { return this.platformConfig.rootDomain; }
   slug = '';
   tenantInput = '';
   needsTenant = false;

@@ -45,6 +45,9 @@ export class OrderSuccessPageComponent implements OnInit {
   }
 
   get paymentMethod(): string {
-    return this.order?.payments?.[0]?.payment_method || '—';
+    const method = this.order?.payments?.[0]?.payment_method;
+    if (method) return method;
+    // COD has no payment row until it is collected on delivery.
+    return this.order?.source === 'online' && this.order?.payment_status !== 'paid' ? 'Cash on delivery' : '—';
   }
 }

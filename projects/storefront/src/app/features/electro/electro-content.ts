@@ -1,11 +1,12 @@
 // Electro template content: starter visuals shown until the shop adds its own banners
-// and Home Sections cards (Website → Home Banners / Home Sections). Images: Unsplash.
+// and Home Sections cards (Website → Home Banners / Home Sections). Images: local demo assets.
 
 import { HomeLink } from '../classic/classic-content';
 
 export function unsplash(id: string, width = 600, height?: number): string {
-  const size = height ? `&h=${height}` : '';
-  return `https://images.unsplash.com/${id}?w=${width}${size}&q=80&auto=format&fit=crop`;
+  void width;
+  void height;
+  return `assets/demo/${id}.jpg`;
 }
 
 export interface ElectroSlide extends HomeLink {

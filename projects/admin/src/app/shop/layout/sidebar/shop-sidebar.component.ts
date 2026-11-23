@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { TenantSession } from '../../../core/models/tenant-auth.model';
 import { TenantAuthService } from '../../../core/services/tenant-auth.service';
-import { TENANT_NAV, TenantNavGroup } from '../../../layout/tenant-nav-config';
+import { TenantNavGroup, tenantNavForLayout } from '../../../layout/tenant-nav-config';
 
 // MySkin admin core/layout/sidebar, driven by tenant-nav-config.ts: an item shows only
 // when its module is on for the shop and the user holds its permission.
@@ -29,7 +29,7 @@ export class ShopSidebarComponent implements OnChanges {
   constructor(private auth: TenantAuthService) {}
 
   ngOnChanges(): void {
-    this.navGroups = TENANT_NAV.map((group) => ({
+    this.navGroups = tenantNavForLayout(this.session.tenant.layout_template).map((group) => ({
       ...group,
       children: group.children.filter((leaf) => this.auth.canOpen(leaf.module, leaf.permission)),
     })).filter((group) => group.children.length > 0);

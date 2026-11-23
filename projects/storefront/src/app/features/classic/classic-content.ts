@@ -3,10 +3,11 @@
 // these arrays are the starter visuals shown until the shop adds its own cards
 // (Website → Home Sections), exactly as the MySkin home does.
 
-/** Unsplash CDN url for a photo id, sized for its slot. */
+/** Local demo photo asset (self-hosted; no external CDN dependency). */
 export function unsplash(id: string, width = 600, height?: number): string {
-  const size = height ? `&h=${height}` : '';
-  return `https://images.unsplash.com/${id}?w=${width}${size}&q=80&auto=format&fit=crop`;
+  void width;
+  void height;
+  return `assets/demo/${id}.jpg`;
 }
 
 /** Category keywords match the shop's category names; see findCategoryByKeywords. */

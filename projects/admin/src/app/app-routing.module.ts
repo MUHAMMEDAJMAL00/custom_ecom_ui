@@ -15,6 +15,7 @@ import { PlatformUsersComponent } from './features/platform-admin/platform-users
 import { NotFoundComponent } from './features/not-found/not-found.component';
 import { TenantDashboardComponent } from './features/tenant-dashboard/tenant-dashboard.component';
 import { TenantLoginComponent } from './features/tenant-auth/tenant-login/tenant-login.component';
+import { AcceptInviteComponent } from './features/tenant-auth/accept-invite/accept-invite.component';
 import { TenantModulePageComponent } from './features/tenant-module-page/tenant-module-page.component';
 import { TenantCreateComponent } from './features/tenants/tenant-create/tenant-create.component';
 import { TenantDomainsComponent } from './features/tenants/tenant-domains/tenant-domains.component';
@@ -97,6 +98,11 @@ const routes: Routes = [
     data: { title: 'Shop sign in' },
   },
   {
+    path: 'accept-invite',
+    component: AcceptInviteComponent,
+    data: { title: 'Set your password' },
+  },
+  {
     path: 'platform/login',
     component: LoginComponent,
     canActivate: [GuestGuard],
@@ -145,11 +151,13 @@ const routes: Routes = [
       {
         path: 'roles',
         component: PlatformRolesComponent,
+        canActivate: [PlatformOwnerGuard],
         data: { title: 'Roles & permissions' },
       },
       {
         path: 'users',
         component: PlatformUsersComponent,
+        canActivate: [PlatformOwnerGuard],
         data: { title: 'Platform users' },
       },
       {
@@ -164,6 +172,11 @@ const routes: Routes = [
     component: TenantLoginComponent,
     canActivate: [TenantGuestGuard],
     data: { title: 'Shop sign in' },
+  },
+  {
+    path: 't/:slug/accept-invite',
+    component: AcceptInviteComponent,
+    data: { title: 'Set your password' },
   },
   {
     path: 't/:slug',

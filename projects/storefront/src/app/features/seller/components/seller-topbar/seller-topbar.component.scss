@@ -1,0 +1,128 @@
+.stop {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #fff;
+  border-bottom: 1px solid var(--border-light);
+  box-shadow: 0 2px 12px rgba(139, 10, 30, 0.06);
+}
+
+.stop__inner {
+  width: min(1180px, calc(100% - 32px));
+  height: 64px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.stop__brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+}
+
+.stop__wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.stop__name {
+  font-family: var(--font-accent);
+  font-weight: 700;
+  font-size: 1.6rem;
+  color: var(--brand-primary);
+}
+
+.stop__tagline {
+  margin-top: 3px;
+  font-size: 0.5rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.stop__badge {
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  background: var(--brand-light);
+  color: var(--brand-dark);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stop__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stop__link,
+.stop__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--radius-full);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.stop__link {
+  color: var(--text-secondary);
+
+  &:hover {
+    color: var(--brand-primary);
+  }
+}
+
+.stop__btn {
+  border: 1px solid var(--brand-primary);
+  background: #fff;
+  color: var(--brand-primary);
+  transition: background var(--transition), color var(--transition);
+
+  &:hover {
+    background: var(--brand-primary);
+    color: #fff;
+  }
+}
+
+@media (max-width: 600px) {
+  .stop__inner {
+    height: 56px;
+  }
+
+  .stop__badge {
+    display: none;
+  }
+
+  .stop__link span,
+  .stop__btn:has(i) span {
+    display: none;
+  }
+
+  .stop__link,
+  .stop__btn {
+    padding: 0 12px;
+  }
+}
+
+/* The shop's own logo in place of a text wordmark */
+.stop__logo {
+  display: block;
+  max-width: 140px;
+  max-height: 40px;
+  object-fit: contain;
+}

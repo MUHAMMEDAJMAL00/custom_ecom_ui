@@ -144,9 +144,9 @@ export class ReportListComponent implements OnInit {
     const s = data.summary || data;
     const profit = parseFloat(s.total_profit || 0);
     this.statCard('Total Orders', String(s.total_orders || 0), '🛒', 'dark');
-    this.statCard('Total Revenue', this.curr(s.total_revenue || 0), '💰', 'teal');
-    this.statCard('Total Cost', this.curr(s.total_cost || 0), '📦', 'orange');
-    this.statCard('Gross Profit', this.curr(profit), profit >= 0 ? '📈' : '📉', profit >= 0 ? 'teal' : 'red');
+    this.statCard('Net Revenue', this.curr(s.total_revenue || 0), '💰', 'teal');
+    this.statCard('Net Cost', this.curr(s.total_cost || 0), '📦', 'orange');
+    this.statCard('Net Profit', this.curr(profit), profit >= 0 ? '📈' : '📉', profit >= 0 ? 'teal' : 'red');
     const rows = data.sales || [];
     if (!rows.length) return;
     this.setTable('Sales List', rows.length + ' records', [
@@ -154,10 +154,12 @@ export class ReportListComponent implements OnInit {
       { key: 'invoice_number', label: 'Invoice', render: (v) => '<code>' + (v || '—') + '</code>' },
       { key: '_cust', label: 'Customer', render: (_, r) => r.Customer?.name || 'Walk-in' },
       { key: 'total_amount', label: 'Amount', render: (v) => this.curr(v) },
+      { key: 'net_amount', label: 'Net', render: (v, r) => this.curr(v ?? r.total_amount) },
+      { key: 'return_amount', label: 'Return', render: (v) => parseFloat(v || 0) > 0 ? '<span style="color:var(--danger);font-weight:600">' + this.curr(v) + '</span>' : this.curr(0) },
       { key: 'paid_amount', label: 'Paid', render: (v) => this.curr(v) },
       { key: 'due_amount', label: 'Due', render: (v) => parseFloat(v || 0) > 0 ? '<span style="color:var(--danger);font-weight:600">' + this.curr(v) + '</span>' : this.curr(v) },
       { key: 'status', label: 'Status', render: (v) => '<span class="badge">' + (v || '—') + '</span>' },
-      { key: 'sale_date', label: 'Date', render: (v) => v ? new Date(v).toLocaleDateString() : '—' },
+      { key: 'sale_date', label: 'Posted', render: (v, r) => (r.posting_date || v) ? new Date(r.posting_date || v).toLocaleDateString() : '—' },
     ], rows);
   }
 
@@ -186,11 +188,9 @@ export class ReportListComponent implements OnInit {
     const revenue = data.revenue || 0;
     const expenses = data.expenses || 0;
     const margin = revenue ? ((net / revenue) * 100).toFixed(1) : '0';
-    const grossProfit = revenue - expenses;
     this.statCard('Total Revenue', this.curr(revenue), '💰', 'teal', 'Income from all sources');
     this.statCard('Total Expenses', this.curr(expenses), '💸', 'red', 'All expenditure accounts');
     this.statCard('Net Profit / Loss', this.curr(net), net >= 0 ? '📈' : '📉', net >= 0 ? 'teal' : 'red', margin + '% profit margin');
-    this.statCard('Gross Profit', this.curr(grossProfit), '📊', grossProfit >= 0 ? 'teal' : 'red', 'Revenue minus expenses');
     const revB = data.revenue_breakdown || [];
     const expB = data.expense_breakdown || [];
     if (revB.length) this.setTable('Revenue Breakdown', revB.length + ' accounts', [{ key: 'name', label: 'Account' }, { key: 'amount', label: 'Amount (₹)', render: (v) => '<span style="color:var(--success);font-weight:600">' + this.curr(v) + '</span>' }], revB);
@@ -228,7 +228,7 @@ export class ReportListComponent implements OnInit {
       { key: '_sku', label: 'SKU', render: (_, r) => '<code>' + (r.Product?.sku || '—') + '</code>' },
       { key: '_store', label: 'Store', render: (_, r) => r.Store?.name || '—' },
       { key: 'quantity', label: 'Stock', render: (v, r) => { const qty = parseFloat(v || 0); const alert = r.Product?.alert_quantity || 0; const color = qty <= 0 ? 'var(--danger)' : qty <= alert ? 'var(--warning)' : 'var(--success)'; return '<strong style="color:' + color + '">' + qty + '</strong>'; } },
-      { key: '_val', label: 'Stock Value', render: (_, r) => { const qty = parseFloat(r.quantity || 0); const price = r.Product?.selling_price || 0; return this.curr(qty * price); } },
+      { key: '_val', label: 'Stock Value (Cost)', render: (_, r) => { const qty = parseFloat(r.quantity || 0); const price = r.Product?.purchase_price || 0; return this.curr(qty * price); } },
       { key: '_status', label: 'Status', render: (_, r) => { const qty = parseFloat(r.quantity || 0); const alert = r.Product?.alert_quantity || 0; if (qty <= 0) return 'Out of Stock'; if (qty <= alert) return 'Low'; return 'In Stock'; } },
     ], list);
   }
@@ -238,14 +238,14 @@ export class ReportListComponent implements OnInit {
     this.statCard('Total Returns', String(data.total_returns || 0), '↩️', 'orange');
     this.statCard('Sales Returns', String(data.sales_returns_count || 0), '🏪', 'dark');
     this.statCard('Purchase Returns', String(data.purchase_returns_count || 0), '🏭', 'blue');
-    this.statCard('Total Refund', this.curr(data.total_refund || 0), '💸', 'red');
+    this.statCard('Total Return Value', this.curr(data.total_refund || 0), '💸', 'red');
     const rows = data.sales_returns || [];
     if (!rows.length) return;
     this.setTable('Sales Returns', rows.length + ' records', [
       { key: '_sn', label: '#', render: (_, r, i) => String(i + 1) },
       { key: 'return_number', label: 'Return #', render: (v) => '<code>' + (v || '—') + '</code>' },
       { key: 'return_reason', label: 'Reason', render: (v) => v || '—' },
-      { key: 'total_amount', label: 'Refund', render: (v) => '<strong style="color:var(--danger)">' + this.curr(v) + '</strong>' },
+      { key: 'total_amount', label: 'Return Amount', render: (v) => '<strong style="color:var(--danger)">' + this.curr(v) + '</strong>' },
       { key: 'status', label: 'Status', render: (v) => '<span class="badge">' + (v || '—') + '</span>' },
       { key: 'created_at', label: 'Date', render: (v) => v ? new Date(v).toLocaleDateString() : '—' },
     ], rows);
@@ -253,19 +253,27 @@ export class ReportListComponent implements OnInit {
 
   // ── GST Summary ──
   renderGSTSummary(data: any): void {
-    const outputTax = data.gst_collected || data.total_output_tax || data.output_tax || 0;
-    const inputTax = data.gst_input_credit || data.total_input_tax || data.input_tax || 0;
+    const grossOutput = data.gst_collected || data.total_output_tax || data.output_tax || 0;
+    const outputReturns = data.gst_on_sales_returns || 0;
+    const grossInput = data.gst_input_credit || data.total_input_tax || data.input_tax || 0;
+    const inputReturns = data.gst_on_purchase_returns || 0;
+    const outputTax = data.gst_collected_net ?? (grossOutput - outputReturns);
+    const inputTax = data.gst_input_credit_net ?? (grossInput - inputReturns);
     const net = outputTax - inputTax;
-    this.statCard('Output Tax (Sales)', this.curr(outputTax), '📤', 'orange', 'Tax collected on sales');
-    this.statCard('Input Tax (Purchases)', this.curr(inputTax), '📥', 'blue', 'Tax on purchases');
+    this.statCard('Output Tax (Sales)', this.curr(outputTax), '📤', 'orange', 'Tax collected, net of returns');
+    this.statCard('Input Tax (Purchases)', this.curr(inputTax), '📥', 'blue', 'Tax on purchases, net of returns');
     this.statCard('Net GST Payable', this.curr(Math.max(0, net)), '🏛️', net > 0 ? 'red' : 'teal', 'Pay to government');
     this.statCard('ITC Available', this.curr(Math.max(0, -net)), '✅', 'teal', 'Input tax credit balance');
     this.setTable('GST Summary', data.total_sales + ' sales, ' + data.total_purchases + ' purchases', [
       { key: '_label', label: 'Metric', render: (_, r) => '<strong>' + (r.label || '') + '</strong>' },
       { key: '_val', label: 'Amount (₹)', render: (_, r) => '<strong style="color:' + (r.color || 'var(--text-primary)') + '">' + this.curr(r.amount) + '</strong>' },
     ], [
-      { label: 'Output Tax (Sales Collected)', amount: outputTax, color: '#f97316' },
-      { label: 'Input Tax Credit (Purchases)', amount: inputTax, color: '#3b82f6' },
+      { label: 'Output Tax (Sales Collected)', amount: grossOutput, color: '#f97316' },
+      { label: 'Less: GST on Sales Returns', amount: outputReturns, color: '#ef4444' },
+      { label: 'Net Output Tax', amount: outputTax, color: '#f97316' },
+      { label: 'Input Tax Credit (Purchases)', amount: grossInput, color: '#3b82f6' },
+      { label: 'Less: GST on Purchase Returns', amount: inputReturns, color: '#ef4444' },
+      { label: 'Net Input Tax Credit', amount: inputTax, color: '#3b82f6' },
       { label: 'Net GST Payable', amount: Math.max(0, net), color: net > 0 ? '#ef4444' : '#059669' },
       { label: 'ITC Available', amount: Math.max(0, -net), color: '#059669' },
     ]);

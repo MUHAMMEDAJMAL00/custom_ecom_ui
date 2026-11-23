@@ -129,15 +129,34 @@ export class ClassicHomeComponent implements OnChanges, OnDestroy {
 
   /** False when the shop switched the section off. */
   show(key: string): boolean {
-    return !this.hidden.has(key);
+    return !this.hidden.has(key) && !this.bootstrap?.hidden_sections?.includes(key);
+  }
+
+  get categoriesTitle(): string { return this.sections['categories']?.title || 'Shop By Category'; }
+  get categoriesCta(): string { return this.sections['categories'] ? this.sections['categories'].cta_label || '' : 'View All'; }
+  /** Card button on gift packs (section highlight) and premium cards (section button label). */
+  get packButton(): string { return this.sections['packs'] ? this.sections['packs'].highlight || 'Shop Now' : 'Shop Now'; }
+  get luxeButton(): string { return this.sections['luxe']?.cta_label || 'Shop Now'; }
+
+  /** "Connect With Us" icons: the shop's social links (Footer section cards). */
+  get socialLinks(): { icon: string; label: string; url: string }[] {
+    return (this.bootstrap?.site?.footer?.items ?? []).filter((i) => !!i.link_url)
+      .map((i) => ({ icon: i.icon || 'bi-link-45deg', label: i.title, url: i.link_url! }));
   }
 
   ngOnChanges(): void {
-    this.offers = this.buildOffers();
+    this.offers = this.show('offers') ? this.buildOffers() : [];
 
-    if (this.categoryTree.length) {
-      this.categories = this.categoryTree.slice(0, 8).map((c) => this.toCategoryView(c));
-    }
+    // Admin category cards (order, name, photo) first; else the first 8 departments
+    const all = this.flatten(this.categoryTree);
+    const picked = (this.sections['categories']?.items ?? [])
+      .map((i) => {
+        const c = all.find((x) => x.id === i.category_id);
+        return c ? { ...this.toCategoryView(c), name: i.title?.trim() || c.name, image: i.image_url ? resolveImageUrl(i.image_url) : this.toCategoryView(c).image } : null;
+      })
+      .filter((v): v is CategoryView => !!v);
+    if (picked.length) this.categories = picked.slice(0, 8);
+    else if (this.categoryTree.length) this.categories = this.categoryTree.slice(0, 8).map((c) => this.toCategoryView(c));
 
     if (this.banners.length) {
       this.heroSlides = this.banners.map((banner, i) => this.toHeroSlide(banner, i));
@@ -187,8 +206,16 @@ export class ClassicHomeComponent implements OnChanges, OnDestroy {
     }, HERO_INTERVAL_MS);
   }
 
-  /** MySkin's offer strips come from the offers module; until it is ported, show shop basics. */
+  private flatten(list: StoreCategory[]): StoreCategory[] {
+    return list.flatMap((c) => [c, ...this.flatten(c.children ?? [])]);
+  }
+
+  /** Offer strips: the shop's cards (icon, title, highlight, note), else the shop basics. */
   private buildOffers(): OfferView[] {
+    const cards = this.sections['offers']?.items ?? [];
+    if (cards.length) {
+      return cards.slice(0, 4).map((i) => ({ icon: i.icon || 'bi-stars', title: i.title, highlight: i.eyebrow || '', note: i.subtitle || '' }));
+    }
     const currency = this.bootstrap.tenant.currency;
     const offers: OfferView[] = [
       { icon: 'bi-truck', title: 'Free Shipping', highlight: `Above ${currency} 999`, note: 'On every order across the shop' },

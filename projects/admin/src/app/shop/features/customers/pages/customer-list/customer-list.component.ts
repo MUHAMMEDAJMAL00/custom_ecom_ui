@@ -48,6 +48,7 @@ export class CustomerListComponent implements OnInit {
       phone: [''],
       email: [''],
       date_of_birth: [''],
+      customer_group: ['all'],
       opening_balance: [0],
       address: [''],
       notes: [''],
@@ -96,7 +97,7 @@ export class CustomerListComponent implements OnInit {
   // ── Add / Edit ─────────────────────────────────────────────
   openAdd(): void {
     this.editId = null;
-    this.form.reset({ name: '', phone: '', email: '', date_of_birth: '', opening_balance: 0, address: '', notes: '', is_active: 1 });
+    this.form.reset({ name: '', phone: '', email: '', date_of_birth: '', customer_group: 'all', opening_balance: 0, address: '', notes: '', is_active: 1 });
     this.drawerMode = 'form';
   }
 
@@ -109,6 +110,7 @@ export class CustomerListComponent implements OnInit {
           phone: c.phone || '',
           email: c.email || '',
           date_of_birth: c.date_of_birth || '',
+          customer_group: c.customer_group || 'all',
           opening_balance: c.balance,
           address: c.address || '',
           notes: c.notes || '',
@@ -136,6 +138,7 @@ export class CustomerListComponent implements OnInit {
       phone: raw.phone?.trim() || null,
       email: raw.email?.trim() || null,
       date_of_birth: raw.date_of_birth || null,
+      customer_group: raw.customer_group || 'all',
       address: raw.address?.trim() || null,
       notes: raw.notes?.trim() || null,
     };

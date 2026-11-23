@@ -38,6 +38,23 @@ export class ClassicHeaderComponent {
     readonly wishlist: WishlistService,
   ) {}
 
+  // ── Top bar: Website → Home Sections → Announcement bar (switched off = empty) ──
+  get announce() { return this.bootstrap?.site?.announcement; }
+  private get announceOff(): boolean { return !!this.bootstrap?.hidden_sections?.includes('announcement'); }
+  get announceText(): string {
+    if (this.announceOff) return '';
+    return this.announce ? this.announce.title || '' : `Free Shipping on orders above ${this.bootstrap.tenant.currency} 999`;
+  }
+  get announceLinkLabel(): string {
+    if (this.announceOff) return '';
+    return this.announce ? this.announce.cta_label || '' : 'Track Order';
+  }
+  openAnnounceLink(): void {
+    const a = this.announce;
+    if (a?.category_id) this.nav.open({ categoryId: a.category_id });
+    else this.nav.open({ url: a?.link_url || '/my-orders' });
+  }
+
   get shopName(): string {
     return this.bootstrap.tenant.name;
   }

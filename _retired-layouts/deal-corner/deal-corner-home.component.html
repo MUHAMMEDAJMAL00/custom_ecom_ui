@@ -1,0 +1,90 @@
+<div class="dc-wrap">
+  <!-- Header -->
+  <header class="dc-header">
+    <div class="dc-container dc-header__inner">
+      <a class="dc-brand" href="/">
+        <span class="dc-brand__icon">⚡</span>
+        <span>{{ tenantName }}</span>
+      </a>
+      <nav class="dc-nav">
+        <a *ngFor="let cat of cats | slice:0:5" href="/catalog">{{ cat.name }}</a>
+      </nav>
+      <a href="/catalog" class="dc-btn">Flash Deals</a>
+    </div>
+  </header>
+
+  <!-- Flash sale banner + countdown -->
+  <section class="dc-hero" [style.background-image]="heroImg ? 'url(' + heroImg + ')' : ''">
+    <div class="dc-hero__overlay"></div>
+    <div class="dc-container dc-hero__inner">
+      <div class="dc-hero__copy">
+        <h1 class="dc-hero__title">
+          <span class="dc-hero__lightning">⚡</span>
+          {{ heroBanner?.title || 'Deal Corner' }}
+        </h1>
+        <p class="dc-hero__sub">{{ heroBanner?.text || 'Grab the best deals before they\'re gone!' }}</p>
+        <a href="/catalog" class="dc-btn dc-btn--white">Shop Deals <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="dc-countdown">
+        <p class="dc-countdown__label">Deal Ends In:</p>
+        <div class="dc-countdown__blocks">
+          <div class="dc-countdown__block">
+            <span class="dc-countdown__num">{{ days }}</span>
+            <span class="dc-countdown__unit">Days</span>
+          </div>
+          <span class="dc-countdown__sep">:</span>
+          <div class="dc-countdown__block">
+            <span class="dc-countdown__num">{{ hours }}</span>
+            <span class="dc-countdown__unit">Hrs</span>
+          </div>
+          <span class="dc-countdown__sep">:</span>
+          <div class="dc-countdown__block">
+            <span class="dc-countdown__num">{{ minutes }}</span>
+            <span class="dc-countdown__unit">Min</span>
+          </div>
+          <span class="dc-countdown__sep">:</span>
+          <div class="dc-countdown__block">
+            <span class="dc-countdown__num">{{ seconds }}</span>
+            <span class="dc-countdown__unit">Sec</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section class="dc-section">
+    <div class="dc-container">
+      <div class="dc-sec-head">
+        <h2>Trending Deals</h2>
+        <a href="/catalog">View All <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="dc-prod-grid" *ngIf="prods.length; else noProds">
+        <a *ngFor="let p of prods" href="/catalog" class="dc-prod">
+          <div class="dc-prod__img-wrap">
+            <img [src]="img(p.image_url)" [alt]="p.name" loading="lazy" class="dc-prod__img" />
+            <span *ngIf="discount(p) as d" class="dc-prod__badge">-{{ d }}%</span>
+          </div>
+          <div class="dc-prod__info">
+            <strong class="dc-prod__name">{{ p.name }}</strong>
+            <div class="dc-prod__price">
+              <b>₹{{ p.selling_price }}</b>
+              <s *ngIf="p.mrp && +p.mrp > +p.selling_price">₹{{ p.mrp }}</s>
+            </div>
+          </div>
+        </a>
+      </div>
+      <ng-template #noProds>
+        <p class="dc-empty">Products will appear here once the shop is stocked.</p>
+      </ng-template>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="dc-footer">
+    <div class="dc-container dc-footer__inner">
+      <span>{{ tenantName }}</span>
+      <span>© {{ currentYear }}</span>
+    </div>
+  </footer>
+</div>

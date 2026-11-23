@@ -1,17 +1,28 @@
 import { storefrontLink } from '../../../../core/utils/shop-url';
+import { TenantAuthService } from '../../../../../core/services/tenant-auth.service';
+import { storefrontLayoutName } from '../../../../../layout/tenant-nav-config';
 import { Component, HostListener, OnInit } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { environment } from '../../../../../../environments/environment';
+import { ApiService } from '../../../../core/services/api.service';
 import { ConfirmService } from '../../../../core/services/confirm.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { CategoriesService } from '../../../categories/services/categories.service';
 import { Category } from '../../../categories/models/category.model';
+import { Product } from '../../../products/models/product.model';
+import { ProductsService } from '../../../products/services/products.service';
 import { BannersService } from '../../services/banners.service';
 import { HomeSectionsService } from '../../services/home-sections.service';
 import {
+  FASHION_SECTION_CONFIG,
   HomeSection,
   HomeSectionItem,
+  CLASSIC_SECTION_CONFIG,
+  ELECTRO_SECTION_CONFIG,
+  GROCERY_SECTION_CONFIG,
+  HOME_LIVING_SECTION_CONFIG,
   ItemField,
+  MINIMAL_SECTION_CONFIG,
   SECTION_CONFIG,
   SectionConfig,
   SectionField,
@@ -44,6 +55,75 @@ interface ItemForm {
   is_active: number;
 }
 
+/**
+ * How each card section uses its cards on the storefront (must match the storefront layouts):
+ *  - replace: any active card replaces the automatic content (only your cards show);
+ *  - fill:    your cards come first, then the automatic content fills the rest;
+ *  - only:    the section shows nothing until it has a card.
+ * `auto` = what shows automatically; `max` = most cards the layout shows.
+ * Looked up as "<layout>:<key>", then "*:<key>". Classic covers default and marketplace.
+ */
+type CardMode = { mode: 'replace' | 'fill' | 'only'; auto?: string; max?: number };
+const CLASSIC_LIKE = ['classic', 'default', 'marketplace'];
+const CARD_MODES: Record<string, CardMode> = {
+  // ── Minimal ──
+  'minimal:categories': { mode: 'replace', auto: 'your first 5 categories', max: 5 },
+  'minimal:featured': { mode: 'replace', auto: 'a product from the current hero slide\'s category (else your newest)' },
+  'minimal:new_arrivals': { mode: 'fill', auto: 'your newest products', max: 8 },
+  'minimal:most_loved': { mode: 'replace', auto: 'your best-rated products, then the biggest discounts', max: 8 },
+  'minimal:deals': { mode: 'replace', auto: 'your 2nd and 3rd home banners', max: 2 },
+  'minimal:brands': { mode: 'replace', auto: 'the brands found on your products', max: 12 },
+  'minimal:perks': { mode: 'replace', auto: 'the 4 built-in service messages' },
+  // ── Home & Living ──
+  'home-living:categories': { mode: 'replace', auto: 'your first 6 categories', max: 6 },
+  'home-living:new_arrivals': { mode: 'fill', auto: 'your newest products', max: 3 },
+  'home-living:most_loved': { mode: 'fill', auto: 'your other products', max: 12 },
+  'home-living:looks': { mode: 'replace', auto: 'your first 3 products', max: 3 },
+  'home-living:decor_band': { mode: 'replace', auto: 'the sub-categories of your décor category (or 2 other categories with photos)', max: 2 },
+  'home-living:gallery': { mode: 'replace', auto: 'your 5 latest products with photos', max: 5 },
+  // ── Grocery ──
+  'grocery:categories': { mode: 'replace', auto: 'your first 6 departments', max: 6 },
+  'grocery:featured': { mode: 'replace', auto: 'a product from the current hero slide\'s category (else your newest)' },
+  'grocery:new_arrivals': { mode: 'fill', auto: 'your newest products', max: 8 },
+  'grocery:deals': { mode: 'only', max: 2 },
+  'grocery:perks': { mode: 'replace', auto: 'the 4 built-in service cards' },
+  // ── Fashion ──
+  'fashion:categories': { mode: 'replace', auto: 'all your top-level categories' },
+  'fashion:category_rows': { mode: 'replace', auto: 'your first 4 top-level categories', max: 6 },
+  'fashion:deals': { mode: 'replace', auto: 'the built-in offer tiles', max: 3 },
+  'fashion:perks': { mode: 'replace', auto: 'the 4 built-in service messages', max: 4 },
+  'fashion:value': { mode: 'replace', auto: 'a row of your most discounted products' },
+  'fashion:brands': { mode: 'replace', auto: 'the brands from your Brands list' },
+  // ── Electro ──
+  'electro:categories': { mode: 'replace', auto: 'all your top-level categories' },
+  'electro:category_rows': { mode: 'replace', auto: 'your first 4 top-level categories', max: 6 },
+  'electro:deals': { mode: 'replace', auto: 'the built-in promo tiles', max: 2 },
+  'electro:perks': { mode: 'replace', auto: 'the 4 built-in service messages', max: 4 },
+  'electro:value': { mode: 'fill', auto: 'your most discounted products', max: 10 },
+  // ── Classic / Default / Marketplace ──
+  'classic:categories': { mode: 'replace', auto: 'your first 8 categories', max: 8 },
+  'classic:offers': { mode: 'replace', auto: 'the built-in shipping, checkout and returns strips', max: 4 },
+  'classic:deals': { mode: 'replace', auto: 'the built-in sample deal cards' },
+  'classic:packs': { mode: 'replace', auto: 'the built-in sample gift packs' },
+  'classic:brands': { mode: 'replace', auto: 'the built-in sample brand tiles' },
+  'classic:value': { mode: 'replace', auto: 'your newest products' },
+  'classic:luxe': { mode: 'replace', auto: 'the built-in sample premium cards' },
+  'classic:perks': { mode: 'replace', auto: 'the built-in perks row' },
+  'classic:stories': { mode: 'replace', auto: 'the built-in sample story links' },
+  'classic:trending': { mode: 'replace', auto: 'the built-in sample images', max: 3 },
+  'classic:connect': { mode: 'replace', auto: 'the built-in sample photos' },
+  // ── Every layout ──
+  '*:footer': { mode: 'only' },
+  '*:promo_banners': { mode: 'replace', auto: 'your home banners', max: 3 },
+  '*:category_showcase': { mode: 'replace', auto: 'your top 8 categories', max: 8 },
+  '*:brand_showcase': { mode: 'replace', auto: 'the brands found on your products' },
+  '*:sale_banner': { mode: 'only' },
+};
+function cardModeFor(layout: string, key: string): CardMode | null {
+  const family = CLASSIC_LIKE.includes(layout) ? 'classic' : layout;
+  return CARD_MODES[`${family}:${key}`] ?? CARD_MODES[`*:${key}`] ?? null;
+}
+
 const DEFAULT_LABELS: Record<string, string> = {
   eyebrow: 'Small line',
   title: 'Title',
@@ -66,9 +146,27 @@ const DEFAULT_LABELS: Record<string, string> = {
 export class HomeSectionListComponent implements OnInit {
   sections: HomeSection[] = [];
   categories: Category[] = [];
+  products: Product[] = [];
   loading = true;
   errorMessage = '';
   activeKey = '';
+
+  /** The signed-in shop's storefront layout, for layout-specific field hints. */
+  private layout = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('tenant.session') || '{}')?.tenant?.layout_template || '';
+    } catch {
+      return '';
+    }
+  })();
+
+  /** Layout-owned sections first, then shared site-wide blocks, then optional add-ons. */
+  private readonly sharedSectionKeys = new Set(['announcement', 'footer', 'newsletter']);
+  private readonly optionalSectionKeys = new Set([
+    'sale_banner', 'promo_banners', 'deal_countdown', 'flash_sale', 'category_showcase', 'brand_showcase',
+  ]);
+  /** Used only when the shop has no active Home Banner (or a banner without a photo). */
+  private readonly fallbackSectionKeys = new Set(['hero']);
 
   sectionForm: SectionForm = this.emptySectionForm();
   /** Last saved copy of sectionForm, to show "unsaved changes" */
@@ -86,15 +184,29 @@ export class HomeSectionListComponent implements OnInit {
     private service: HomeSectionsService,
     public images: BannersService,
     private categoriesService: CategoriesService,
+    private productsService: ProductsService,
+    private api: ApiService,
+    private auth: TenantAuthService,
     private notify: NotificationService,
     private confirmService: ConfirmService,
   ) {}
 
   ngOnInit(): void {
+    // The session can be stale after a layout switch; the API is the source of truth.
+    this.api.get<{ layout_template: string }>('/settings/theme').subscribe({
+      next: (res) => {
+        if (res.data?.layout_template) this.layout = res.data.layout_template;
+      },
+      error: () => undefined,
+    });
     this.load();
     this.categoriesService.getAllFlat().subscribe({
       next: (categories) => (this.categories = categories),
       error: () => (this.categories = []),
+    });
+    this.productsService.getAll({ limit: 500, is_active: '1' }).subscribe({
+      next: (res) => (this.products = res.data),
+      error: () => (this.products = []),
     });
   }
 
@@ -120,8 +232,104 @@ export class HomeSectionListComponent implements OnInit {
     return this.sections.find((s) => s.section_key === this.activeKey);
   }
 
+  get layoutName(): string {
+    return storefrontLayoutName(this.layout);
+  }
+
+  get shopName(): string {
+    return this.auth.tenant?.name || '';
+  }
+
+  /** Sidebar groups: layout-only sections, every-page copy, optional extras. */
+  get railGroups(): { label: string; sections: HomeSection[] }[] {
+    const all = this.sections;
+    return [
+      {
+        label: `${this.layoutName} home`,
+        sections: all.filter((s) => !this.sharedSectionKeys.has(s.section_key)
+          && !this.optionalSectionKeys.has(s.section_key)
+          && !this.fallbackSectionKeys.has(s.section_key)),
+      },
+      {
+        label: 'Shop-wide blocks',
+        sections: all.filter((s) => this.sharedSectionKeys.has(s.section_key)),
+      },
+      {
+        label: 'Optional extras',
+        sections: all.filter((s) => this.optionalSectionKeys.has(s.section_key)),
+      },
+      {
+        label: 'Fallback & advanced',
+        sections: all.filter((s) => this.fallbackSectionKeys.has(s.section_key)),
+      },
+    ].filter((group) => group.sections.length > 0);
+  }
+
+  sectionNumber(section: HomeSection): number {
+    return this.sections.indexOf(section) + 1;
+  }
+
+  /** A switched-on section can still be absent from the website when it has no source content. */
+  sectionEmpty(s: HomeSection): boolean {
+    if (!s.is_active) return false;
+    if (s.items.some((i) => i.is_active === 1)) return false;
+    switch (s.section_key) {
+      case 'featured':
+      case 'new_arrivals':
+      case 'most_loved':
+      case 'looks':
+        return this.products.length === 0;
+      case 'gallery': {
+        const picked = s.items.filter((i) => i.is_active === 1).length;
+        const photos = this.products.filter((p) => !!p.image_url).length;
+        return (picked || photos) < 3;
+      }
+      case 'categories':
+        return this.categories.length === 0;
+      case 'brands':
+        // Classic has built-in sample brand tiles; only Minimal builds this row from product brands.
+        return this.layout === 'minimal' && !this.products.some((p) => !!(p.brand || p.BrandRef?.name));
+      case 'newsletter':
+        return !this.auth.hasModule('newsletter');
+      default:
+        return false;
+    }
+  }
+
+  sectionWebsiteState(s: HomeSection): 'Visible' | 'Hidden' | 'Empty · hidden' {
+    if (!s.is_active) return 'Hidden';
+    return this.sectionEmpty(s) ? 'Empty · hidden' : 'Visible';
+  }
+
+  sectionEmptyReason(s: HomeSection): string {
+    switch (s.section_key) {
+      case 'categories':
+        return 'No active categories yet, so the website hides this section.';
+      case 'gallery':
+        return 'The gallery needs at least 3 product cards (or 3 product photos), so the website hides it for now.';
+      case 'brands':
+        return 'No branded products or brand cards yet, so the website hides this section.';
+      case 'newsletter':
+        return 'The Newsletter module is off for this shop, so the website hides this block. Turn the module on to use it.';
+      default:
+        return 'No products yet, so the website hides this section. Add a product or pin a card to show it.';
+    }
+  }
+
   get config(): SectionConfig {
-    return SECTION_CONFIG[this.activeKey] ?? { icon: 'bi-grid', hint: '', fields: ['title'] };
+    const base = SECTION_CONFIG[this.activeKey] ?? { icon: 'bi-grid', hint: '', fields: ['title'] };
+    const byLayout: Record<string, Partial<Record<string, SectionConfig>>> = {
+      fashion: FASHION_SECTION_CONFIG,
+      minimal: MINIMAL_SECTION_CONFIG,
+      'home-living': HOME_LIVING_SECTION_CONFIG,
+      grocery: GROCERY_SECTION_CONFIG,
+      classic: CLASSIC_SECTION_CONFIG,
+      electro: ELECTRO_SECTION_CONFIG,
+      default: CLASSIC_SECTION_CONFIG,
+      marketplace: CLASSIC_SECTION_CONFIG,
+    };
+    const layoutConfig = byLayout[this.layout] ?? {};
+    return { ...base, ...layoutConfig[this.activeKey] };
   }
 
   iconOf(key: string): string {
@@ -140,6 +348,39 @@ export class HomeSectionListComponent implements OnInit {
 
   get shownCount(): number {
     return (this.active?.items ?? []).filter((i) => i.is_active).length;
+  }
+
+  /**
+   * Sections whose cards pick categories work in two modes, like Shopify's collection list:
+   * no active cards = automatic list; any active card = only the picked categories. This note
+   * says which mode is live so a single card hiding the rest is no surprise.
+   */
+  get pickNote(): { picked: boolean; label: string; text: string } | null {
+    const rule = cardModeFor(this.layout, this.activeKey);
+    if (!rule) return null;
+    const active = this.shownCount;
+    const hidden = (this.active?.items.length ?? 0) - active;
+    const noun = (this.config.items?.noun || 'card').toLowerCase();
+    const cards = (n: number) => `${n} ${noun}${n === 1 ? '' : 's'}`;
+    const max = rule.max ? ` (up to ${rule.max} are shown)` : '';
+    const an = (word: string) => (/^[aeiou]/i.test(word) ? 'an ' : 'a ') + word;
+    const ignored = hidden ? ` Your ${cards(hidden)} switched off ${hidden === 1 ? 'is' : 'are'} ignored.` : '';
+
+    if (rule.mode === 'only') {
+      const what = this.activeKey === 'footer' ? 'social icons stay' : this.activeKey === 'sale_banner' ? 'perks strip under the banner stays' : 'section stays';
+      return active
+        ? { picked: true, label: 'Your cards', text: `Showing your ${cards(active)}${max}.` }
+        : { picked: false, label: 'Nothing yet', text: `The ${what} hidden on the website until you add ${an(noun)}.${ignored}` };
+    }
+    if (rule.mode === 'fill') {
+      return active
+        ? { picked: true, label: 'Pinned first', text: `Your ${cards(active)} ${active === 1 ? 'shows' : 'show'} first, then ${rule.auto} fill the remaining places${max}.` }
+        : { picked: false, label: 'Automatic', text: `Showing ${rule.auto}${max}. ${noun[0].toUpperCase() + noun.slice(1)}s you add are shown first, and the rest still fills in automatically.${ignored}` };
+    }
+    // replace
+    return active
+      ? { picked: true, label: 'Your picks only', text: `Showing only your ${cards(active)}${max}. Add more to show more, or switch off or remove all of them to go back to ${rule.auto}.` }
+      : { picked: false, label: 'Automatic', text: `Showing ${rule.auto}. Adding ${an(noun)} replaces this automatic content: then only the ${noun}s you add are shown.${ignored}` };
   }
 
   /** Where this section sits on the website home page. */
@@ -197,9 +438,21 @@ export class HomeSectionListComponent implements OnInit {
   }
 
   linkLabel(row: { link_url: string | null; category_id: number | null; product_id?: number | null }): string {
-    if (row.product_id) return `Product #${row.product_id}`;
+    if (row.product_id) return this.productName(row.product_id);
     if (row.category_id) return this.categories.find((c) => c.id === row.category_id)?.name || `Category #${row.category_id}`;
     return row.link_url || '—';
+  }
+
+  productName(id: number): string {
+    return this.products.find((p) => p.id === Number(id))?.name || `Product #${id}`;
+  }
+
+  /** A product card's title follows the picked product until the admin types a custom name. */
+  onProductPicked(id: number | null): void {
+    if (!id) return;
+    const current = this.itemForm.title.trim();
+    const isProductName = this.products.some((p) => p.name === current);
+    if (!current || isProductName) this.itemForm.title = this.productName(id).slice(0, 120);
   }
 
   // ── Section copy ──────────────────────────────────────────
@@ -264,8 +517,24 @@ export class HomeSectionListComponent implements OnInit {
 
   saveItem(): void {
     const f = this.itemForm;
-    // Image-only cards (trending/connect photos) still need a title for the list
-    const title = f.title.trim() || (this.hasItem('image_url') && !this.hasItem('subtitle') ? `${this.config.items?.noun} ${f.sort_order + 1}` : '');
+    if (['featured', 'most_loved', 'new_arrivals', 'looks', 'gallery'].includes(this.activeKey) && !f.product_id) {
+      this.notify.warning('Choose a product');
+      return;
+    }
+    if (['categories', 'decor_band', 'category_rows'].includes(this.activeKey) && this.hasItem('link') && !f.category_id) {
+      this.notify.warning('Choose a category under Link');
+      return;
+    }
+    if (this.activeKey === 'footer' && !f.link_url.trim()) {
+      this.notify.warning('Enter the web address of the social link');
+      return;
+    }
+    // Product and category cards use the picked name; image-only cards (trending/connect photos) get a label
+    const pickedCategory = ['categories', 'decor_band', 'category_rows'].includes(this.activeKey) && f.category_id
+      ? this.categories.find((c) => c.id === Number(f.category_id))?.name || ''
+      : '';
+    const picked = f.product_id ? this.products.find((p) => p.id === Number(f.product_id))?.name || '' : pickedCategory;
+    const title = (f.title.trim() || picked || (this.hasItem('image_url') && !this.hasItem('subtitle') ? `${this.config.items?.noun} ${f.sort_order + 1}` : '')).slice(0, 120);
     if (!title) {
       this.notify.warning(`${this.itemLabel('title')} is required`);
       return;
@@ -286,8 +555,8 @@ export class HomeSectionListComponent implements OnInit {
       style: this.hasItem('style') ? (f.style as HomeSectionItem['style']) || null : null,
       tint: this.hasItem('tint') ? clean(f.tint) : null,
       product_id: this.hasItem('product_id') && f.product_id ? Number(f.product_id) : null,
-      category_id: this.hasItem('link') && f.category_id ? Number(f.category_id) : null,
-      link_url: this.hasItem('link') && !f.category_id ? clean(f.link_url) : null,
+      category_id: this.hasItem('link') && this.activeKey !== 'footer' && f.category_id ? Number(f.category_id) : null,
+      link_url: this.hasItem('link') && (this.activeKey === 'footer' || !f.category_id) ? clean(f.link_url) : null,
     };
     this.savingItem = true;
     const request$ = this.editItemId !== null

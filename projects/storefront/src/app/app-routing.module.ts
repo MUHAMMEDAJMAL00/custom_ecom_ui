@@ -49,6 +49,14 @@ const routes: Routes = [
 
   { path: 'pages/:slug', component: CmsPageComponent },
 
+  // Seller Centre: the module is not even loaded when the shop has marketplace off
+  {
+    path: 'seller',
+    canMatch: [StorefrontFeatureGuard],
+    data: { feature: 'marketplace' },
+    loadChildren: () => import('./features/seller/seller.module').then((m) => m.SellerModule),
+  },
+
   { path: '**', redirectTo: '' },
 ];
 

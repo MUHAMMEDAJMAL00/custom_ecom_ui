@@ -82,8 +82,8 @@ export class AccountPageComponent implements OnInit {
   changePassword(): void {
     this.passwordError = '';
     this.passwordSuccess = '';
-    if (this.password.new_password.length < 6) {
-      this.passwordError = 'New password must be at least 6 characters.';
+    if (this.password.new_password.length < 8) {
+      this.passwordError = 'New password must be at least 8 characters.';
       return;
     }
     if (this.password.new_password !== this.password.confirm_password) {

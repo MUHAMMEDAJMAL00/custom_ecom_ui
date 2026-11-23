@@ -104,6 +104,9 @@ export class CategoryListComponent implements OnInit {
     this.load(1);
   }
 
+  /** Stable option rows: the list is rebuilt on every check (see NG0103 on Discounts). */
+  trackById = (_: number, v: { id: number }): number => v.id;
+
   parentOptions(excludeId: number | null): Category[] {
     return this.allCategories.filter((c) => c.id !== excludeId);
   }

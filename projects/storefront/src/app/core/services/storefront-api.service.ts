@@ -45,7 +45,7 @@ export class StorefrontApiService {
 
   /** Newest active products (MySkin /storefront/products returns them at the top level). */
   products(tenant: string, limit = 12): Observable<StoreProduct[]> {
-    let params = new HttpParams().set('limit', limit);
+    let params = new HttpParams().set('limit', limit).set('sort', 'newest');
     if (tenant) params = params.set('tenant', tenant);
     return this.http
       .get<ApiResponse<StoreProduct[]>>(`${this.baseUrl}/storefront/products`, { params })

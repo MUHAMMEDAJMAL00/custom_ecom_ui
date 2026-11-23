@@ -220,6 +220,9 @@ export class PurchaseListComponent implements OnInit {
     this.calcTotal();
   }
 
+  /** Stable option rows: the list is rebuilt on every check (see NG0103 on Discounts). */
+  trackById = (_: number, v: { id: number }): number => v.id;
+
   selectedProductVariants(row: ItemRow): any[] {
     if (!row.productId) return [];
     const p = this.products.find((x) => x.id === row.productId);

@@ -1,0 +1,202 @@
+<app-fashion-header [bootstrap]="bootstrap" [categories]="categoryTree"></app-fashion-header>
+
+<main class="fo">
+  <!-- Hero: promo-tile mosaic (one rotating banner + three static offer tiles) -->
+  @if (slides.length || tiles.length) {
+  <section class="fo-container fo-mosaic" [class.fo-mosaic--two]="tiles.length === 2" [class.fo-mosaic--one]="tiles.length === 1">
+    <div class="fo-mosaic__big">
+      @for (slide of slides; track $index; let i = $index) {
+        <div class="fo-slide" [class.on]="i === slideIndex" [style.background-image]="'url(' + slide.image + ')'">
+          <div class="fo-slide__copy">
+            @if (slide.eyebrow) { <span class="fo-eyebrow">{{ slide.eyebrow }}</span> }
+            <h1>{{ slide.title }}</h1>
+            @if (slide.text) { <p>{{ slide.text }}</p> }
+            <button type="button" class="fo-btn" (click)="open(slide)">{{ slide.cta }}</button>
+          </div>
+        </div>
+      }
+      @if (slides.length > 1) {
+        <button type="button" class="fo-arrow is-prev" aria-label="Previous" (click)="step(-1)"><i class="bi bi-chevron-left"></i></button>
+        <button type="button" class="fo-arrow is-next" aria-label="Next" (click)="step(1)"><i class="bi bi-chevron-right"></i></button>
+        <div class="fo-dots">
+          @for (slide of slides; track $index; let i = $index) {
+            <button type="button" [class.on]="i === slideIndex" (click)="goToSlide(i)" [attr.aria-label]="'Slide ' + (i + 1)"></button>
+          }
+        </div>
+      }
+    </div>
+
+    @for (tile of tiles; track $index; let i = $index) {
+      <a
+        class="fo-mosaic__tile"
+        [class.fo-mosaic__tile--1]="i === 0"
+        [class.fo-mosaic__tile--2]="i === 1"
+        [class.fo-mosaic__tile--3]="i === 2"
+        appReveal
+        [appRevealDelay]="i * 90"
+        (click)="open(tile)"
+        [style.background-image]="'url(' + tile.image + ')'"
+       tabindex="0" role="link" (keydown.enter)="open(tile)">
+        <span class="fo-mosaic__copy">
+          @if (tile.eyebrow) { <span class="fo-tag">{{ tile.eyebrow }}</span> }
+          <strong>{{ tile.title }}</strong>
+          <small>{{ tile.note }}</small>
+        </span>
+      </a>
+    }
+  </section>
+  }
+
+  <!-- Services -->
+  @if (services.length) {
+  <section class="fo-container fo-services" appReveal>
+    @for (s of services; track s.title) {
+      <div class="fo-service">
+        <i class="bi" [ngClass]="s.icon"></i>
+        <span><strong>{{ s.title }}</strong><small>{{ s.note }}</small></span>
+      </div>
+    }
+  </section>
+  }
+
+  <!-- Categories -->
+  @if (stripCategories.length) {
+    <section class="fo-container fo-block" appReveal>
+      <div class="fo-head">
+        <h2>{{ categoriesTitle }}</h2>
+        <a (click)="nav.open({ keywords: [] })" tabindex="0" role="link" (keydown.enter)="nav.open({ keywords: [] })">{{ categoriesCta }} <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="fo-catstrip">
+        @for (c of stripCategories; track c.id) {
+          <a class="fo-catstrip__item" (click)="nav.open({ categoryId: c.id })" tabindex="0" role="link" (keydown.enter)="nav.open({ categoryId: c.id })">
+            <span class="fo-catstrip__img"><img [src]="categoryImage(c)" [alt]="c.name" loading="lazy" /></span>
+            <span class="fo-catstrip__name">{{ c.name }}</span>
+          </a>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Style of the week -->
+  @if (showValue && (deals.length || valueCards.length)) {
+    <section class="fo-container fo-block fo-deals" appReveal>
+      <div class="fo-head">
+        <div>
+          <h2><i class="bi bi-stars"></i> {{ dealsTitle }}</h2>
+          <small>{{ dealsSubtitle }}</small>
+        </div>
+        @if (!valueCards.length) {
+          <span class="fo-row-nav">
+            <button type="button" aria-label="Scroll left" (click)="scrollDeals(-1)"><i class="bi bi-chevron-left"></i></button>
+            <button type="button" aria-label="Scroll right" (click)="scrollDeals(1)"><i class="bi bi-chevron-right"></i></button>
+          </span>
+        }
+      </div>
+      @if (valueCards.length) {
+        <div class="fo-value">
+          @for (card of valueCards; track $index) {
+            <a class="fo-value__card" (click)="open(card.link)" tabindex="0" role="link" (keydown.enter)="open(card.link)">
+              <span class="fo-value__img" [style.background-image]="'url(' + card.image + ')'"></span>
+              <span class="fo-value__copy">
+                <strong>{{ card.title }}</strong>
+                @if (card.subtitle) { <small>{{ card.subtitle }}</small> }
+              </span>
+            </a>
+          }
+        </div>
+      } @else {
+        <div class="fo-row" #dealRow>
+          @for (p of deals; track p.id) {
+            <div class="fo-row__item"><app-product-card [product]="p" [currency]="currency"></app-product-card></div>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  <!-- Promo band -->
+  @if (showPromo) {
+  <section class="fo-container fo-promo" appReveal>
+    <div class="fo-promo__copy">
+      <span class="fo-eyebrow">{{ promo.eyebrow }}</span>
+      <h2>{{ promo.title }}</h2>
+      <p>{{ promo.highlight }}</p>
+      <button type="button" class="fo-btn is-light" (click)="open(promo.link)">{{ promo.cta }} <i class="bi bi-arrow-right"></i></button>
+    </div>
+    <img class="fo-promo__img" [src]="promo.image" alt="" loading="lazy" />
+  </section>
+  }
+
+  <!-- Category tabs: one product shelf instead of stacked rows -->
+  @if (rows.length) {
+    <section class="fo-container fo-block" appReveal>
+      <div class="fo-head">
+        <h2>{{ rowsTitle }}</h2>
+      </div>
+
+      <div class="fo-tabs" role="tablist">
+        @for (row of rows; track row.category.id; let i = $index) {
+          <button type="button" class="fo-tab" [class.on]="i === activeRow" role="tab"
+                  [attr.aria-selected]="i === activeRow" (click)="activeRow = i">
+            {{ row.category.name }}
+          </button>
+        }
+      </div>
+
+      @if (rows[activeRow]; as active) {
+        <div class="fo-tab-panel">
+          <div class="fo-tab-panel__head">
+            <span>{{ active.products.length }} {{ active.products.length === 1 ? 'piece' : 'pieces' }}</span>
+            <span class="fo-head__right">
+              <a (click)="nav.open({ categoryId: active.category.id })" tabindex="0" role="link" (keydown.enter)="nav.open({ categoryId: active.category.id })">{{ rowsCta }} <i class="bi bi-arrow-right"></i></a>
+              <span class="fo-row-nav">
+                <button type="button" aria-label="Scroll left" (click)="scrollRow(r, -1)"><i class="bi bi-chevron-left"></i></button>
+                <button type="button" aria-label="Scroll right" (click)="scrollRow(r, 1)"><i class="bi bi-chevron-right"></i></button>
+              </span>
+            </span>
+          </div>
+          <div class="fo-row" #r>
+            @for (p of active.products; track p.id) {
+              <div class="fo-row__item"><app-product-card [product]="p" [currency]="currency"></app-product-card></div>
+            }
+          </div>
+        </div>
+      }
+    </section>
+  }
+
+  <!-- Labels -->
+  @if (labelCards.length) {
+    <section class="fo-container fo-block" appReveal>
+      <div class="fo-head">
+        <h2>{{ brandsTitle }}</h2>
+        @if (brandsEnabled) {
+          <a (click)="nav.open({ url: '/catalog/brands' })" tabindex="0" role="link" (keydown.enter)="nav.open({ url: '/catalog/brands' })">{{ brandsCta }} <i class="bi bi-arrow-right"></i></a>
+        }
+      </div>
+      <div class="fo-brands" [class.is-marquee]="labelCards.length > 4">
+        <div class="fo-brands__track">
+          <div class="fo-brands__group">
+            @for (b of labelCards; track $index) {
+              <a class="fo-brand-link" [title]="b.name" (click)="b.open()" tabindex="0" role="link" (keydown.enter)="b.open()">
+                {{ b.name }}
+              </a>
+            }
+          </div>
+
+          @if (labelCards.length > 4) {
+            <div class="fo-brands__group" aria-hidden="true">
+              @for (b of labelCards; track $index) {
+                <a class="fo-brand-link" [title]="b.name" tabindex="-1">{{ b.name }}</a>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+  }
+</main>
+
+<app-home-addons [bootstrap]="bootstrap" [sections]="sections" [products]="products" [categoryTree]="categoryTree" [banners]="banners"></app-home-addons>
+
+<app-fashion-footer [bootstrap]="bootstrap" [categories]="categoryTree"></app-fashion-footer>

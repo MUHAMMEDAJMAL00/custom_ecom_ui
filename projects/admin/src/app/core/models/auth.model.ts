@@ -13,7 +13,8 @@ export interface PlatformUser {
 
 export interface PlatformSession {
   token: string;
-  refresh_token: string;
+  /** Not sent any more: the refresh token lives in an HttpOnly cookie. */
+  refresh_token?: string;
   user: PlatformUser;
 }
 

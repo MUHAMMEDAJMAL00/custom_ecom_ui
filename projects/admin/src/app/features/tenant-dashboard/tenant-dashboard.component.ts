@@ -1,5 +1,6 @@
+import { PlatformConfigService } from '../../core/services/platform-config.service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import {
   AbstractControl,
   FormControl,
@@ -42,6 +43,9 @@ const passwordsMatch = (group: AbstractControl): ValidationErrors | null => {
   styleUrls: ['./tenant-dashboard.component.scss'],
 })
 export class TenantDashboardComponent implements OnInit, OnDestroy {
+  /** Shop addresses are <slug>.<rootDomain>, as the API creates them. */
+  private readonly platformConfig = inject(PlatformConfigService);
+  get rootDomain(): string { return this.platformConfig.rootDomain; }
   slug = '';
   session: TenantSession | null = null;
   user: TenantUser | null = null;
@@ -117,7 +121,7 @@ export class TenantDashboardComponent implements OnInit, OnDestroy {
 
   get storefrontUrl(): string {
     return environment.production
-      ? `https://${this.slug}.${environment.rootDomain}`
+      ? `https://${this.slug}.${this.rootDomain}`
       : `http://localhost:4300/?tenant=${this.slug}`;
   }
 

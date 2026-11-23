@@ -1,9 +1,11 @@
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { NgModule } from '@angular/core';
+import { NgModule, inject, provideAppInitializer } from '@angular/core';
+import { PlatformConfigService } from './core/services/platform-config.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+import { LayoutPreviewComponent } from './shared/layout-preview/layout-preview.component';
 import { AuthInterceptor } from './core/interceptors/auth.interceptor';
 import { ErrorInterceptor } from './shop/core/interceptors/error.interceptor';
 import { SharedModule } from './shop/shared/shared.module';
@@ -18,6 +20,7 @@ import { PlatformUsersComponent } from './features/platform-admin/platform-users
 import { NotFoundComponent } from './features/not-found/not-found.component';
 import { TenantDashboardComponent } from './features/tenant-dashboard/tenant-dashboard.component';
 import { TenantLoginComponent } from './features/tenant-auth/tenant-login/tenant-login.component';
+import { AcceptInviteComponent } from './features/tenant-auth/accept-invite/accept-invite.component';
 import { TenantModulePageComponent } from './features/tenant-module-page/tenant-module-page.component';
 import { TrustSvgPipe } from './core/pipes/trust-svg.pipe';
 import { TenantCreateComponent } from './features/tenants/tenant-create/tenant-create.component';
@@ -52,6 +55,7 @@ import { TenantShellComponent } from './layout/tenant-shell/tenant-shell.compone
     TenantRolesComponent,
     TenantModulesComponent,
     TenantLoginComponent,
+    AcceptInviteComponent,
     TenantShellComponent,
     TenantDashboardComponent,
     TenantModulePageComponent,
@@ -61,6 +65,7 @@ import { TenantShellComponent } from './layout/tenant-shell/tenant-shell.compone
     NotFoundComponent,
   ],
   imports: [
+    LayoutPreviewComponent,
     BrowserModule,
     AppRoutingModule,
     FormsModule,
@@ -69,6 +74,8 @@ import { TenantShellComponent } from './layout/tenant-shell/tenant-shell.compone
   ],
   providers: [
     provideHttpClient(withInterceptorsFromDi()),
+    // Root domain from the API before the first screen renders
+    provideAppInitializer(() => inject(PlatformConfigService).load()),
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
   ],

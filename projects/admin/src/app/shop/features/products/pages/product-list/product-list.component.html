@@ -181,7 +181,10 @@
             <input type="text" class="form-control" formControlName="name" placeholder="Enter product name" autocomplete="off" />
           </div>
           <div class="form-group">
-            <label class="form-label">Category</label>
+            <div class="label-row">
+              <label class="form-label">Category</label>
+              <button *ngIf="canAddCategory" type="button" class="field-add" title="Add category" (click)="openQuickAdd('category')">+</button>
+            </div>
             <select class="form-control" formControlName="category_id">
               <option value="">— None —</option>
               <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
@@ -203,14 +206,20 @@
             <input type="text" class="form-control" formControlName="barcode" placeholder="Optional" style="font-family: monospace" />
           </div>
           <div class="form-group">
-            <label class="form-label">Brand</label>
+            <div class="label-row">
+              <label class="form-label">Brand</label>
+              <button *ngIf="canAddBrand" type="button" class="field-add" title="Add brand" (click)="openQuickAdd('brand')">+</button>
+            </div>
             <select class="form-control" formControlName="brand_id">
               <option value="">— No brand —</option>
               <option *ngFor="let b of brands" [value]="b.id">{{ b.name }}</option>
             </select>
           </div>
-          <div class="form-group" *ngIf="sellers.length">
-            <label class="form-label">Sold By</label>
+          <div class="form-group" *ngIf="sellers.length || canAddSeller">
+            <div class="label-row">
+              <label class="form-label">Sold By</label>
+              <button *ngIf="canAddSeller" type="button" class="field-add" title="Add seller" (click)="openQuickAdd('seller')">+</button>
+            </div>
             <select class="form-control" formControlName="seller_id">
               <option value="">This shop (own stock)</option>
               <option *ngFor="let s of sellers" [value]="s.id">{{ s.business_name }}</option>
@@ -224,7 +233,10 @@
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label">Unit</label>
+            <div class="label-row">
+              <label class="form-label">Unit</label>
+              <button *ngIf="canAddUnit" type="button" class="field-add" title="Add unit" (click)="openQuickAdd('unit')">+</button>
+            </div>
             <select class="form-control" formControlName="unit_id">
               <option value="">— None —</option>
               <option *ngFor="let u of units" [value]="u.id">{{ u.name }}</option>
@@ -262,7 +274,10 @@
           </div>
         </div>
         <div class="form-group" style="margin-top: 10px">
-          <label class="form-label">Tax Group</label>
+          <div class="label-row">
+            <label class="form-label">Tax Group</label>
+            <button *ngIf="canAddTaxGroup" type="button" class="field-add" title="Add tax group" (click)="openQuickAdd('tax')">+</button>
+          </div>
           <select class="form-control" formControlName="tax_group_id">
             <option value="">No Tax (Tax Free)</option>
             <option *ngFor="let g of taxGroups" [value]="g.id">
@@ -486,3 +501,91 @@
     </div>
   </div>
 </app-drawer>
+
+<!-- Inline create for the lookup selects used by the product form -->
+<app-modal [open]="quickAddOpen" [title]="quickAddTitle" saveLabel="Add" [saving]="quickAddSaving"
+           (closed)="closeQuickAdd()" (saveClicked)="saveQuickAdd()">
+  <form [formGroup]="quickAddForm" class="form-grid">
+    <ng-container *ngIf="quickAddKind === 'category'">
+      <div class="form-group col-span-2">
+        <label class="form-label">Category Name <span class="req">*</span></label>
+        <input type="text" class="form-control" formControlName="name" placeholder="e.g. Dresses" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Slug</label>
+        <input type="text" class="form-control" formControlName="slug" placeholder="Auto from name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <input type="text" class="form-control" formControlName="description" placeholder="Optional" />
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="quickAddKind === 'brand'">
+      <div class="form-group col-span-2">
+        <label class="form-label">Brand Name <span class="req">*</span></label>
+        <input type="text" class="form-control" formControlName="name" placeholder="e.g. Marea" />
+      </div>
+      <div class="form-group col-span-2">
+        <label class="form-label">Description</label>
+        <input type="text" class="form-control" formControlName="description" placeholder="Optional" />
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="quickAddKind === 'unit'">
+      <div class="form-group">
+        <label class="form-label">Unit Name <span class="req">*</span></label>
+        <input type="text" class="form-control" formControlName="name" placeholder="e.g. PIECE" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Symbol</label>
+        <input type="text" class="form-control" formControlName="symbol" placeholder="e.g. pc" />
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="quickAddKind === 'tax'">
+      <div class="form-group col-span-2">
+        <label class="form-label">Tax Group Name <span class="req">*</span></label>
+        <input type="text" class="form-control" formControlName="name" placeholder="e.g. GST 18%" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Rate % <span class="req">*</span></label>
+        <input type="number" class="form-control" formControlName="rate" min="0" max="100" step="0.01" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tax Type</label>
+        <select class="form-control" formControlName="tax_type">
+          <option value="exclusive">Exclusive (added on top)</option>
+          <option value="inclusive">Inclusive (in price)</option>
+        </select>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="quickAddKind === 'seller'">
+      <div class="form-group">
+        <label class="form-label">Business Name <span class="req">*</span></label>
+        <input type="text" class="form-control" formControlName="business_name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Owner Name <span class="req">*</span></label>
+        <input type="text" class="form-control" formControlName="owner_name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email <span class="req">*</span></label>
+        <input type="email" class="form-control" formControlName="email" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone <span class="req">*</span></label>
+        <input type="text" class="form-control" formControlName="phone" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Temporary Password <span class="req">*</span></label>
+        <input type="password" class="form-control" formControlName="password" autocomplete="new-password" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirm Password <span class="req">*</span></label>
+        <input type="password" class="form-control" formControlName="confirm_password" autocomplete="new-password" />
+      </div>
+    </ng-container>
+  </form>
+</app-modal>

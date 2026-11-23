@@ -3,6 +3,7 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule, Routes } from '@angular/router';
 import { SharedModule } from '../../shared/shared.module';
+import { LayoutPreviewComponent } from '../../../shared/layout-preview/layout-preview.component';
 import { BannerListComponent } from './pages/banner-list/banner-list.component';
 import { OfferStripListComponent } from './pages/offer-strip-list/offer-strip-list.component';
 import { HomeSectionListComponent } from './pages/home-section-list/home-section-list.component';
@@ -18,6 +19,6 @@ const routes: Routes = [
 
 @NgModule({
   declarations: [BannerListComponent, OfferStripListComponent, HomeSectionListComponent, ThemeEditorComponent],
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, SharedModule, RouterModule.forChild(routes)],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, SharedModule, LayoutPreviewComponent, RouterModule.forChild(routes)],
 })
 export class WebsiteModule {}

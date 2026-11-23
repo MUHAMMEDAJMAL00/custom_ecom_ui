@@ -125,6 +125,16 @@
         <label class="form-label">Date of Birth</label>
         <input type="date" class="form-control" formControlName="date_of_birth" />
       </div>
+      <div class="form-group">
+        <label class="form-label">Customer Group</label>
+        <select class="form-control" formControlName="customer_group">
+          <option value="all">All customers</option>
+          <option value="member">Member</option>
+          <option value="vip">VIP</option>
+          <option value="wholesale">Wholesale</option>
+        </select>
+        <small class="form-hint">Group-restricted coupons apply only to matching customers.</small>
+      </div>
       <div class="form-group" *ngIf="!editId">
         <label class="form-label">Opening Balance</label>
         <input type="number" class="form-control" formControlName="opening_balance" min="0" step="0.01" />
@@ -160,7 +170,8 @@
       <div class="detail-item"><label>Balance</label><span>₹{{ formatCurrency(c.balance) }}</span></div>
       <div class="detail-item"><label>Points</label><span class="pts-badge">{{ c.loyalty_points || 0 }} pts</span></div>
       <div class="detail-item"><label>Status</label><span class="badge" [ngClass]="c.is_active ? 'badge-active' : 'badge-inactive'">{{ c.is_active ? 'active' : 'inactive' }}</span></div>
-      <div class="detail-item"><label>Date of Birth</label><span>{{ c.date_of_birth || '—' }}</span></div>
+      <div class="detail-item"><label>Date of Birth</label><span>{{ c.date_of_birth || '-' }}</span></div>
+      <div class="detail-item"><label>Customer Group</label><span class="text-capitalize">{{ c.customer_group || 'all' }}</span></div>
       <div class="detail-item"><label>Opening Balance</label><span>₹{{ formatCurrency(c.opening_balance) }}</span></div>
       <div class="detail-item col-span-2" *ngIf="c.address"><label>Address</label><span>{{ c.address }}</span></div>
       <div class="detail-item col-span-2" *ngIf="c.notes"><label>Notes</label><span>{{ c.notes }}</span></div>

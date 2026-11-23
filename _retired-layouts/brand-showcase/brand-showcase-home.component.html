@@ -1,0 +1,77 @@
+<div class="bs-wrap">
+  <!-- Header -->
+  <header class="bs-header">
+    <div class="bs-container bs-header__inner">
+      <a class="bs-brand" href="/">
+        <i class="bi bi-award-fill bs-brand__icon"></i>
+        <span>{{ tenantName }}</span>
+      </a>
+      <nav class="bs-nav">
+        <a *ngFor="let cat of cats | slice:0:5" href="/catalog">{{ cat.name }}</a>
+      </nav>
+      <a href="/catalog" class="bs-btn">Explore Brands</a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="bs-hero" [style.background-image]="heroImg ? 'url(' + heroImg + ')' : ''">
+    <div class="bs-hero__overlay"></div>
+    <div class="bs-container bs-hero__inner">
+      <div class="bs-hero__copy">
+        <p class="bs-hero__eyebrow">{{ heroBanner?.eyebrow || 'Premium Brands' }}</p>
+        <h1 class="bs-hero__title">{{ heroBanner?.title || 'Top Brands Under One Roof' }}</h1>
+        <p class="bs-hero__sub">{{ heroBanner?.text || 'Shop the best brands with confidence.' }}</p>
+        <a href="/catalog" class="bs-btn bs-btn--white">{{ heroBanner?.cta_label || 'Explore Brands' }} <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Brand grid -->
+  <section class="bs-brands">
+    <div class="bs-container">
+      <h2 class="bs-brands__head">Our Brands</h2>
+      <div class="bs-brands__grid">
+        <div *ngFor="let brand of brands" class="bs-brand-tile">
+          <span class="bs-brand-tile__name">{{ brand }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products by brand -->
+  <section class="bs-section">
+    <div class="bs-container">
+      <div class="bs-sec-head">
+        <h2>Top Products</h2>
+        <a href="/catalog">View All <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="bs-prod-grid" *ngIf="prods.length; else noProds">
+        <a *ngFor="let p of prods" href="/catalog" class="bs-prod">
+          <div class="bs-prod__img-wrap">
+            <img [src]="img(p.image_url)" [alt]="p.name" loading="lazy" class="bs-prod__img" />
+            <span *ngIf="discount(p) as d" class="bs-prod__disc">-{{ d }}%</span>
+          </div>
+          <div class="bs-prod__info">
+            <span class="bs-prod__brand" *ngIf="p.brand">{{ p.brand }}</span>
+            <strong class="bs-prod__name">{{ p.name }}</strong>
+            <div class="bs-prod__price">
+              <b>₹{{ p.selling_price }}</b>
+              <s *ngIf="p.mrp && +p.mrp > +p.selling_price">₹{{ p.mrp }}</s>
+            </div>
+          </div>
+        </a>
+      </div>
+      <ng-template #noProds>
+        <p class="bs-empty">Products will appear here once the shop is stocked.</p>
+      </ng-template>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bs-footer">
+    <div class="bs-container bs-footer__inner">
+      <span>{{ tenantName }}</span>
+      <span>© {{ currentYear }}</span>
+    </div>
+  </footer>
+</div>

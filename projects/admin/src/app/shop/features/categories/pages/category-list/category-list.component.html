@@ -147,7 +147,7 @@
             <label class="form-label">Parent Category</label>
             <select class="form-control" formControlName="parent_id">
               <option value="">None (top-level)</option>
-              <option *ngFor="let opt of parentOptions(editId)" [value]="opt.id">
+              <option *ngFor="let opt of parentOptions(editId); trackBy: trackById" [value]="opt.id">
                 {{ opt.name }}{{ !opt.is_active ? ' (inactive)' : '' }}
               </option>
             </select>

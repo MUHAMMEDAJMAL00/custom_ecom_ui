@@ -29,6 +29,45 @@
   color: #9c8b91;
 }
 
+.hs-rail-note {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: none;
+  color: #a08f95;
+}
+
+.hs-rail-group { display: flex; flex-direction: column; gap: 4px; }
+.hs-rail-group + .hs-rail-group { margin-top: 12px; padding-top: 10px; border-top: 1px solid #f0e6e8; }
+
+.hs-group-label {
+  padding: 2px 10px 4px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #b19aa1;
+}
+
+.layout-chip {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 3px 8px;
+  border: 1px solid #f0c9cf;
+  border-radius: 999px;
+  background: #fdf4f5;
+  color: var(--primary);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
 .hs-tab {
   display: flex;
   align-items: center;
@@ -117,6 +156,21 @@
 
 .hs-card-title { font-size: 1.05rem; font-weight: 700; color: #2a1a20; }
 .hs-card-hint { margin-top: 3px; font-size: 0.8rem; line-height: 1.45; color: #8a7a80; max-width: 640px; }
+
+.hs-visibility-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 18px 14px;
+  padding: 10px 12px;
+  border: 1px solid #f0d9a8;
+  border-radius: 8px;
+  background: #fff9e8;
+  color: #82611e;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.hs-visibility-note i { margin-top: 1px; }
 
 .hs-count {
   margin-left: 8px;
@@ -545,3 +599,14 @@
   .hs-tab-num { display: none; }
   .hs-card-head { flex-direction: column; }
 }
+
+/* Category cards: automatic vs picked mode */
+.hs-mode-note {
+  display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px; padding: 10px 14px;
+  border: 1px solid #cfe3f5; border-radius: 10px; background: #f2f8fd; color: #1f4b6e;
+  font-size: 13px; line-height: 1.5;
+}
+.hs-mode-note i { margin-top: 2px; font-size: 15px; color: #2f74b5; }
+.hs-mode-note strong { font-weight: 600; }
+.hs-mode-note.is-picked { border-color: #f5dfb8; background: #fff8ec; color: #6b4a12; }
+.hs-mode-note.is-picked i { color: #c27c0e; }

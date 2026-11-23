@@ -105,7 +105,9 @@
                   *ngIf="!isProduction"
                   class="domain-link"
                   [routerLink]="['/t', tenant.slug, 'login']"
-                  title="Open this shop's local admin"
+                  target="_blank"
+                  rel="noopener"
+                  title="Open this shop's local admin in a new tab"
                 >
                   {{ tenant.primary_domain }}
                 </a>
@@ -148,7 +150,12 @@
                 <a class="edit-link" [routerLink]="['/platform/tenants', tenant.id, 'edit']">Edit</a>
                 <a class="modules-link" [routerLink]="['/platform/tenants', tenant.id, 'modules']">Modules</a>
                 <a class="domains-link" [routerLink]="['/platform/tenants', tenant.id, 'domains']">Domains</a>
-                <a class="open-link" [routerLink]="['/t', tenant.slug, 'login']">Open</a>
+                <a class="open-link" [routerLink]="['/t', tenant.slug, 'login']" target="_blank" rel="noopener">Open</a>
+                <button class="delete-btn" type="button" (click)="openDeleteModal(tenant, $event)" title="Delete shop">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
               </div>
             </td>
           </tr>
@@ -162,4 +169,43 @@
       <button type="button" [disabled]="page >= totalPages" (click)="goToPage(page + 1)">Next</button>
     </div>
   </section>
+</div>
+
+<!-- Delete confirmation modal — outside .page so position:fixed is never clipped -->
+<div class="modal-backdrop" *ngIf="deleteTarget" (click)="closeDeleteModal()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <div class="modal-icon">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h3 class="modal-title">Delete shop</h3>
+    <p class="modal-body">
+      <strong>{{ deleteTarget.name }}</strong> and all its data — products, orders, customers — will be permanently deleted.
+      This cannot be undone.
+    </p>
+    <label class="modal-label">
+      Type <code>{{ deleteTarget.slug }}</code> to confirm
+      <input
+        class="modal-input"
+        type="text"
+        [(ngModel)]="deleteSlugInput"
+        [placeholder]="deleteTarget.slug"
+        (keyup.enter)="confirmDelete()"
+        autocomplete="off"
+      />
+    </label>
+    <p class="modal-error" *ngIf="deleteError">{{ deleteError }}</p>
+    <div class="modal-actions">
+      <button class="modal-cancel" type="button" (click)="closeDeleteModal()" [disabled]="deleting">Cancel</button>
+      <button
+        class="modal-confirm"
+        type="button"
+        (click)="confirmDelete()"
+        [disabled]="deleting || deleteSlugInput.trim() !== deleteTarget.slug"
+      >
+        {{ deleting ? 'Deleting…' : 'Delete shop' }}
+      </button>
+    </div>
+  </div>
 </div>

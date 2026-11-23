@@ -1,10 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, Input } from '@angular/core';
+import { Component, HostBinding, Input } from '@angular/core';
 import { StoreCategory, StorefrontBootstrap } from '../../../core/models/storefront.model';
 import { ShopContextService } from '../../../core/services/shop-context.service';
 import { ShopNavService } from '../../../core/services/shop-nav.service';
 import { StorefrontApiService } from '../../../core/services/storefront-api.service';
-import { SOCIALS } from '../classic-content';
 
 // Classic template footer — ported from myskin_web shared/components/footer.
 // Shop name, contact and categories come from the tenant; the newsletter form shows
@@ -20,8 +19,12 @@ export class ClassicFooterComponent {
   @Input({ required: true }) bootstrap!: StorefrontBootstrap;
   @Input() categories: StoreCategory[] = [];
 
+  /** Website → Home Sections → Footer: switched off hides it on every page. */
+  @HostBinding('style.display') get footerDisplay(): string | null {
+    return this.bootstrap?.hidden_sections?.includes('footer') ? 'none' : null;
+  }
+
   readonly year = new Date().getFullYear();
-  readonly socials = SOCIALS;
   readonly helpLinks = [
     { label: 'Contact Us', url: '/pages/contact' },
     { label: 'Shipping & Delivery', url: '/pages/shipping' },
@@ -50,7 +53,26 @@ export class ClassicFooterComponent {
   }
 
   get newsletterEnabled(): boolean {
-    return this.bootstrap.features['newsletter'] === true;
+    return this.bootstrap.features['newsletter'] === true && !this.bootstrap.hidden_sections?.includes('newsletter');
+  }
+
+  // ── Copy from Website → Home Sections (Newsletter, Footer) ──
+  get newsText(): string {
+    const n = this.bootstrap?.site?.newsletter;
+    return n ? n.subtitle || '' : 'Get the latest updates & offers. Subscribe to our newsletter.';
+  }
+  get newsButton(): string { return this.bootstrap?.site?.newsletter?.cta_label || 'Subscribe'; }
+  get about(): string {
+    return this.bootstrap?.site?.footer?.subtitle || this.bootstrap.seo.description || 'Thoughtfully chosen products, delivered to your door.';
+  }
+  /** Social links: cards on the Footer section (icon + web address). */
+  get socials(): { icon: string; label: string; url: string }[] {
+    return (this.bootstrap?.site?.footer?.items ?? []).filter((i) => !!i.link_url)
+      .map((i) => ({ icon: i.icon || 'bi-link-45deg', label: i.title, url: i.link_url! }));
+  }
+
+  get marketplaceEnabled(): boolean {
+    return this.bootstrap.features['marketplace'] === true;
   }
 
   get wishlistEnabled(): boolean {

@@ -1,0 +1,42 @@
+<footer class="mn-footer">
+  <div class="mn-shell mn-footer__grid">
+    <div class="mn-footer__brand">
+      <span class="mn-footer__label" *ngIf="label">{{ label }}</span>
+      <span class="mn-footer__word">{{ tenantName }}</span>
+      <p>{{ about }}</p>
+      <div class="mn-footer__social" *ngIf="socials.length">
+        <ng-container *ngFor="let s of socials">
+          <a *ngIf="isExternal(s.url)" [href]="s.url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="s.label"><i class="bi" [ngClass]="s.icon"></i></a>
+          <a *ngIf="!isExternal(s.url)" (click)="openLink(s.url)" role="link" tabindex="0" [attr.aria-label]="s.label"><i class="bi" [ngClass]="s.icon"></i></a>
+        </ng-container>
+      </div>
+    </div>
+
+    <div class="mn-footer__col">
+      <h4>Shop</h4>
+      <a (click)="go('/catalog')" role="link" tabindex="0">Shop All</a>
+      <a *ngFor="let cat of shopCats" (click)="openCategory(cat)" role="link" tabindex="0">{{ cat.name }}</a>
+    </div>
+
+    <div class="mn-footer__col">
+      <h4>Help</h4>
+      <a (click)="go('/account')" role="link" tabindex="0">My Account</a>
+      <a (click)="go('/my-orders')" role="link" tabindex="0">Track Order</a>
+      <a (click)="go('/cart')" role="link" tabindex="0">Shopping Bag</a>
+      <a *ngIf="wishlistEnabled" (click)="go('/wishlist')" role="link" tabindex="0">Wishlist</a>
+    </div>
+
+    <div class="mn-footer__col">
+      <h4>Contact</h4>
+      <a *ngIf="bootstrap.tenant.email" [href]="'mailto:' + bootstrap.tenant.email">{{ bootstrap.tenant.email }}</a>
+      <a *ngIf="bootstrap.tenant.phone" [href]="'tel:' + bootstrap.tenant.phone">{{ bootstrap.tenant.phone }}</a>
+      <span *ngIf="hours">{{ hours }}</span>
+    </div>
+  </div>
+
+  <div class="mn-shell mn-footer__bottom">
+    <span>© {{ currentYear }} {{ tenantName }}</span>
+    <span class="mn-footer__note">{{ note }}</span>
+    <button type="button" (click)="top()">Back to top <i class="bi bi-arrow-up"></i></button>
+  </div>
+</footer>

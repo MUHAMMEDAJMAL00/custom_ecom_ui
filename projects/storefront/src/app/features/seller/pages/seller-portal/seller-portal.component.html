@@ -1,0 +1,27 @@
+<app-seller-topbar [signedIn]="true" (signOut)="logout()"></app-seller-topbar>
+
+<div class="seller-page seller-page--portal">
+  <div class="seller-shell">
+    <aside class="seller-side">
+      <div class="seller-side__profile">
+        <span class="seller-side__avatar">{{ initials }}</span>
+        <div class="seller-side__who">
+          <strong>{{ seller.profile?.business_name }}</strong>
+          <span>{{ seller.profile?.owner_name }}</span>
+        </div>
+      </div>
+
+      <nav class="seller-side__nav">
+        @for (t of tabs; track t.path) {
+          <a [routerLink]="t.path" routerLinkActive="seller-side__item--active" class="seller-side__item">
+            <i class="bi" [ngClass]="t.icon"></i><span>{{ t.label }}</span>
+          </a>
+        }
+      </nav>
+    </aside>
+
+    <main class="seller-main">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

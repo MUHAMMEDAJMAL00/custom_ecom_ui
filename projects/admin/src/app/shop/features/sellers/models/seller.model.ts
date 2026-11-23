@@ -26,6 +26,9 @@ export interface Seller {
   bank_account_number: string | null;
   bank_ifsc: string | null;
   upi_id: string | null;
+  /** Bank/UPI change requested by the seller, waiting for approval */
+  pending_payout_details?: { bank_account_name: string | null; bank_account_number: string | null; bank_ifsc: string | null; upi_id: string | null } | null;
+  payout_details_requested_at?: string | null;
   commission_rate: number | string | null;
   status: SellerStatus;
   rejection_reason: string | null;
@@ -58,6 +61,8 @@ export interface SellerPayoutPreview {
   line_count: number;
   gross_sales: number | string;
   commission_amount: number | string;
+  /** Returns of goods already paid out, taken off this payout */
+  clawback_amount?: number | string;
   net_payable: number | string;
   lines: SellerPayoutLine[];
 }
@@ -71,6 +76,7 @@ export interface SellerPayout {
   line_count: number;
   gross_sales: number | string;
   commission_amount: number | string;
+  clawback_amount?: number | string;
   net_payable: number | string;
   status: PayoutStatus;
   payment_method: string | null;

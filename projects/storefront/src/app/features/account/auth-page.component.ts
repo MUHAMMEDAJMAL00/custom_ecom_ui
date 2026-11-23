@@ -80,8 +80,8 @@ export class AuthPageComponent implements OnInit {
       this.error = 'Enter your name and email address.';
       return;
     }
-    if (this.signupForm.password.length < 6) {
-      this.error = 'Password must be at least 6 characters.';
+    if (this.signupForm.password.length < 8) {
+      this.error = 'Password must be at least 8 characters.';
       return;
     }
     if (this.signupForm.password !== this.signupForm.confirm_password) {
@@ -153,8 +153,8 @@ export class AuthPageComponent implements OnInit {
 
   resetPassword(): void {
     this.error = '';
-    if (this.resetForm.password.length < 6) {
-      this.error = 'Password must be at least 6 characters.';
+    if (this.resetForm.password.length < 8) {
+      this.error = 'Password must be at least 8 characters.';
       return;
     }
     if (this.resetForm.password !== this.resetForm.confirm_password) {

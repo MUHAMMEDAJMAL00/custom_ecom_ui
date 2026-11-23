@@ -1,0 +1,25 @@
+<header class="stop">
+  <div class="stop__inner">
+    <a class="stop__brand" [routerLink]="signedIn ? '/seller/dashboard' : '/seller/login'" [attr.aria-label]="ui.shopName + ' Seller Centre'">
+      @if (ui.logoUrl) {
+        <img class="stop__logo" [src]="ui.logoUrl" [alt]="ui.shopName" />
+      } @else {
+        <span class="stop__wordmark"><span class="stop__name">{{ ui.shopName }}</span></span>
+      }
+      <span class="stop__badge">Seller Centre</span>
+    </a>
+
+    <nav class="stop__actions">
+      <a class="stop__link" routerLink="/"><i class="bi bi-shop"></i><span>Visit store</span></a>
+      @if (signedIn) {
+        <button type="button" class="stop__btn" (click)="signOut.emit()">
+          <i class="bi bi-box-arrow-right"></i><span>Sign out</span>
+        </button>
+      } @else if (mode === 'login') {
+        <a class="stop__btn" routerLink="/seller/register"><span>Register</span></a>
+      } @else {
+        <a class="stop__btn" routerLink="/seller/login"><span>Sign in</span></a>
+      }
+    </nav>
+  </div>
+</header>

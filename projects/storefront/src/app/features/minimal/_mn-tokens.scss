@@ -1,0 +1,17 @@
+// Minimal Store: monochrome, warm off-white, hairlines and whitespace
+// Brand colours follow the shop theme (Website → Theme); the fallbacks are the original design
+$mn-text:  var(--text-primary, #111111);
+// Buttons, bars and badges use the theme's main colour
+$mn-accent: var(--brand-primary, #111111);
+$mn-muted: #737373;
+$mn-line:  #e7e5e1;
+$mn-off:   var(--brand-soft, #f5f3ef);
+$mn-white: #ffffff;
+$mn-side:  32px;
+$mn-max:   1360px;
+$mn-font:  'Jost', 'Segoe UI', system-ui, sans-serif;
+$mn-display: 'Playfair Display', Georgia, serif;
+$mn-ink-soft: #514e49;
+$mn-radius-sm: 8px;
+$mn-radius: 12px;
+$mn-radius-lg: 18px;

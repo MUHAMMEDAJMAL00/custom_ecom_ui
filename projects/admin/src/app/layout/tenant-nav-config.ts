@@ -165,6 +165,39 @@ export const TENANT_NAV: TenantNavGroup[] = [
   },
 ];
 
+const LAYOUT_NAMES: Record<string, string> = {
+  classic: 'Default (Beauty)',
+  default: 'Default (Beauty)',
+  minimal: 'Minimal',
+  fashion: 'Fashion',
+  electro: 'Electro',
+  grocery: 'Grocery',
+  'home-living': 'Home & Living',
+  marketplace: 'Marketplace',
+};
+
+/** Human name of the shop's storefront layout, for layout-aware admin labels. */
+export function storefrontLayoutName(layout: string | null | undefined): string {
+  return LAYOUT_NAMES[layout || ''] || 'Storefront';
+}
+
+/**
+ * The same admin, with the Website home item named after the selected storefront
+ * layout (e.g. "Home & Living Home"). Routes, modules and permissions stay shared;
+ * only the screen's content changes with the layout.
+ */
+export function tenantNavForLayout(layout: string | null | undefined): TenantNavGroup[] {
+  const homeLabel = `${storefrontLayoutName(layout)} Home`;
+  return TENANT_NAV.map((group) => group.id !== 'website'
+    ? group
+    : {
+      ...group,
+      children: group.children.map((leaf) => leaf.id === 'home-sections'
+        ? { ...leaf, label: homeLabel }
+        : leaf),
+    });
+}
+
 export function flattenTenantNav(): TenantNavLeaf[] {
   return TENANT_NAV.flatMap((group) => group.children);
 }

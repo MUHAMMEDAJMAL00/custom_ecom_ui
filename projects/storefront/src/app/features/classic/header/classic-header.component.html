@@ -2,7 +2,7 @@
 <div class="mh">
   <div class="mh__bar">
     <button type="button" class="mh__icon" aria-label="Open menu" (click)="menuOpen = true"><i class="bi bi-list"></i></button>
-    <a class="mh__logo" (click)="navigate(navItems[0])" [attr.aria-label]="shopName + ' home'">
+    <a class="mh__logo" (click)="navigate(navItems[0])" [attr.aria-label]="shopName + ' home'" tabindex="0" role="link" (keydown.enter)="navigate(navItems[0])">
       <ng-container *ngTemplateOutlet="wordmark"></ng-container>
     </a>
     <div class="mh__actions">
@@ -36,12 +36,13 @@
   <div class="app-header__topbar">
     <div class="app-header__container app-header__topbar-inner">
       <span class="app-header__promo">
-        <i class="bi bi-truck"></i>
-        Free Shipping on orders above {{ bootstrap.tenant.currency }} 999
+        @if (announceText) { <i class="bi bi-truck"></i> {{ announceText }} }
       </span>
       <div class="app-header__quick">
-        <a routerLink="/my-orders"><i class="bi bi-box-seam"></i> Track Order</a>
-        <span class="app-header__sep"></span>
+        @if (announceLinkLabel) {
+          <a (click)="openAnnounceLink()" tabindex="0" role="link" (keydown.enter)="openAnnounceLink()"><i class="bi bi-box-seam"></i> {{ announceLinkLabel }}</a>
+          <span class="app-header__sep"></span>
+        }
         @if (auth.user$ | async; as user) {
           <a routerLink="/account"><i class="bi bi-person"></i> Hi, {{ user.name.split(' ')[0] }}</a>
         } @else {
@@ -65,13 +66,13 @@
         <i class="bi bi-list"></i>
       </button>
 
-      <a class="app-header__brand" (click)="navigate(navItems[0])" [attr.aria-label]="shopName + ' home'">
+      <a class="app-header__brand" (click)="navigate(navItems[0])" [attr.aria-label]="shopName + ' home'" tabindex="0" role="link" (keydown.enter)="navigate(navItems[0])">
         <ng-container *ngTemplateOutlet="wordmark"></ng-container>
       </a>
 
       <nav class="app-header__nav">
         @for (item of navItems; track item.label; let first = $first) {
-          <a class="app-header__nav-link" [class.app-header__nav-link--active]="isActive(item, first)" (click)="navigate(item)">
+          <a class="app-header__nav-link" [class.app-header__nav-link--active]="isActive(item, first)" (click)="navigate(item)" tabindex="0" role="link" (keydown.enter)="navigate(item)">
             {{ item.label }}
           </a>
         }

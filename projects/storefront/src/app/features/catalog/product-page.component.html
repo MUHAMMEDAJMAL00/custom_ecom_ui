@@ -36,6 +36,9 @@
             @for (src of [image]; track src) {
               <img [src]="src" [alt]="variant?.variant_name || product.name" class="pd__image" />
             }
+            <button type="button" class="pd__zoom" (click)="openZoom()" aria-label="View larger image">
+              <i class="bi bi-arrows-fullscreen"></i> View
+            </button>
             @if (images.length > 1) {
               <button type="button" class="pd__nav pd__nav--prev" (click)="showImage(imageIndex - 1)" aria-label="Previous photo">
                 <i class="bi bi-chevron-left"></i>
@@ -359,4 +362,13 @@
     }
   </div>
   </div>
+
+  @if (zoomOpen && product) {
+    <div class="pd__zoom-backdrop" role="dialog" aria-modal="true" aria-label="Product image preview" (click)="closeZoom()">
+      <button type="button" class="pd__zoom-close" (click)="closeZoom()" aria-label="Close image preview">
+        <i class="bi bi-x-lg"></i>
+      </button>
+      <img [src]="image" [alt]="product.name" (click)="$event.stopPropagation()" />
+    </div>
+  }
 </app-shop-shell>

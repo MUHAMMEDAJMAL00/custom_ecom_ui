@@ -46,7 +46,7 @@ export class AuthService {
       .post<PlatformSession>('/platform/auth/login', credentials)
       .pipe(
         tap((session) => {
-          this.storage.save(session.token, session.refresh_token, session.user);
+          this.storage.save(session.token, session.user);
           this.currentUserSubject.next(session.user);
         }),
         map((session) => session.user),
@@ -63,9 +63,9 @@ export class AuthService {
   }
 
   logout(): Observable<void> {
-    const refreshToken = this.storage.refreshToken;
+    // The refresh cookie goes with the request; the API revokes it and clears the cookie
     return this.api
-      .post<void>('/platform/auth/logout', { refresh_token: refreshToken })
+      .post<void>('/platform/auth/logout', {})
       .pipe(
         catchError(() => of(undefined)),
         map(() => undefined),

@@ -35,10 +35,57 @@ export class SettingsListComponent implements OnInit {
   saving: Record<string, boolean> = {};
   savedText: Record<string, string> = {};
 
+  checkout: { min_order_value: number; flat_shipping_fee: number; flat_shipping_cost: number; free_shipping_above: number | null } = {
+    min_order_value: 0,
+    flat_shipping_fee: 0,
+    flat_shipping_cost: 0,
+    free_shipping_above: null,
+  };
+  checkoutSaving = false;
+  checkoutSaved = '';
+
   constructor(private service: SettingsService, private notify: NotificationService) {}
 
   ngOnInit(): void {
     this.load();
+    this.loadCheckout();
+  }
+
+  loadCheckout(): void {
+    this.service.getSection('checkout').subscribe({
+      next: (data: any) => {
+        this.checkout = {
+          min_order_value: Number(data?.min_order_value || 0),
+          flat_shipping_fee: Number(data?.flat_shipping_fee || 0),
+          flat_shipping_cost: Number(data?.flat_shipping_cost || 0),
+          free_shipping_above: data?.free_shipping_above == null ? null : Number(data.free_shipping_above),
+        };
+      },
+      error: () => {},
+    });
+  }
+
+  saveCheckout(): void {
+    this.checkoutSaving = true;
+    this.service.saveSection('checkout', {
+      min_order_value: Number(this.checkout.min_order_value) || 0,
+      flat_shipping_fee: Number(this.checkout.flat_shipping_fee) || 0,
+      flat_shipping_cost: Number(this.checkout.flat_shipping_cost) || 0,
+      free_shipping_above: this.checkout.free_shipping_above === null || this.checkout.free_shipping_above === undefined || String(this.checkout.free_shipping_above) === ''
+        ? null
+        : Number(this.checkout.free_shipping_above) || 0,
+    }).subscribe({
+      next: (res: any) => {
+        this.checkoutSaving = false;
+        this.checkoutSaved = 'Saved!';
+        this.notify.success('Checkout & shipping settings saved');
+        setTimeout(() => { this.checkoutSaved = ''; }, 1200);
+      },
+      error: (err: any) => {
+        this.checkoutSaving = false;
+        this.notify.error(err.error?.message || 'Failed to save checkout settings');
+      },
+    });
   }
 
   load(): void {

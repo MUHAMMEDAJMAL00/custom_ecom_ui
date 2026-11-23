@@ -1,0 +1,133 @@
+<div class="ad-wrap" *ngIf="active.length" [ngStyle]="themeVars">
+  <ng-container *ngFor="let a of active" [ngSwitch]="a.key">
+
+    <!-- Sale banner (was the Mega Sale layout) -->
+    <section *ngSwitchCase="'sale_banner'" class="ad-sec">
+      <div class="ad-shell">
+        <div class="ad-sale" (click)="openSection(a.s)" tabindex="0" (keydown.enter)="openSection(a.s)">
+          <div class="ad-sale__copy">
+            <span class="ad-chip" *ngIf="a.s.eyebrow">{{ a.s.eyebrow }}</span>
+            <strong class="ad-sale__big">{{ a.s.highlight || a.s.title }}</strong>
+            <p class="ad-sale__title" *ngIf="a.s.highlight && a.s.title">{{ a.s.title }}</p>
+            <p class="ad-sale__text" *ngIf="a.s.subtitle">{{ a.s.subtitle }}</p>
+            <span class="ad-btn ad-btn--light">{{ a.s.cta_label || 'Shop the sale' }} <i class="bi bi-arrow-right"></i></span>
+          </div>
+          <div class="ad-sale__art" *ngIf="sectionImage(a.s) as src"><img [src]="src" alt="" loading="lazy" /></div>
+        </div>
+        <div class="ad-perks" *ngIf="a.s.items?.length">
+          <div class="ad-perk" *ngFor="let i of a.s.items">
+            <i class="bi" [ngClass]="i.icon || 'bi-patch-check'"></i>
+            <span><strong>{{ i.title }}</strong><small *ngIf="i.subtitle">{{ i.subtitle }}</small></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Promo banner grid (was the Multi Banner layout) -->
+    <section *ngSwitchCase="'promo_banners'" class="ad-sec">
+      <div class="ad-shell" *ngIf="promoTiles(a.s) as tiles">
+        <div class="ad-head" *ngIf="a.s.title && tiles.length"><h2>{{ a.s.title }}</h2></div>
+        <div class="ad-promo" [attr.data-count]="tiles.length" *ngIf="tiles.length">
+          <article *ngFor="let t of tiles; let i = index" class="ad-promo__tile" [class.is-main]="i === 0"
+                   (click)="t.open()" tabindex="0" (keydown.enter)="t.open()">
+            <img *ngIf="t.image" [src]="t.image" [alt]="t.title" loading="lazy" />
+            <div class="ad-promo__copy">
+              <span *ngIf="t.eyebrow" class="ad-promo__eyebrow">{{ t.eyebrow }}</span>
+              <strong>{{ t.title }}</strong>
+              <small *ngIf="t.text">{{ t.text }}</small>
+              <span class="ad-btn ad-btn--sm">{{ a.s.cta_label || 'Shop now' }} <i class="bi bi-arrow-right"></i></span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Deal of the day (was the Deal Corner layout) -->
+    <section *ngSwitchCase="'deal_countdown'" class="ad-sec">
+      <div class="ad-shell" *ngIf="dealProducts.length">
+        <div class="ad-deal">
+          <div class="ad-deal__head">
+            <div>
+              <h2><i class="bi bi-lightning-charge-fill"></i> {{ a.s.title || 'Deal of the Day' }}</h2>
+              <p *ngIf="a.s.subtitle">{{ a.s.subtitle }}</p>
+            </div>
+            <div class="ad-clock" aria-label="Time left">
+              <span class="ad-clock__label">Ends in</span>
+              <b>{{ clock.h }}</b><i>:</i><b>{{ clock.m }}</b><i>:</i><b>{{ clock.s }}</b>
+            </div>
+            <a class="ad-link" (click)="openSection(a.s)" role="link" tabindex="0" (keydown.enter)="openSection(a.s)">{{ a.s.cta_label || 'View all deals' }} <i class="bi bi-arrow-right"></i></a>
+          </div>
+          <div class="ad-deal__grid">
+            <article *ngFor="let p of dealProducts" class="ad-card" (click)="openProduct(p)" tabindex="0" (keydown.enter)="openProduct(p)">
+              <div class="ad-card__img">
+                <img [src]="img(p.image_url)" [alt]="p.name" loading="lazy" />
+                <span class="ad-card__off">-{{ discount(p) }}%</span>
+              </div>
+              <strong class="ad-card__name">{{ p.name }}</strong>
+              <span class="ad-card__price"><b>₹{{ p.selling_price | number:'1.0-0' }}</b><s *ngIf="p.mrp">₹{{ p.mrp | number:'1.0-0' }}</s></span>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flash sale countdown (was the Offer Countdown layout) -->
+    <section *ngSwitchCase="'flash_sale'" class="ad-sec">
+      <div class="ad-shell">
+        <div class="ad-flash">
+          <div class="ad-flash__copy">
+            <span class="ad-flash__eyebrow" *ngIf="a.s.eyebrow">{{ a.s.eyebrow }}</span>
+            <h2>{{ a.s.title || 'Flash Sale' }}<span *ngIf="a.s.highlight"><br />{{ a.s.highlight }}</span></h2>
+            <p *ngIf="a.s.subtitle">{{ a.s.subtitle }}</p>
+            <button type="button" class="ad-btn" (click)="openSection(a.s)">{{ a.s.cta_label || 'Shop now' }} <i class="bi bi-arrow-right"></i></button>
+          </div>
+          <div class="ad-flash__timer">
+            <div><b>{{ clock.h }}</b><small>Hrs</small></div>
+            <div><b>{{ clock.m }}</b><small>Min</small></div>
+            <div><b>{{ clock.s }}</b><small>Sec</small></div>
+          </div>
+          <div class="ad-flash__art" *ngIf="sectionImage(a.s, 1) as src"><img [src]="src" alt="" loading="lazy" /></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category showcase (was the Category Showcase layout) -->
+    <section *ngSwitchCase="'category_showcase'" class="ad-sec">
+      <div class="ad-shell" *ngIf="categoryTiles(a.s) as tiles">
+        <ng-container *ngIf="tiles.length">
+          <div class="ad-head ad-head--center">
+            <h2>{{ a.s.title || 'Shop by Category' }}</h2>
+            <p *ngIf="a.s.subtitle">{{ a.s.subtitle }}</p>
+          </div>
+          <div class="ad-cats">
+            <a *ngFor="let t of tiles; let i = index" class="ad-cat" [style.background]="tint(i)"
+               (click)="t.open()" role="link" tabindex="0" (keydown.enter)="t.open()">
+              <span class="ad-cat__img"><img *ngIf="t.image" [src]="t.image" [alt]="t.title" loading="lazy" /><i *ngIf="!t.image" class="bi bi-grid"></i></span>
+              <span class="ad-cat__name">{{ t.title }}</span>
+            </a>
+          </div>
+        </ng-container>
+      </div>
+    </section>
+
+    <!-- Brand showcase (was the Brand Showcase layout) -->
+    <section *ngSwitchCase="'brand_showcase'" class="ad-sec">
+      <div class="ad-shell" *ngIf="brandTiles(a.s) as tiles">
+        <div class="ad-brands" *ngIf="tiles.length">
+          <div class="ad-brands__copy">
+            <h2>{{ a.s.title || 'Top Brands' }}</h2>
+            <p *ngIf="a.s.subtitle">{{ a.s.subtitle }}</p>
+            <button type="button" class="ad-btn" *ngIf="a.s.cta_label" (click)="openSection(a.s)">{{ a.s.cta_label }} <i class="bi bi-arrow-right"></i></button>
+          </div>
+          <div class="ad-brands__grid">
+            <a *ngFor="let t of tiles" class="ad-brand" (click)="t.open()" role="link" tabindex="0" (keydown.enter)="t.open()" [attr.aria-label]="t.title">
+              <img *ngIf="t.image" [src]="t.image" [alt]="t.title" loading="lazy" />
+              <span *ngIf="!t.image">{{ t.title }}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </ng-container>
+</div>

@@ -1,0 +1,38 @@
+<div class="mn-announce" *ngIf="!noAnnounce">
+  <div class="mn-shell mn-announce__inner">
+    <span class="mn-announce__left"><a *ngIf="bootstrap.tenant.phone" [href]="'tel:' + bootstrap.tenant.phone">{{ bootstrap.tenant.phone }}</a></span>
+    <span class="mn-announce__mid">{{ announceText }}</span>
+    <span class="mn-announce__right"><a *ngIf="announceLinkLabel" (click)="openAnnounceLink()" role="link" tabindex="0" (keydown.enter)="openAnnounceLink()">{{ announceLinkLabel }}</a></span>
+  </div>
+</div>
+
+<header class="mn-header">
+  <div class="mn-shell mn-row">
+    <button class="mn-burger" type="button" aria-label="Menu" (click)="menuOpen = !menuOpen"><i class="bi" [ngClass]="menuOpen ? 'bi-x-lg' : 'bi-list'"></i></button>
+
+    <nav class="mn-nav" [class.is-open]="menuOpen">
+      <a [class.is-active]="onCatalog" (click)="go('/catalog')" role="link" tabindex="0">Shop All</a>
+      <a *ngFor="let cat of navCats" [class.is-active]="isActive(cat)" (click)="openCategory(cat)" role="link" tabindex="0">{{ cat.name }}</a>
+    </nav>
+
+    <a class="mn-logo" (click)="home()" role="link" tabindex="0" (keydown.enter)="home()" [attr.aria-label]="tenantName">
+      <img *ngIf="bootstrap.tenant.logo_url" [src]="img(bootstrap.tenant.logo_url)" [alt]="tenantName" />
+      <span *ngIf="!bootstrap.tenant.logo_url">{{ tenantName }}</span>
+    </a>
+
+    <div class="mn-actions">
+      <form class="mn-search" [class.is-open]="searchOpen" (submit)="$event.preventDefault(); search()">
+        <input #q [(ngModel)]="searchTerm" name="q" type="search" placeholder="Search" autocomplete="off" (keydown.escape)="searchOpen = false" />
+      </form>
+      <button type="button" class="mn-icon" aria-label="Search" (click)="searchOpen && searchTerm.trim() ? search() : toggleSearch(q)"><i class="bi bi-search"></i></button>
+      <button type="button" class="mn-icon mn-icon--account" aria-label="Account" (click)="openAccount()"><i class="bi bi-person"></i></button>
+      <button type="button" class="mn-icon" *ngIf="wishlistEnabled" aria-label="Wishlist" (click)="go('/wishlist')">
+        <i class="bi bi-heart"></i>
+        <span class="mn-count" *ngIf="wishlist.count$ | async as c">{{ c }}</span>
+      </button>
+      <button type="button" class="mn-bag" aria-label="Cart" (click)="go('/cart')">
+        Bag <span>({{ (cart.count$ | async) || 0 }})</span>
+      </button>
+    </div>
+  </div>
+</header>

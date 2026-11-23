@@ -1,7 +1,7 @@
 <div class="page-wrap">
   <div class="page-header">
     <div class="page-header-left">
-      <div class="page-title-main">Home Sections</div>
+      <div class="page-title-main">Home Sections <span class="layout-chip">{{ shopName ? shopName + ' · ' : '' }}{{ layoutName }}</span></div>
       <div class="page-breadcrumb">
         <a [routerLink]="'/dashboard' | shopUrl">Dashboard</a>
         <span class="sep">›</span>
@@ -28,18 +28,23 @@
     <aside class="hs-rail card">
       <div class="hs-rail-head">
         <span>Home page, top to bottom</span>
+        <span class="hs-rail-note">A section appears on the website only when it has content.</span>
+        <span class="hs-rail-note">Shop-wide blocks belong to this shop only; no other shop sees them.</span>
       </div>
-      <button type="button" *ngFor="let s of sections; let i = index" class="hs-tab"
-              [class.active]="s.section_key === activeKey" [class.off]="!s.is_active" (click)="select(s.section_key)">
-        <span class="hs-tab-num">{{ i + 1 }}</span>
-        <span class="hs-tab-icon"><i class="bi" [ngClass]="iconOf(s.section_key)"></i></span>
-        <span class="hs-tab-text">
-          <span class="hs-tab-name">{{ s.name }}</span>
-          <span class="hs-tab-meta">
-            <span class="hs-dot" [class.off]="!s.is_active"></span>{{ s.is_active ? 'Visible' : 'Hidden' }}<ng-container *ngIf="s.items.length"> · {{ s.items.length }} card{{ s.items.length === 1 ? '' : 's' }}</ng-container>
+      <div class="hs-rail-group" *ngFor="let group of railGroups">
+        <span class="hs-group-label">{{ group.label }}</span>
+        <button type="button" *ngFor="let s of group.sections" class="hs-tab"
+                [class.active]="s.section_key === activeKey" [class.off]="sectionWebsiteState(s) !== 'Visible'" (click)="select(s.section_key)">
+          <span class="hs-tab-num">{{ sectionNumber(s) }}</span>
+          <span class="hs-tab-icon"><i class="bi" [ngClass]="iconOf(s.section_key)"></i></span>
+          <span class="hs-tab-text">
+            <span class="hs-tab-name">{{ s.name }}</span>
+            <span class="hs-tab-meta">
+              <span class="hs-dot" [class.off]="sectionWebsiteState(s) !== 'Visible'"></span>{{ sectionWebsiteState(s) }}<ng-container *ngIf="s.items.length"> · {{ s.items.length }} card{{ s.items.length === 1 ? '' : 's' }}</ng-container>
+            </span>
           </span>
-        </span>
-      </button>
+        </button>
+      </div>
     </aside>
 
     <div class="hs-main" *ngIf="active as s">
@@ -56,8 +61,13 @@
           <label class="hs-switch" [class.on]="sectionForm.is_active === 1">
             <input type="checkbox" [checked]="sectionForm.is_active === 1" (change)="sectionForm.is_active = $any($event.target).checked ? 1 : 0" />
             <span class="hs-switch-track"><span class="hs-switch-knob"></span></span>
-            <span class="hs-switch-label">{{ sectionForm.is_active === 1 ? 'Visible on website' : 'Hidden from website' }}</span>
+            <span class="hs-switch-label">{{ sectionForm.is_active === 1 ? (sectionEmpty(s) ? 'On — hidden until it has content' : 'Visible on website') : 'Hidden from website' }}</span>
           </label>
+        </div>
+
+        <div class="hs-visibility-note" *ngIf="sectionEmpty(s)">
+          <i class="bi bi-eye-slash"></i>
+          <span>{{ sectionEmptyReason(s) }}</span>
         </div>
 
         <div class="hs-editor">
@@ -190,6 +200,12 @@
           <button class="btn btn-primary" (click)="openAddItem()"><i class="bi bi-plus-lg"></i> Add {{ cfg.noun.toLowerCase() }}</button>
         </div>
 
+        <!-- How this section uses its cards: automatic, only your cards, or your cards first -->
+        <div class="hs-mode-note" *ngIf="pickNote as n" [class.is-picked]="n.picked" role="status">
+          <i class="bi" [ngClass]="n.picked ? 'bi-hand-index-thumb' : 'bi-magic'"></i>
+          <span><strong>{{ n.label }}</strong> — {{ n.text }}</span>
+        </div>
+
         <div class="hs-empty-cards" *ngIf="!s.items.length">
           <i class="bi bi-collection"></i>
           <p>No {{ cfg.noun.toLowerCase() }}s yet.</p>
@@ -249,7 +265,8 @@
               <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden (change)="onImageSelected($event, 'item')" [disabled]="uploading !== null" />
             </label>
             <button type="button" class="btn btn-outline btn-sm" *ngIf="itemForm.image_url" (click)="itemForm.image_url = ''">Remove</button>
-            <small class="form-hint">PNG, JPG or WebP · up to 5 MB</small>
+            <small class="form-hint" *ngIf="!hasItem('product_id')">PNG, JPG or WebP · up to 5 MB</small>
+            <small class="form-hint" *ngIf="hasItem('product_id')">Home page only. The product page and catalogue keep the product's own name and image.</small>
           </div>
         </div>
       </div>
@@ -311,12 +328,16 @@
       <div class="pf-section-body">
         <div class="form-grid">
           <div class="form-group col-span-2" *ngIf="hasItem('product_id')">
-            <label class="form-label">Product ID</label>
-            <input type="number" class="form-control" [(ngModel)]="itemForm.product_id" min="1" placeholder="e.g. 40" />
-            <small class="form-hint">Opens that product. Leave empty to use the category or link below.</small>
+            <label class="form-label">Product</label>
+            <select class="form-control" [(ngModel)]="itemForm.product_id" (ngModelChange)="onProductPicked($event)">
+              <option [ngValue]="null">— Choose a product —</option>
+              <option *ngFor="let p of products" [ngValue]="p.id">{{ p.name }}</option>
+            </select>
+            <small class="form-hint" *ngIf="hasItem('link')">Opens that product. Leave empty to use the category or link below.</small>
+            <small class="form-hint" *ngIf="!hasItem('link')">The card shows this product's photo, name and price.</small>
           </div>
           <ng-container *ngIf="hasItem('link')">
-            <div class="form-group col-span-2">
+            <div class="form-group col-span-2" *ngIf="activeKey !== 'footer'">
               <label class="form-label">Category</label>
               <select class="form-control" [(ngModel)]="itemForm.category_id" (ngModelChange)="$event && (itemForm.link_url = '')">
                 <option [ngValue]="null">— None —</option>

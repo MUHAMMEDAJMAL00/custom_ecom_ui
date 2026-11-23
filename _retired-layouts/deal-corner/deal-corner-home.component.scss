@@ -1,0 +1,84 @@
+$dc-primary: #ff4081;
+$dc-dark: #c51162;
+$dc-bg: #fff5f8;
+$dc-surface: #fff;
+$dc-text: #1a0a10;
+$dc-muted: #7a5565;
+$dc-border: #fce4ec;
+
+.dc-wrap { background: $dc-bg; color: $dc-text; font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+.dc-container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+/* Header */
+.dc-header { background: $dc-surface; border-bottom: 1px solid $dc-border; }
+.dc-header__inner { display: flex; align-items: center; gap: 24px; height: 60px; }
+.dc-brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; color: $dc-primary; text-decoration: none; }
+.dc-brand__icon { font-size: 18px; }
+.dc-nav { display: flex; gap: 20px; flex: 1;
+  a { font-size: 13px; color: $dc-muted; text-decoration: none; &:hover { color: $dc-primary; } }
+}
+
+/* Button */
+.dc-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  background: $dc-primary; color: #fff; text-decoration: none; border: none; cursor: pointer;
+  &:hover { background: $dc-dark; }
+  &--white { background: #fff; color: $dc-primary; border: 2px solid $dc-primary;
+    &:hover { background: $dc-primary; color: #fff; }
+  }
+}
+
+/* Hero */
+.dc-hero {
+  position: relative; display: flex; align-items: center;
+  min-height: 280px; background: linear-gradient(135deg, $dc-primary 0%, $dc-dark 100%);
+  background-size: cover; background-position: center; overflow: hidden;
+}
+.dc-hero__overlay { position: absolute; inset: 0; background: rgba(255,64,129,.55); }
+.dc-hero__inner { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; padding: 48px 24px; gap: 40px; width: 100%;
+  @media(max-width: 768px) { flex-direction: column; }
+}
+.dc-hero__copy { color: #fff; }
+.dc-hero__title { font-size: 2.2rem; font-weight: 900; margin: 0 0 10px; line-height: 1.1; }
+.dc-hero__lightning { margin-right: 8px; }
+.dc-hero__sub { font-size: 1rem; opacity: .9; margin: 0 0 20px; }
+
+/* Countdown */
+.dc-countdown { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); border-radius: 12px; padding: 20px 28px; }
+.dc-countdown__label { color: rgba(255,255,255,.75); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 12px; text-align: center; }
+.dc-countdown__blocks { display: flex; align-items: center; gap: 8px; }
+.dc-countdown__block { display: flex; flex-direction: column; align-items: center; min-width: 60px; }
+.dc-countdown__num { font-size: 2.2rem; font-weight: 900; color: #fff; line-height: 1; background: rgba(255,255,255,.15); border-radius: 8px; padding: 8px 12px; min-width: 60px; text-align: center; }
+.dc-countdown__unit { font-size: 10px; font-weight: 600; color: rgba(255,255,255,.7); margin-top: 4px; text-transform: uppercase; }
+.dc-countdown__sep { font-size: 2rem; font-weight: 900; color: rgba(255,255,255,.7); line-height: 1; }
+
+/* Section */
+.dc-section { padding: 40px 0; }
+.dc-sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+  h2 { font-size: 1.3rem; font-weight: 800; margin: 0; }
+  a { font-size: 13px; color: $dc-primary; text-decoration: none; }
+}
+
+/* Product grid */
+.dc-prod-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  @media(max-width: 900px) { grid-template-columns: repeat(2, 1fr); }
+}
+.dc-prod { text-decoration: none; color: $dc-text; border-radius: 10px; overflow: hidden; background: $dc-surface; border: 1px solid $dc-border; transition: box-shadow .2s;
+  &:hover { box-shadow: 0 4px 20px rgba(255,64,129,.15); }
+}
+.dc-prod__img-wrap { position: relative; }
+.dc-prod__img { width: 100%; height: 180px; object-fit: cover; display: block; }
+.dc-prod__badge { position: absolute; top: 8px; left: 8px; background: $dc-primary; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; }
+.dc-prod__info { padding: 12px; }
+.dc-prod__name { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; line-height: 1.4; }
+.dc-prod__price { display: flex; align-items: center; gap: 8px;
+  b { font-size: 14px; font-weight: 800; color: $dc-primary; }
+  s { font-size: 11px; color: $dc-muted; }
+}
+
+.dc-empty { color: $dc-muted; font-size: 14px; }
+
+/* Footer */
+.dc-footer { background: $dc-dark; color: rgba(255,255,255,.65); padding: 18px 0; }
+.dc-footer__inner { display: flex; justify-content: space-between; font-size: 13px; align-items: center; }

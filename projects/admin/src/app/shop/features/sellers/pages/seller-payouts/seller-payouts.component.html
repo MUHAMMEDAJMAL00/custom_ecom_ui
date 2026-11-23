@@ -104,6 +104,7 @@
   <ng-container *ngIf="selectedPayout as p">
     <div class="pay-summary">
       <div><span>Payout</span><strong>{{ p.payout_number }}</strong></div>
+      <div *ngIf="+(p.clawback_amount || 0)"><span>Returns recovered</span><strong>−₹{{ formatCurrency(p.clawback_amount!) }}</strong></div>
       <div><span>Net Payable</span><strong>₹{{ formatCurrency(p.net_payable) }}</strong></div>
       <div><span>Seller</span><strong>{{ p.Seller?.business_name || 'Seller #' + p.seller_id }}</strong></div>
     </div>

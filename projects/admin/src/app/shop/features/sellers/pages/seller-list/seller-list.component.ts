@@ -257,6 +257,25 @@ export class SellerListComponent implements OnInit {
     });
   }
 
+  async decidePayoutDetails(seller: Seller, approve: boolean): Promise<void> {
+    const confirmed = await this.confirmService.show({
+      title: approve ? 'Approve Payout Details' : 'Reject Payout Details',
+      message: approve
+        ? `Send future payouts for "${seller.business_name}" to the new bank/UPI details?`
+        : `Keep paying "${seller.business_name}" to the current details?`,
+      note: approve ? 'Check the change with the seller (e.g. by phone) before approving.' : undefined,
+      confirmLabel: approve ? 'Approve' : 'Reject',
+    });
+    if (!confirmed) return;
+    this.sellersService.decidePayoutDetails(seller.id, approve).subscribe({
+      next: () => {
+        this.notify.success(approve ? 'New payout details approved' : 'Payout details change rejected');
+        this.afterAction(seller.id);
+      },
+      error: (err) => this.notify.error(err.error?.message || 'Could not update payout details'),
+    });
+  }
+
   async approve(seller: Seller): Promise<void> {
     const confirmed = await this.confirmService.show({
       title: 'Approve Seller',

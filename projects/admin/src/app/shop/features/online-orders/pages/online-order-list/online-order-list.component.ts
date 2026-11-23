@@ -191,6 +191,9 @@ export class OnlineOrderListComponent implements OnInit {
     });
   }
 
+  /** Stable option rows: the list is rebuilt on every check (see NG0103 on Discounts). */
+  trackByValue = (_: number, v: string): string => v;
+
   nextStatuses(status: string): string[] {
     // Same order flow the server enforces. "completed" only exists on older orders.
     const map: Record<string, string[]> = {

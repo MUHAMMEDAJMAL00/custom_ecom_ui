@@ -1,3 +1,4 @@
+import { PlatformConfigService } from '../../../core/services/platform-config.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject } from '@angular/core';
 import { NonNullableFormBuilder, Validators } from '@angular/forms';
@@ -7,11 +8,73 @@ import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { environment } from '../../../../environments/environment';
 
+type ColorKey = 'primary' | 'primary_dark' | 'tint' | 'soft' | 'background' | 'text' | 'header' | 'footer';
+
+interface Theme {
+  primary: string;
+  primary_dark: string;
+  tint: string;
+  soft: string;
+  background: string;
+  text: string;
+  header: string;
+  footer: string;
+  button_shape: string;
+  button_style: string;
+}
+
+const HEX_PATTERN = /^#[0-9a-fA-F]{6}$/;
+
+const PRESETS: { name: string; colors: Record<ColorKey, string> }[] = [
+  { name: 'Crimson', colors: { primary: '#c8102e', primary_dark: '#8b0a1e', tint: '#f9e4e7', soft: '#fdf4f5', background: '#ffffff', text: '#2a1a20', header: '#ffffff', footer: '#1b1d24' } },
+  { name: 'Rose Gold', colors: { primary: '#b76e79', primary_dark: '#8a4f58', tint: '#f6e3e5', soft: '#fcf5f6', background: '#fffafa', text: '#3a2a2d', header: '#ffffff', footer: '#2b2224' } },
+  { name: 'Berry', colors: { primary: '#a4135d', primary_dark: '#6e0b3e', tint: '#f7e1ec', soft: '#fdf3f8', background: '#fff7fb', text: '#2b1622', header: '#ffffff', footer: '#1e1219' } },
+  { name: 'Emerald', colors: { primary: '#0f8a5f', primary_dark: '#0a5e41', tint: '#dcf2e9', soft: '#f2faf6', background: '#f7fcf9', text: '#16261f', header: '#ffffff', footer: '#14201b' } },
+  { name: 'Royal Blue', colors: { primary: '#2346c8', primary_dark: '#162f8b', tint: '#e2e8fa', soft: '#f4f6fd', background: '#f8faff', text: '#1a1f33', header: '#ffffff', footer: '#151a2b' } },
+  { name: 'Electric Blue', colors: { primary: '#0b5ed7', primary_dark: '#0a2a66', tint: '#dbe8ff', soft: '#f2f6fd', background: '#f5f7fb', text: '#101828', header: '#ffffff', footer: '#0b1220' } },
+  { name: 'Black & Gold', colors: { primary: '#1f1f1f', primary_dark: '#000000', tint: '#f3ecdc', soft: '#faf7f0', background: '#fffdf7', text: '#1a1a1a', header: '#ffffff', footer: '#0f0f0f' } },
+];
+
+const COLOR_FIELDS: { key: ColorKey; label: string; hint: string }[] = [
+  { key: 'primary', label: 'Main colour', hint: 'Buttons, prices, links' },
+  { key: 'primary_dark', label: 'Dark shade', hint: 'Hover and gradients' },
+  { key: 'tint', label: 'Light tint', hint: 'Chips and active items' },
+  { key: 'soft', label: 'Soft background', hint: 'Cards and sections' },
+  { key: 'background', label: 'Page background', hint: 'Whole website' },
+  { key: 'text', label: 'Text', hint: 'Headings and body' },
+  { key: 'header', label: 'Header', hint: 'Top menu bar' },
+  { key: 'footer', label: 'Footer', hint: 'Footer background' },
+];
+
+const LAYOUTS_ALL = [
+  { key: 'default', name: 'Default (Beauty)', text: 'Beauty & general-purpose storefront: topbar, header with search, hero, categories and product grid.' },
+  { key: 'home-living', name: 'Home & Living', text: 'Lifestyle layout: full-screen photo slider, bestsellers, shop-the-look and category tiles.' },
+  { key: 'minimal', name: 'Minimal Store', text: 'Clean & minimal layout: minimal header, large lifestyle hero and a product grid.' },
+  { key: 'fashion', name: 'Fashion', text: 'Apparel layout: lookbook hero, new arrivals, size guide and style edit.' },
+  { key: 'electro', name: 'Electro', text: 'Electronics layout: category bar, deals, product rows and brands.' },
+  { key: 'grocery', name: 'Grocery Store', text: 'Fresh grocery layout: delivery bar, category pills, deal banner and quick-add cards.' },
+];
+
+interface ProvisioningStep {
+  key: string;
+  label: string;
+  status: string;
+  note?: string;
+}
+
+interface ProvisioningRun {
+  status: string;
+  current_step: string | null;
+  error: string | null;
+  steps: ProvisioningStep[];
+}
+
 interface TenantDetail {
   id: number;
   name: string;
   slug: string;
   status: string;
+  provisioning?: ProvisioningRun | null;
   legal_name: string | null;
   gstin: string | null;
   email: string;
@@ -22,6 +85,7 @@ interface TenantDetail {
   layout_template: string;
   logo_url: string | null;
   favicon_url: string | null;
+  settings?: { theme?: Theme };
 }
 
 interface ModuleOption {
@@ -65,14 +129,15 @@ const LOCALES = ['en-IN', 'en-US', 'en-GB', 'en-AE', 'en-SG', 'de-DE'];
   styleUrls: ['./tenant-edit.component.scss'],
 })
 export class TenantEditComponent implements OnInit {
+  /** Shop addresses are <slug>.<rootDomain>, as the API creates them. */
+  private readonly platformConfig = inject(PlatformConfigService);
+  get rootDomain(): string { return this.platformConfig.rootDomain; }
   readonly currencies = CURRENCIES;
   readonly timezones = TIMEZONES;
   readonly locales = LOCALES;
-  readonly layouts = [
-    { value: 'classic', label: 'Classic' },
-    { value: 'minimal', label: 'Minimal' },
-    { value: 'electro', label: 'Electro (electronics)' },
-  ];
+  readonly layouts = LAYOUTS_ALL;
+  readonly presets = PRESETS;
+  readonly colorFields = COLOR_FIELDS;
 
   private readonly fb = inject(NonNullableFormBuilder);
 
@@ -85,12 +150,109 @@ export class TenantEditComponent implements OnInit {
     currency: ['INR'],
     timezone: ['Asia/Kolkata'],
     locale: ['en-IN'],
-    layout_template: ['classic'],
+    layout_template: ['default'],
     logo_url: [''],
     favicon_url: [''],
   });
 
+  readonly themeForm = this.fb.group({
+    primary: ['#c8102e'],
+    primary_dark: ['#8b0a1e'],
+    tint: ['#f9e4e7'],
+    soft: ['#fdf4f5'],
+    background: ['#ffffff'],
+    text: ['#2a1a20'],
+    header: ['#ffffff'],
+    footer: ['#1b1d24'],
+    button_shape: ['pill'],
+    button_style: ['gradient'],
+  });
+
+  private themeChanged = false;
+
+  readonly electroProducts = [
+    { name: 'Wireless Headphones', brand: 'AUREX', price: '₹7,999', off: '33% OFF', image: this.demoImg('photo-1505740420928-5e560c06d30e') },
+    { name: '5G Smartphone', brand: 'VOLTIX', price: '₹18,999', off: '24% OFF', image: this.demoImg('photo-1511707171634-5f897ff02aa9') },
+    { name: 'LED Bulb (6 pack)', brand: 'LUMORA', price: '₹549', off: '39% OFF', image: this.demoImg('photo-1532007271951-c487760934ae') },
+  ];
+
+  readonly fashionProducts = [
+    { name: 'Floral Wrap Dress', brand: 'MAREA', price: '₹1,999', off: '30% OFF', image: this.demoImg('photo-1483985988355-763728e1935b') },
+    { name: 'Satin Evening Gown', brand: 'LUNORA', price: '₹3,499', off: '25% OFF', image: this.demoImg('photo-1551232864-3f0890e580d9') },
+    { name: 'Cotton Day Dress', brand: 'MAREA', price: '₹1,299', off: '35% OFF', image: this.demoImg('photo-1469334031218-e382a71b716b') },
+  ];
+
+  readonly classicHero = {
+    eyebrow: 'Look Good', title: 'Real Beauty', titleLine2: 'For Every You',
+    text: 'Discover your unique beauty with premium skincare, makeup & more.',
+    cta: 'Shop Now', script: 'Glow Naturally',
+    model: this.demoImg('photo-1519699047748-de8e457a634e'),
+    products: this.demoImg('photo-1629198688000-71f23e745b6e'),
+  };
+
+  readonly classicCategories = [
+    { name: 'Makeup', image: this.demoImg('photo-1512496015851-a90fb38ba796') },
+    { name: 'Skincare', image: this.demoImg('photo-1601049541289-9b1b7bbbfe19') },
+    { name: 'Hair', image: this.demoImg('photo-1527799820374-dcf8d9d4a388') },
+    { name: 'Fragrance', image: this.demoImg('photo-1541643600914-78b084683601') },
+  ];
+
+  readonly classicProducts = [
+    { brand: 'MY SKIN', name: 'Winter Specials', price: 'Under ₹499', image: this.demoImg('photo-1620916566398-39f1143ab7be') },
+    { brand: 'GLOW EDIT', name: 'Eyeshadow', price: 'Under ₹599', image: this.demoImg('photo-1515688594390-b649af70d282') },
+    { brand: 'LUXE LINE', name: 'Lipstick', price: 'Under ₹399', image: this.demoImg('photo-1586495777744-4413f21062fa') },
+  ];
+
+  demoImg(id: string, w = 400, h = 400): string {
+    return `https://images.unsplash.com/${id}?w=${w}&h=${h}&q=75&auto=format&fit=crop`;
+  }
+
+  get previewVars(): Record<string, string> {
+    const t = this.themeForm.getRawValue();
+    const solid = t.button_style !== 'gradient';
+    const radius = ({ pill: '999px', rounded: '10px', square: '3px' } as Record<string, string>)[t.button_shape] ?? '999px';
+    return {
+      '--pv-primary': t.primary,
+      '--pv-dark': t.primary_dark,
+      '--pv-tint': t.tint,
+      '--pv-soft': t.soft,
+      '--pv-bg': t.background,
+      '--pv-text': t.text,
+      '--pv-header': t.header,
+      '--pv-footer': t.footer,
+      '--pv-radius': radius,
+      '--pv-btn': solid ? t.primary : `linear-gradient(135deg, ${t.primary}, ${t.primary_dark})`,
+      '--pv-banner': `radial-gradient(circle at 72% 38%, ${this.shade(t.primary, 0.06)} 0%, ${this.shade(t.primary, -0.18)} 48%, ${this.shade(t.primary_dark, -0.25)} 100%)`,
+    };
+  }
+
+  applyPreset(preset: { name: string; colors: Record<ColorKey, string> }): void {
+    this.themeForm.patchValue(preset.colors);
+    this.themeForm.markAsDirty();
+  }
+
+  setLayout(layout: string): void {
+    this.form.controls.layout_template.setValue(layout);
+    this.form.controls.layout_template.markAsDirty();
+  }
+
+  layoutName(key: string): string {
+    return LAYOUTS_ALL.find((l) => l.key === key)?.name ?? key;
+  }
+
+  private shade(hex: string, amount: number): string {
+    if (!HEX_PATTERN.test(hex)) return hex;
+    const n = parseInt(hex.slice(1), 16);
+    const target = amount < 0 ? 0 : 255;
+    const p = Math.abs(amount);
+    const ch = (v: number): string => Math.round(v + (target - v) * p).toString(16).padStart(2, '0');
+    return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
+  }
+
   tenant: TenantDetail | null = null;
+
+  get tenantLabel(): string { return this.tenant?.name || 'Your shop'; }
+  get tenantInitial(): string { return (this.tenant?.name || '?').charAt(0).toUpperCase(); }
   modules: ModuleOption[] = [];
   selectedModules = new Set<string>();
   loading = true;
@@ -143,15 +305,15 @@ export class TenantEditComponent implements OnInit {
     return group.modules.filter((module) => this.selectedModules.has(module.key)).length;
   }
 
-  /** Unsaved profile or module changes (enables the save bar). */
+  /** Unsaved profile, module or theme changes (enables the save bar). */
   get dirty(): boolean {
-    return this.form.dirty || this.modulesChanged;
+    return this.form.dirty || this.modulesChanged || this.themeForm.dirty;
   }
 
   get storefrontUrl(): string {
     const slug = this.tenant?.slug || '';
     return environment.production
-      ? `https://${slug}.${environment.rootDomain}`
+      ? `https://${slug}.${this.rootDomain}`
       : `${environment.storefrontUrl}/?tenant=${encodeURIComponent(slug)}`;
   }
 
@@ -159,6 +321,26 @@ export class TenantEditComponent implements OnInit {
   suspendReason = '';
   statusBusy = false;
   statusError = '';
+
+  provisioningBusy = false;
+  provisioningError = '';
+  inviteUrl = '';
+  inviteBusy = false;
+
+  get provisioningFailed(): boolean {
+    return this.tenant?.status === 'provisioning_failed';
+  }
+
+  get provisioningStep(): string {
+    const run = this.tenant?.provisioning;
+    const step = run?.current_step;
+    if (!step) return 'setup';
+    return (run?.steps || []).find((s) => s.key === step)?.label || step;
+  }
+
+  get canRetryProvisioning(): boolean {
+    return this.auth.hasPermission('provisioning', 'retry');
+  }
 
   private modulesChanged = false;
 
@@ -202,6 +384,21 @@ export class TenantEditComponent implements OnInit {
           logo_url: tenant.logo_url || '',
           favicon_url: tenant.favicon_url || '',
         });
+        const theme = tenant.settings?.theme;
+        if (theme) {
+          this.themeForm.patchValue({
+            primary: theme.primary || '#c8102e',
+            primary_dark: theme.primary_dark || '#8b0a1e',
+            tint: theme.tint || '#f9e4e7',
+            soft: theme.soft || '#fdf4f5',
+            background: theme.background || '#ffffff',
+            text: theme.text || '#2a1a20',
+            header: theme.header || '#ffffff',
+            footer: theme.footer || '#1b1d24',
+            button_shape: theme.button_shape || 'pill',
+            button_style: theme.button_style || 'gradient',
+          });
+        }
         this.loading = false;
       },
       error: (error: HttpErrorResponse) => {
@@ -257,6 +454,7 @@ export class TenantEditComponent implements OnInit {
       modules: this.api.put<ModulesSaveResult>(`/platform/tenants/${this.tenantId}/modules`, {
         modules: Array.from(this.selectedModules),
       }),
+      theme: this.api.put<Theme>(`/platform/tenants/${this.tenantId}/settings/theme`, this.themeForm.getRawValue()),
     }).subscribe({
       next: ({ tenant, modules }) => {
         this.tenant = tenant;
@@ -266,8 +464,10 @@ export class TenantEditComponent implements OnInit {
         );
         this.saving = false;
         this.modulesChanged = false;
+        this.themeChanged = false;
         this.form.markAsPristine();
-        this.successMessage = 'Shop profile and module access saved.';
+        this.themeForm.markAsPristine();
+        this.successMessage = 'Shop profile, theme and module access saved.';
       },
       error: (error: HttpErrorResponse) => {
         this.saving = false;
@@ -330,5 +530,65 @@ export class TenantEditComponent implements OnInit {
         this.errorMessage = error.error?.message || 'Could not activate this shop.';
       },
     });
+  }
+
+  resendOwnerInvite(): void {
+    if (this.inviteBusy || !this.canEditProfile) return;
+    this.inviteBusy = true;
+    this.provisioningError = '';
+    this.inviteUrl = '';
+
+    this.api
+      .post<{ username: string; url: string; expires_in_days: number; email: { sent: boolean; reason?: string } }>(
+        `/platform/tenants/${this.tenantId}/owner/invite`,
+      )
+      .subscribe({
+        next: (result) => {
+          this.inviteBusy = false;
+          this.inviteUrl = result.url;
+          this.successMessage = result.email?.sent
+            ? 'Owner invite emailed.'
+            : `Invite link created; email not sent (${result.email?.reason || 'email is not configured'}). Copy the link below.`;
+        },
+        error: (error: HttpErrorResponse) => {
+          this.inviteBusy = false;
+          this.provisioningError = error.error?.message || 'Could not create the owner invite.';
+        },
+      });
+  }
+
+  retryProvisioning(): void {
+    if (this.provisioningBusy) return;
+    this.provisioningBusy = true;
+    this.provisioningError = '';
+    this.inviteUrl = '';
+    this.successMessage = '';
+
+    this.api
+      .post<{ tenant: TenantDetail; run: ProvisioningRun; invite?: { url?: string } | null }>(
+        `/platform/tenants/${this.tenantId}/provision`,
+      )
+      .subscribe({
+        next: (result) => {
+          this.provisioningBusy = false;
+          this.tenant = result.tenant;
+          this.inviteUrl = result.invite?.url || '';
+          if (result.tenant.status === 'active') {
+            this.successMessage = 'Shop setup completed. Copy the owner invite link below if email is not configured.';
+            this.load();
+          } else {
+            this.tenant = { ...result.tenant, provisioning: result.run };
+            this.provisioningError = result.run.error || 'Setup failed again. Check the failed step and retry.';
+          }
+        },
+        error: (error: HttpErrorResponse) => {
+          this.provisioningBusy = false;
+          const result = error.error?.data as { tenant?: TenantDetail; run?: ProvisioningRun } | undefined;
+          if (result?.tenant) {
+            this.tenant = { ...result.tenant, provisioning: result.run || null };
+          }
+          this.provisioningError = result?.run?.error || error.error?.message || 'Could not retry shop setup.';
+        },
+      });
   }
 }

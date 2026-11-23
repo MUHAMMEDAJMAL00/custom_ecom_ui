@@ -1,0 +1,253 @@
+// Seller dashboard — welcome banner, KPI tiles, orders + settlement
+
+.sd-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 22px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--brand-gradient-banner);
+  color: #fff;
+  box-shadow: var(--shadow);
+
+  h1 {
+    margin: 2px 0 4px;
+    font-family: var(--font-accent);
+    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.86rem;
+    opacity: 0.85;
+  }
+}
+
+.sd-hero__eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.sd-hero__actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sd-hero__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: var(--radius-full);
+  color: #fff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background var(--transition);
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  &--solid {
+    border-color: #fff;
+    background: #fff;
+    color: var(--brand-primary);
+
+    &:hover {
+      background: var(--brand-soft);
+    }
+  }
+}
+
+.sd-kpis {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.sd-kpi {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+
+.sd-kpi__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--brand-light);
+  color: var(--brand-primary);
+  font-size: 1rem;
+}
+
+.sd-kpi__label {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.sd-kpi__value {
+  display: block;
+  margin-top: 2px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.sd-kpi__note {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.sd-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  align-items: start;
+}
+
+.sd-card {
+  padding: 18px 20px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+
+.sd-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+
+  h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  a {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--brand-primary);
+    text-decoration: none;
+  }
+}
+
+.sd-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 26px 12px;
+  text-align: center;
+
+  i {
+    font-size: 2rem;
+    color: var(--brand-primary);
+    opacity: 0.6;
+  }
+
+  p {
+    max-width: 36ch;
+    margin: 0 0 6px;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+}
+
+.sd-settle {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+  }
+
+  strong {
+    font-size: 0.95rem;
+    color: var(--text-primary);
+  }
+}
+
+.sd-settle__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+
+  &--ready { background: #1d7a45; }
+  &--pending { background: #d48a12; }
+  &--paid { background: var(--brand-primary); }
+}
+
+.sd-note {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+
+  i {
+    color: var(--brand-primary);
+  }
+}
+
+@media (max-width: 1100px) {
+  .sd-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sd-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .sd-hero {
+    padding: 18px;
+  }
+
+  .sd-hero__actions,
+  .sd-hero__btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .sd-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

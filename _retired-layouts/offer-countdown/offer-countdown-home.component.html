@@ -1,0 +1,86 @@
+<div class="oc-wrap">
+  <!-- Header -->
+  <header class="oc-header">
+    <div class="oc-container oc-header__inner">
+      <a class="oc-brand" href="/">
+        <i class="bi bi-lightning-charge-fill oc-brand__icon"></i>
+        <span>{{ tenantName }}</span>
+      </a>
+      <nav class="oc-nav">
+        <a *ngFor="let cat of cats | slice:0:4" href="/catalog">{{ cat.name }}</a>
+      </nav>
+      <a href="/catalog" class="oc-btn">Shop Now</a>
+    </div>
+  </header>
+
+  <!-- Hero with countdown -->
+  <section class="oc-hero" [style.background-image]="heroImg ? 'url(' + heroImg + ')' : ''">
+    <div class="oc-hero__overlay"></div>
+    <div class="oc-container oc-hero__inner">
+      <span class="oc-hero__badge">{{ heroBanner?.eyebrow || 'Limited Time Offer' }}</span>
+      <h1 class="oc-hero__title">{{ heroBanner?.title || 'Limited Time Offer' }}</h1>
+      <p class="oc-hero__sub">Flat <span class="oc-hero__pct">{{ maxDiscount }}% OFF</span> — Hurry! Offer ends soon.</p>
+
+      <!-- Countdown timer -->
+      <div class="oc-timer">
+        <div class="oc-timer__block">
+          <span class="oc-timer__num">{{ days }}</span>
+          <span class="oc-timer__label">Days</span>
+        </div>
+        <span class="oc-timer__sep">:</span>
+        <div class="oc-timer__block">
+          <span class="oc-timer__num">{{ hours }}</span>
+          <span class="oc-timer__label">Hrs</span>
+        </div>
+        <span class="oc-timer__sep">:</span>
+        <div class="oc-timer__block">
+          <span class="oc-timer__num">{{ minutes }}</span>
+          <span class="oc-timer__label">Min</span>
+        </div>
+        <span class="oc-timer__sep">:</span>
+        <div class="oc-timer__block">
+          <span class="oc-timer__num">{{ seconds }}</span>
+          <span class="oc-timer__label">Sec</span>
+        </div>
+      </div>
+
+      <a href="/catalog" class="oc-btn oc-btn--hero">{{ heroBanner?.cta_label || 'Shop Now' }} <i class="bi bi-arrow-right"></i></a>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section class="oc-section">
+    <div class="oc-container">
+      <div class="oc-sec-head">
+        <h2>Flash Sale Products</h2>
+        <a href="/catalog">View All <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="oc-prod-grid" *ngIf="prods.length; else noProds">
+        <a *ngFor="let p of prods" href="/catalog" class="oc-prod">
+          <div class="oc-prod__img-wrap">
+            <img [src]="img(p.image_url)" [alt]="p.name" loading="lazy" class="oc-prod__img" />
+            <span *ngIf="discount(p) as d" class="oc-prod__disc">{{ d }}% OFF</span>
+          </div>
+          <div class="oc-prod__info">
+            <strong class="oc-prod__name">{{ p.name }}</strong>
+            <div class="oc-prod__price">
+              <b>₹{{ p.selling_price }}</b>
+              <s *ngIf="p.mrp && +p.mrp > +p.selling_price">₹{{ p.mrp }}</s>
+            </div>
+          </div>
+        </a>
+      </div>
+      <ng-template #noProds>
+        <p class="oc-empty">Products will appear here once the shop is stocked.</p>
+      </ng-template>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="oc-footer">
+    <div class="oc-container oc-footer__inner">
+      <span>{{ tenantName }}</span>
+      <span>© {{ currentYear }}</span>
+    </div>
+  </footer>
+</div>

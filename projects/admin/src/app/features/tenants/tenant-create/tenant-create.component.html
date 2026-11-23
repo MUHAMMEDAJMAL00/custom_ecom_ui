@@ -146,14 +146,27 @@
               [class.is-selected]="form.controls.layout_template.value === layout.key"
               (click)="setLayout(layout.key)"
             >
-              <span class="layout-thumb" [class.minimal]="layout.key === 'minimal'" [class.electro]="layout.key === 'electro'">
-                <span class="thumb-head"></span>
-                <span class="thumb-hero"></span>
-                <span class="thumb-row"><i></i><i></i><i></i></span>
+              <span class="layout-thumb"
+                [class.electro]="layout.key === 'electro'"
+                [class.fashion]="layout.key === 'fashion'"
+                [class.home-living]="layout.key === 'home-living'"
+                [class.minimal]="layout.key === 'minimal'"
+                [class.grocery]="layout.key === 'grocery'">
+                <span class="thumb-chrome"><i></i><i></i><i></i><em></em></span>
+                <span class="thumb-hero">
+                  <img [src]="layoutImg(layout.thumbId)" [alt]="layout.name" loading="lazy" />
+                  <span class="thumb-hero-copy">
+                    <b>{{ layout.name }}</b>
+                    <small>{{ layout.tag }}</small>
+                    <em>Shop now</em>
+                  </span>
+                </span>
+                <span class="thumb-cats"><i></i><i></i><i></i><i></i></span>
+                <span class="thumb-cards"><i></i><i></i><i></i></span>
               </span>
               <span class="layout-copy">
                 <strong>{{ layout.name }}</strong>
-                <small>{{ layout.text }}</small>
+                <small>{{ layout.tag }}</small>
               </span>
               <span class="layout-tick" *ngIf="form.controls.layout_template.value === layout.key">✓</span>
             </button>
@@ -217,66 +230,7 @@
                 <span>Live preview</span>
                 <span>{{ layoutName(form.controls.layout_template.value) }}</span>
               </div>
-              <!-- Electro: a scaled-down copy of the Electro storefront (header, category bar, hero, deals) -->
-              <div class="preview ex" [ngStyle]="previewVars" *ngIf="form.controls.layout_template.value === 'electro'">
-                <div class="ex-top"><span><i class="bi bi-truck"></i> Free delivery above ₹999</span><span>Track order · Help</span></div>
-                <div class="ex-main">
-                  <span class="ex-logo"><i class="bi bi-lightning-charge-fill"></i></span>
-                  <strong class="ex-name">{{ form.controls.name.value || 'Your shop' }}</strong>
-                  <span class="ex-search"><span>All categories</span><i class="bi bi-search"></i></span>
-                  <span class="ex-icons"><i class="bi bi-person"></i><i class="bi bi-heart"></i><i class="bi bi-cart3"></i></span>
-                </div>
-                <div class="ex-cats">
-                  <span class="ex-all"><i class="bi bi-grid-3x3-gap-fill"></i> All categories</span>
-                  <span>Mobiles</span><span>Laptops</span><span>Audio</span><span>TV</span>
-                  <span class="ex-deal">Today&#39;s deals</span>
-                </div>
-                <div class="ex-hero">
-                  <div class="ex-slide" [style.background-image]="'url(' + electroImg('photo-1498049794561-7780e7231661', 520, 260) + ')'">
-                    <span class="ex-tag">Mega sale</span>
-                    <strong>Up to 40% off on top tech</strong>
-                    <span class="ex-btn">Shop now</span>
-                  </div>
-                  <div class="ex-tiles">
-                    <span [style.background-image]="'url(' + electroImg('photo-1505740420928-5e560c06d30e', 220, 120) + ')'"><b>Audio</b></span>
-                    <span [style.background-image]="'url(' + electroImg('photo-1513506003901-1e6a229e2d15', 220, 120) + ')'"><b>Lighting</b></span>
-                  </div>
-                </div>
-                <div class="ex-services">
-                  <span><i class="bi bi-truck"></i> Free delivery</span><span><i class="bi bi-shield-check"></i> Warranty</span><span><i class="bi bi-headset"></i> Support</span>
-                </div>
-                <div class="ex-title"><i class="bi bi-lightning-charge-fill"></i> Deals of the Day</div>
-                <div class="ex-products">
-                  <div class="ex-product" *ngFor="let p of electroProducts">
-                    <span class="ex-img" [style.background-image]="'url(' + p.image + ')'"><em>{{ p.off }}</em></span>
-                    <small>{{ p.brand }}</small>
-                    <strong>{{ p.name }}</strong>
-                    <b>{{ p.price }}</b>
-                  </div>
-                </div>
-                <div class="ex-footer">© {{ form.controls.name.value || 'Your shop' }} · Cards · UPI · Wallets</div>
-              </div>
-
-              <div class="preview" [ngStyle]="previewVars" [class.is-minimal]="form.controls.layout_template.value === 'minimal'" *ngIf="form.controls.layout_template.value !== 'electro'">
-                <div class="pv-header">
-                  <strong>{{ form.controls.name.value || 'Your shop' }}</strong>
-                  <span class="pv-nav"><i></i><i></i><i></i></span>
-                </div>
-                <div class="pv-hero">
-                  <span class="pv-kicker">New season</span>
-                  <h4>Made for your everyday.</h4>
-                  <p>Thoughtful products, delivered to your door.</p>
-                  <span class="pv-button">Shop now</span>
-                </div>
-                <div class="pv-products">
-                  <div class="pv-product" *ngFor="let n of [1, 2]">
-                    <span class="pv-image"></span>
-                    <strong>Product {{ n }}</strong>
-                    <small>₹1,299</small>
-                  </div>
-                </div>
-                <div class="pv-footer">Free delivery over ₹999</div>
-              </div>
+              <app-layout-preview [layout]="form.controls.layout_template.value" [vars]="previewVars" [shopName]="form.controls.name.value"></app-layout-preview>
             </div>
           </div>
         </ng-container>

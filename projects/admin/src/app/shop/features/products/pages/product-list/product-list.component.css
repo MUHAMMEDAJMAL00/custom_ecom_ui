@@ -155,3 +155,33 @@
 .photo-add__icon { font-size: 1.5rem; line-height: 1; }
 
 .photo-hint { display: block; margin-top: 8px; font-size: 0.75rem; color: var(--text-secondary); }
+
+/* Inline lookup creation: + beside the field label */
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.field-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--primary);
+  background: var(--primary-light);
+  border: 1px solid transparent;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.field-add:hover {
+  color: #fff;
+  background: var(--primary);
+}

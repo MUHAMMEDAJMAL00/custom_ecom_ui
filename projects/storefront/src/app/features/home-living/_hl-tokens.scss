@@ -1,0 +1,19 @@
+// Home & Living: warm, quiet luxury palette
+// Brand colours follow the shop theme (Website → Theme); the fallbacks are the original design
+$hl-text:    var(--text-primary, #2b2b2b);
+$hl-muted:   #6f6f6f;
+$hl-heading: #6b6b6b;
+$hl-line:    #e6e6e6;
+$hl-soft:    var(--brand-soft, #f8f8f8);
+$hl-tile:    #e4e4e4;
+$hl-taupe:   #c3b5ab;
+$hl-tan:     var(--brand-primary, #c9a68b);
+$hl-tan-dark: var(--brand-dark, #a9805f);
+$hl-dark:    var(--bg-dark, #2a211c);
+$hl-surface: #ffffff;
+$hl-side: 24px;
+$hl-max:  1280px;
+$hl-wide: 1440px;
+$hl-font: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+$hl-display: 'Marcellus', 'Playfair Display', serif;
+$hl-cream: var(--brand-light, #f6f0e7);

@@ -1,0 +1,161 @@
+<div class="sp-head">
+  <div>
+    <h1>Products</h1>
+    <p>{{ total }} {{ total === 1 ? 'product' : 'products' }} · live products show in the {{ ui.shopName }} store</p>
+  </div>
+  <button type="button" class="seller-btn" (click)="startNew()"><i class="bi bi-plus-lg"></i> Add product</button>
+</div>
+
+<div class="sp-card">
+  <div class="sp-toolbar">
+    <div class="sp-filters">
+      @for (f of statusFilters; track f.label) {
+        <button type="button" class="sp-chip" [class.sp-chip--active]="status === f.value" (click)="setStatus(f.value)">{{ f.label }}</button>
+      }
+    </div>
+    <div class="sp-search">
+      <i class="bi bi-search"></i>
+      <input placeholder="Search by name" [(ngModel)]="search" (keyup.enter)="load(1)" />
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="seller-empty">Loading…</div>
+  } @else if (!products.length) {
+    <div class="sp-empty">
+      <i class="bi bi-box-seam"></i>
+      <p>{{ search || status !== '' ? 'No products match these filters.' : 'No products yet. Add your first product to start selling.' }}</p>
+      @if (!search && status === '') {
+        <button type="button" class="seller-btn" (click)="startNew()"><i class="bi bi-plus-lg"></i> Add product</button>
+      }
+    </div>
+  } @else {
+    <div class="seller-table-wrap">
+      <table class="seller-table sp-table">
+        <thead>
+          <tr><th>Product</th><th class="num">Price</th><th>Stock</th><th>Status</th><th class="num">Actions</th></tr>
+        </thead>
+        <tbody>
+          @for (p of products; track p.id) {
+            <tr>
+              <td>
+                <div class="sp-product">
+                  <div class="seller-thumb">
+                    @if (p.image_url) { <img [src]="resolveImageUrl(p.image_url)" alt="" /> } @else { <i class="bi bi-image"></i> }
+                  </div>
+                  <div class="sp-product__text">
+                    <strong>{{ p.name }}</strong>
+                    <span class="seller-sub">{{ p.sku }} · {{ p.Category?.name || 'No category' }}{{ p.BrandRef ? ' · ' + p.BrandRef.name : '' }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="num">
+                <strong>{{ p.selling_price | currency: ui.currency : 'symbol' : '1.0-2' }}</strong>
+                @if (p.mrp && +p.mrp > +p.selling_price) {
+                  <div class="seller-sub sp-mrp">{{ p.mrp | currency: ui.currency : 'symbol' : '1.0-2' }}</div>
+                }
+              </td>
+              <td>
+                <div class="seller-stock">
+                  <input type="number" min="0" step="1" [(ngModel)]="stockDraft[p.id]" [class.sp-low]="+p.stock <= 5" />
+                  <button type="button" (click)="saveStock(p)" aria-label="Save stock"><i class="bi bi-check-lg"></i></button>
+                </div>
+              </td>
+              <td><span class="seller-badge" [attr.data-status]="p.is_active ? 'approved' : 'cancelled'">{{ p.is_active ? 'Live' : 'Hidden' }}</span></td>
+              <td class="num">
+                <div class="sp-actions">
+                  <button type="button" class="sp-icon-btn" (click)="startEdit(p)" title="Edit"><i class="bi bi-pencil"></i></button>
+                  <button type="button" class="sp-icon-btn" (click)="toggleActive(p)" [title]="p.is_active ? 'Hide from store' : 'Make live'">
+                    <i class="bi" [ngClass]="p.is_active ? 'bi-eye-slash' : 'bi-eye'"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (totalPages > 1) {
+      <div class="seller-pager">
+        <button type="button" [disabled]="page === 1" (click)="load(page - 1)">‹ Prev</button>
+        <span>Page {{ page }} of {{ totalPages }}</span>
+        <button type="button" [disabled]="page === totalPages" (click)="load(page + 1)">Next ›</button>
+      </div>
+    }
+  }
+</div>
+
+<!-- Add / edit product: slide-over panel -->
+@if (editing !== null) {
+  <div class="sp-backdrop" (click)="cancel()"></div>
+  <aside class="sp-drawer" role="dialog" aria-modal="true">
+    <div class="sp-drawer__head">
+      <h2>{{ editing === 'new' ? 'Add product' : 'Edit product' }}</h2>
+      <button type="button" class="sp-icon-btn" (click)="cancel()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <form class="seller-form sp-drawer__body" (ngSubmit)="save()" id="sp-form">
+      <div class="sp-image">
+        <div class="seller-image__preview">
+          @if (form.image_url) { <img [src]="resolveImageUrl(form.image_url)" alt="" /> } @else { <i class="bi bi-image"></i> }
+        </div>
+        <div>
+          <label class="seller-btn seller-btn--ghost sp-upload">
+            <i class="bi bi-upload"></i> {{ uploading ? 'Uploading…' : form.image_url ? 'Change image' : 'Upload image' }}
+            <input type="file" accept="image/png,image/jpeg,image/webp" hidden (change)="onImage($event)" />
+          </label>
+          <p class="seller-sub">PNG, JPG or WebP · up to 5 MB</p>
+        </div>
+      </div>
+
+      <h3 class="sp-section">Basic info</h3>
+      <div class="seller-form__grid">
+        <label class="span-2"><span>Product name <span class="req">*</span></span><input name="name" [(ngModel)]="form.name" required /></label>
+        <label><span>SKU <span class="req">*</span></span><input name="sku" [(ngModel)]="form.sku" placeholder="e.g. GLOW-SERUM-30" required /></label>
+        <label>Size / pack<input name="unit_value" [(ngModel)]="form.unit_value" placeholder="e.g. 30 ml" /></label>
+        <label>Category
+          <select name="category_id" [(ngModel)]="form.category_id">
+            <option [ngValue]="null">— Select —</option>
+            @for (c of categories; track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
+          </select>
+        </label>
+        <label>Brand
+          <select name="brand_id" [(ngModel)]="form.brand_id">
+            <option [ngValue]="null">— None —</option>
+            @for (b of brands; track b.id) { <option [ngValue]="b.id">{{ b.name }}</option> }
+          </select>
+        </label>
+        <label class="span-2">Description<textarea name="description" rows="3" [(ngModel)]="form.description"></textarea></label>
+      </div>
+
+      <h3 class="sp-section">Pricing &amp; tax</h3>
+      <div class="seller-form__grid">
+        <label><span>Selling price ({{ ui.currency }}) <span class="req">*</span></span><input type="number" name="selling_price" min="1" step="0.01" [(ngModel)]="form.selling_price" required /></label>
+        <label>MRP ({{ ui.currency }})<input type="number" name="mrp" min="0" step="0.01" [(ngModel)]="form.mrp" /></label>
+        <label>GST %
+          <select name="tax_rate" [(ngModel)]="form.tax_rate">
+            @for (r of [0, 5, 12, 18, 28]; track r) { <option [ngValue]="r">{{ r }}%</option> }
+          </select>
+        </label>
+        <label>Price includes GST?
+          <select name="tax_included" [(ngModel)]="form.tax_included">
+            <option [ngValue]="1">Yes</option>
+            <option [ngValue]="0">No</option>
+          </select>
+        </label>
+        <label>HSN code<input name="hsn_code" [(ngModel)]="form.hsn_code" /></label>
+        <label>Status
+          <select name="is_active" [(ngModel)]="form.is_active">
+            <option [ngValue]="1">Live</option>
+            <option [ngValue]="0">Hidden</option>
+          </select>
+        </label>
+      </div>
+    </form>
+
+    <div class="sp-drawer__foot">
+      <button type="button" class="seller-btn seller-btn--ghost" (click)="cancel()">Cancel</button>
+      <button type="submit" form="sp-form" class="seller-btn" [disabled]="saving || uploading">{{ saving ? 'Saving…' : 'Save product' }}</button>
+    </div>
+  </aside>
+}

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, combineLatest, of } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
@@ -30,6 +30,7 @@ export class ProductPageComponent implements OnInit, OnDestroy {
   variant: StoreVariant | null = null;
   quantity = 1;
   imageIndex = 0;
+  zoomOpen = false;
   adding = false;
   loading = true;
   notFound = false;
@@ -133,6 +134,12 @@ export class ProductPageComponent implements OnInit, OnDestroy {
     this.sub?.unsubscribe();
     this.wishSub?.unsubscribe();
     this.authSub?.unsubscribe();
+    document.body.style.overflow = '';
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.zoomOpen) this.closeZoom();
   }
 
   private loadRelated(): void {
@@ -160,6 +167,16 @@ export class ProductPageComponent implements OnInit, OnDestroy {
   showImage(index: number): void {
     const count = this.images.length;
     this.imageIndex = (index + count) % count;
+  }
+
+  openZoom(): void {
+    this.zoomOpen = true;
+    document.body.style.overflow = 'hidden';
+  }
+
+  closeZoom(): void {
+    this.zoomOpen = false;
+    document.body.style.overflow = '';
   }
 
   /** Desktop hover on a thumbnail previews that photo. */

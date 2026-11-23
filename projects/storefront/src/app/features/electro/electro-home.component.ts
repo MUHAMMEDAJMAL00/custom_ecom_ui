@@ -58,6 +58,10 @@ export class ElectroHomeComponent implements OnChanges, OnDestroy {
   dealsTitle = 'Deals of the Day';
   dealsSubtitle = 'Limited-time prices on popular products';
   brandsTitle = 'Shop by Brand';
+  brandsCta = 'Shop now';
+  categoriesTitle = 'Shop by Category';
+  categoriesCta = 'All products';
+  rowsCta = 'View all';
   brands: StoreBrand[] = [];
   rows: CategoryRow[] = [];
   slideIndex = 0;
@@ -83,7 +87,16 @@ export class ElectroHomeComponent implements OnChanges, OnDestroy {
         categoryId: b.category_id ?? undefined,
         url: b.link_url ?? undefined,
       }));
+    } else {
+      const hero = this.sections['hero'];
+      this.slides = hero?.image_url
+        ? [{
+            eyebrow: hero.eyebrow || '', title: hero.title || '', text: hero.subtitle || '', cta: hero.cta_label || 'Shop now',
+            image: resolveImageUrl(hero.image_url), categoryId: hero.category_id ?? undefined, url: hero.link_url ?? undefined,
+          }]
+        : ELECTRO_SLIDES;
     }
+    if (this.slideIndex >= this.slides.length) this.slideIndex = 0;
     this.applySections();
     this.loadRows();
     this.loadBrands();
@@ -94,8 +107,45 @@ export class ElectroHomeComponent implements OnChanges, OnDestroy {
     clearInterval(this.timer);
   }
 
-  /** Products with the biggest discount first, for "Deals of the day". */
+  /** False when the section is switched off in Website → Home Sections: then it is hidden. */
+  isOn(key: string): boolean { return !this.bootstrap?.hidden_sections?.includes(key); }
+  get showPromo(): boolean { return this.isOn('hot_offers'); }
+
+  /** Category tiles: admin category cards (order, name, photo), else every top category. */
+  get stripCategories(): StoreCategory[] {
+    if (!this.isOn('categories')) return [];
+    const picked = this.pickedCategories('categories');
+    return picked.length ? picked : this.categoryTree;
+  }
+
+  private pickedCategories(key: string): StoreCategory[] {
+    const all = this.flatten(this.categoryTree);
+    const out: StoreCategory[] = [];
+    for (const item of this.sections[key]?.items ?? []) {
+      const cat = all.find((c) => c.id === item.category_id);
+      if (!cat || out.some((c) => c.id === cat.id)) continue;
+      out.push({ ...cat, name: item.title?.trim() || cat.name, image_url: item.image_url || cat.image_url });
+    }
+    return out;
+  }
+
+  private flatten(list: StoreCategory[]): StoreCategory[] {
+    return list.flatMap((c) => [c, ...this.flatten(c.children ?? [])]);
+  }
+
+  /** Products picked as cards on "Deals of the day" first, then the biggest discounts. */
   get deals(): StoreProduct[] {
+    if (!this.isOn('value')) return [];
+    const picks: StoreProduct[] = [];
+    for (const item of this.sections['value']?.items ?? []) {
+      const p = item.product || this.products.find((x) => x.id === item.product_id);
+      if (p && !picks.some((x) => x.id === p.id)) picks.push(p);
+    }
+    const rest = this.discountSorted.filter((p) => !picks.some((x) => x.id === p.id));
+    return [...picks, ...rest].slice(0, 10);
+  }
+
+  private get discountSorted(): StoreProduct[] {
     const off = (p: StoreProduct) => {
       const mrp = Number(p.mrp) || 0;
       const price = Number(p.selling_price) || 0;
@@ -163,7 +213,8 @@ export class ElectroHomeComponent implements OnChanges, OnDestroy {
     const linkOf = (i: { link_url: string | null; category_id: number | null }): HomeLink =>
       i.link_url ? (i.link_url.startsWith('#') ? { anchor: i.link_url.slice(1) } : { url: i.link_url }) : i.category_id ? { categoryId: i.category_id } : {};
 
-    if (items('deals').length) {
+    if (!this.isOn('deals')) this.tiles = [];
+    else if (items('deals').length) {
       this.tiles = items('deals').slice(0, 2).map((i, idx) => ({
         eyebrow: i.eyebrow || '',
         title: i.title,
@@ -172,7 +223,8 @@ export class ElectroHomeComponent implements OnChanges, OnDestroy {
         ...linkOf(i),
       }));
     }
-    if (items('perks').length) {
+    if (!this.isOn('perks')) this.services = [];
+    else if (items('perks').length) {
       this.services = items('perks').slice(0, 4).map((i) => ({ icon: i.icon || 'bi-star', title: i.title, note: i.subtitle || '' }));
     }
     if (s['value']) {
@@ -191,11 +243,16 @@ export class ElectroHomeComponent implements OnChanges, OnDestroy {
       };
     }
     if (s['brands']?.title) this.brandsTitle = s['brands'].title;
+    if (s['brands']?.cta_label) this.brandsCta = s['brands'].cta_label;
+    if (s['categories']?.title) this.categoriesTitle = s['categories'].title;
+    if (s['categories']) this.categoriesCta = s['categories'].cta_label || '';
+    if (s['category_rows']?.cta_label) this.rowsCta = s['category_rows'].cta_label;
   }
 
   /** One product row for each of the first top-level categories that has products. */
   private loadRows(): void {
-    const top = this.categoryTree.slice(0, 4);
+    const picked = this.pickedCategories('category_rows');
+    const top = this.isOn('category_rows') ? (picked.length ? picked.slice(0, 6) : this.categoryTree.slice(0, 4)) : [];
     if (!top.length) {
       this.rows = [];
       return;
@@ -216,7 +273,7 @@ export class ElectroHomeComponent implements OnChanges, OnDestroy {
       .brands(this.shop.slug)
       .pipe(catchError(() => of([] as StoreBrand[])))
       .subscribe((brands) => {
-        this.brands = brands.slice(0, 12);
+        this.brands = this.isOn('brands') ? brands.slice(0, 12) : [];
         this.topBrandIds = new Set(
           [...this.brands].sort((a, b) => b.product_count - a.product_count).slice(0, 3).map((b) => b.id),
         );
