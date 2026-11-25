@@ -14,6 +14,8 @@ import { TenantDetail, TenantDomain } from '../../../core/models/tenant.model';
 import { ApiService } from '../../../core/services/api.service';
 
 const DOMAIN_PATTERN = /^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+// Same rule as the API (shop slug shape)
+const SUBDOMAIN_PATTERN = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/;
 
 @Component({
   selector: 'app-tenant-domains',
@@ -26,12 +28,17 @@ export class TenantDomainsComponent implements OnInit {
   tenant: TenantDetail | null = null;
 
   readonly form: FormGroup<{ domain: FormControl<string> }>;
+  readonly subForm: FormGroup<{ label: FormControl<string> }>;
+  readonly editControl: FormControl<string>;
 
   loading = true;
   errorMessage = '';
   successMessage = '';
 
   adding = false;
+  addingSub = false;
+  /** Subdomain row being renamed */
+  editingId: number | null = null;
   actionId: number | null = null;
   actionError = '';
 
@@ -47,6 +54,10 @@ export class TenantDomainsComponent implements OnInit {
     this.form = this.fb.group({
       domain: ['', [Validators.required, Validators.pattern(DOMAIN_PATTERN)]],
     });
+    this.subForm = this.fb.group({
+      label: ['', [Validators.required, Validators.pattern(SUBDOMAIN_PATTERN)]],
+    });
+    this.editControl = this.fb.control('', [Validators.required, Validators.pattern(SUBDOMAIN_PATTERN)]);
   }
 
   ngOnInit(): void {
@@ -113,6 +124,76 @@ export class TenantDomainsComponent implements OnInit {
     });
   }
 
+  /** Adds <label>.<rootDomain>; the platform owns that DNS, so it works without verification. */
+  addSubdomain(): void {
+    this.actionError = '';
+    this.successMessage = '';
+    if (this.subForm.invalid) {
+      this.subForm.markAllAsTouched();
+      return;
+    }
+    this.addingSub = true;
+    const domain = `${this.subForm.controls.label.value.trim().toLowerCase()}.${this.rootDomain}`;
+    this.api.post<TenantDomain>(`/platform/tenants/${this.tenantId}/domains`, { domain }).subscribe({
+      next: () => {
+        this.addingSub = false;
+        this.subForm.reset();
+        this.successMessage = `${domain} added. It opens this shop once DNS and SSL exist for it.`;
+        this.load();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.addingSub = false;
+        this.actionError = error.error?.message || 'Could not add this subdomain.';
+      },
+    });
+  }
+
+  /** "electronics" from "electronics.<rootDomain>" (empty for a name outside the platform domain). */
+  labelOf(domain: TenantDomain): string {
+    const suffix = `.${this.rootDomain}`;
+    return domain.domain.endsWith(suffix) ? domain.domain.slice(0, -suffix.length) : '';
+  }
+
+  startEdit(domain: TenantDomain): void {
+    this.actionError = '';
+    this.successMessage = '';
+    this.editingId = domain.id;
+    this.editControl.reset(this.labelOf(domain));
+  }
+
+  cancelEdit(): void {
+    this.editingId = null;
+  }
+
+  saveEdit(domain: TenantDomain): void {
+    if (this.editControl.invalid) {
+      this.editControl.markAsTouched();
+      return;
+    }
+    const subdomain = this.editControl.value.trim().toLowerCase();
+    const next = `${subdomain}.${this.rootDomain}`;
+    if (next === domain.domain) {
+      this.editingId = null;
+      return;
+    }
+    if (!window.confirm(`Change ${domain.domain} to ${next}?\n\nThe old address stops opening this shop straight away.`)) return;
+    this.runAction(domain.id, () =>
+      this.api.patch<TenantDomain>(`/platform/tenants/${this.tenantId}/domains/${domain.id}`, { subdomain }),
+    () => {
+      this.editingId = null;
+      this.successMessage = `Subdomain changed to ${next}.`;
+    });
+  }
+
+  isEditInvalid(): boolean {
+    return this.editControl.invalid && (this.editControl.dirty || this.editControl.touched);
+  }
+
+  isSubInvalid(): boolean {
+    const control = this.subForm.controls.label;
+    return control.invalid && (control.dirty || control.touched);
+  }
+
   verify(domain: TenantDomain): void {
     this.runAction(domain.id, () =>
       this.api.post<TenantDomain>(
@@ -131,12 +212,12 @@ export class TenantDomainsComponent implements OnInit {
   }
 
   remove(domain: TenantDomain): void {
-    if (!window.confirm(`Remove ${domain.domain} from this shop?`)) return;
+    if (!window.confirm(`Remove ${domain.domain} from this shop?\n\nThe address stops opening this shop and can be given to another shop.`)) return;
     this.runAction(domain.id, () =>
       this.api.delete<{ message: string }>(
         `/platform/tenants/${this.tenantId}/domains/${domain.id}`,
       ),
-    );
+    () => (this.successMessage = `${domain.domain} removed.`));
   }
 
   dnsRecords(domain: TenantDomain): { type: string; name: string; value: string }[] {
@@ -161,7 +242,7 @@ export class TenantDomainsComponent implements OnInit {
     return 'Pending DNS';
   }
 
-  private runAction(id: number, action: () => Observable<unknown>): void {
+  private runAction(id: number, action: () => Observable<unknown>, done?: () => void): void {
     this.actionId = id;
     this.actionError = '';
     this.successMessage = '';
@@ -169,6 +250,7 @@ export class TenantDomainsComponent implements OnInit {
     action().subscribe({
       next: () => {
         this.actionId = null;
+        done?.();
         this.load();
       },
       error: (error: HttpErrorResponse) => {

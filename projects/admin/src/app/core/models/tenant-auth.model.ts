@@ -31,6 +31,8 @@ export interface TenantInfo {
   logo_url: string | null;
   currency: string;
   layout_template: string;
+  /** Public address from the Domains screen (e.g. electronics.codmentor.com); null if none. */
+  primary_domain?: string | null;
 }
 
 export interface TenantSession {

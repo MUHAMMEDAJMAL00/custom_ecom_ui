@@ -9,11 +9,24 @@ export function shopUrl(path: string): string {
   return `/t/${slug}${path.startsWith('/') ? '' : '/'}${path}`;
 }
 
-/** Storefront URL of the signed-in tenant: subdomain in production, ?tenant= locally. */
+/** The signed-in shop's primary domain, saved with its session (null when unknown). */
+function sessionDomain(): string | null {
+  try {
+    const session = JSON.parse(localStorage.getItem('tenant.session') || 'null');
+    return session?.tenant?.primary_domain || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Storefront URL of the signed-in tenant. Production: the shop's real primary domain
+ * (Domains screen), falling back to <slug>.<rootDomain>. Locally: ?tenant=<slug>.
+ */
 export function storefrontLink(base: string, path = '', production = false, rootDomain = ''): string {
   const slug = localStorage.getItem(TENANT_SLUG_KEY) || '';
   const clean = path.replace(/^\/+/, '');
-  if (production || !base) return `https://${slug}.${rootDomain}/${clean}`;
+  if (production || !base) return `https://${sessionDomain() || `${slug}.${rootDomain}`}/${clean}`;
   const [pathOnly, hash] = clean.split('#');
   return `${base}/${pathOnly}?tenant=${encodeURIComponent(slug)}${hash ? '#' + hash : ''}`;
 }

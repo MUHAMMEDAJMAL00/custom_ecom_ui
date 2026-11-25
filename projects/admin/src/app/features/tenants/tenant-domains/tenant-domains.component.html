@@ -33,7 +33,7 @@
         <div class="panel-head">
           <div>
             <h3>Public addresses</h3>
-            <p>The platform subdomain is always available. Custom domains need verification.</p>
+            <p>Subdomains work at once. Custom domains need verification. Deleting a shop frees its domains.</p>
           </div>
           <span class="count-pill">{{ t.domains.length }}</span>
         </div>
@@ -60,10 +60,24 @@
             <tbody>
               <tr *ngFor="let domain of t.domains">
                 <td>
-                  <div class="domain-cell">
+                  <div class="domain-cell" *ngIf="editingId !== domain.id; else editTpl">
                     <strong>{{ domain.domain }}</strong>
                     <span class="primary-tag" *ngIf="domain.is_primary">Primary</span>
                   </div>
+                  <ng-template #editTpl>
+                    <div class="edit-cell">
+                      <input
+                        type="text"
+                        [formControl]="editControl"
+                        [class.is-invalid]="isEditInvalid()"
+                        (keydown.enter)="saveEdit(domain)"
+                        (keydown.escape)="cancelEdit()"
+                        aria-label="New subdomain"
+                      />
+                      <span class="suffix">.{{ rootDomain }}</span>
+                    </div>
+                    <small class="field-error" *ngIf="isEditInvalid()">3–40 lowercase letters, numbers or hyphens.</small>
+                  </ng-template>
                 </td>
                 <td class="muted">{{ domain.type === 'subdomain' ? 'Platform subdomain' : 'Custom domain' }}</td>
                 <td>
@@ -72,7 +86,21 @@
                   </span>
                 </td>
                 <td class="muted capitalize">{{ domain.ssl_status }}</td>
-                <td class="actions">
+                <td class="actions" *ngIf="editingId === domain.id">
+                  <button type="button" [disabled]="actionId === domain.id" (click)="saveEdit(domain)">
+                    {{ actionId === domain.id ? 'Saving…' : 'Save' }}
+                  </button>
+                  <button type="button" [disabled]="actionId === domain.id" (click)="cancelEdit()">Cancel</button>
+                </td>
+                <td class="actions" *ngIf="editingId !== domain.id">
+                  <button
+                    type="button"
+                    *ngIf="domain.type === 'subdomain'"
+                    [disabled]="actionId === domain.id"
+                    (click)="startEdit(domain)"
+                  >
+                    Edit
+                  </button>
                   <button
                     type="button"
                     *ngIf="!domain.verified_at && domain.type !== 'subdomain'"
@@ -92,7 +120,8 @@
                   <button
                     type="button"
                     class="danger"
-                    *ngIf="domain.type !== 'subdomain' && !domain.is_primary"
+                    *ngIf="!domain.is_primary"
+                    [title]="'Remove ' + domain.domain"
                     [disabled]="actionId === domain.id"
                     (click)="remove(domain)"
                   >
@@ -131,6 +160,34 @@
       <section class="panel">
         <div class="panel-head">
           <div>
+            <h3>Add a subdomain</h3>
+            <p>Example: <code>electronics</code> → <code>electronics.{{ rootDomain }}</code>. No verification needed.</p>
+          </div>
+        </div>
+
+        <form class="add-form" [formGroup]="subForm" (ngSubmit)="addSubdomain()" novalidate>
+          <div class="field">
+            <div class="edit-cell">
+              <input
+                id="subdomain"
+                type="text"
+                formControlName="label"
+                placeholder="electronics"
+                [class.is-invalid]="isSubInvalid()"
+              />
+              <span class="suffix">.{{ rootDomain }}</span>
+            </div>
+            <small class="field-error" *ngIf="isSubInvalid()">3–40 lowercase letters, numbers or hyphens.</small>
+          </div>
+          <button class="add-btn" type="submit" [disabled]="addingSub">
+            {{ addingSub ? 'Adding…' : 'Add subdomain' }}
+          </button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
             <h3>Add a custom domain</h3>
             <p>Example: <code>shop.client.com</code>. Do not include https:// or a path.</p>
           </div>
@@ -153,8 +210,8 @@
         </form>
 
         <p class="hint">
-          The platform subdomain <code>{{ subdomain?.domain }}</code> cannot be removed.
-          A custom domain becomes the public address only after verification.
+          The primary domain cannot be removed: make another domain primary first.
+          A subdomain can be renamed with Edit. A custom domain becomes the public address only after verification.
         </p>
       </section>
     </div>

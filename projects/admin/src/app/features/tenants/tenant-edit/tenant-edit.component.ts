@@ -86,6 +86,8 @@ interface TenantDetail {
   logo_url: string | null;
   favicon_url: string | null;
   settings?: { theme?: Theme };
+  /** Sent by GET /platform/tenants/:id (not by update/suspend responses) */
+  domains?: { domain: string; is_primary: boolean; verified_at: string | null }[];
 }
 
 interface ModuleOption {
@@ -312,9 +314,18 @@ export class TenantEditComponent implements OnInit {
 
   get storefrontUrl(): string {
     const slug = this.tenant?.slug || '';
-    return environment.production
-      ? `https://${slug}.${this.rootDomain}`
-      : `${environment.storefrontUrl}/?tenant=${encodeURIComponent(slug)}`;
+    if (!environment.production) return `${environment.storefrontUrl}/?tenant=${encodeURIComponent(slug)}`;
+    // The shop's real address from the Domains screen, not a guess from the slug
+    return `https://${this.primaryDomain || `${slug}.${this.rootDomain}`}`;
+  }
+
+  /** Kept from the first load: update/suspend responses do not include domains. */
+  primaryDomain: string | null = null;
+
+  private rememberPrimaryDomain(tenant: TenantDetail): void {
+    if (!tenant.domains) return;
+    const verified = tenant.domains.filter((d) => d.verified_at);
+    this.primaryDomain = (verified.find((d) => d.is_primary) || verified[0])?.domain ?? null;
   }
 
   showSuspend = false;
@@ -367,6 +378,7 @@ export class TenantEditComponent implements OnInit {
     }).subscribe({
       next: ({ tenant, modules }) => {
         this.tenant = tenant;
+        this.rememberPrimaryDomain(tenant);
         this.modules = modules;
         this.selectedModules = new Set(
           modules.filter((module) => !module.is_core && module.enabled).map((module) => module.key),

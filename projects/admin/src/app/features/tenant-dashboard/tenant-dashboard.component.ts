@@ -120,9 +120,9 @@ export class TenantDashboardComponent implements OnInit, OnDestroy {
   }
 
   get storefrontUrl(): string {
-    return environment.production
-      ? `https://${this.slug}.${this.rootDomain}`
-      : `http://localhost:4300/?tenant=${this.slug}`;
+    if (!environment.production) return `http://localhost:4300/?tenant=${this.slug}`;
+    // The shop's real address from the Domains screen, not a guess from the slug
+    return `https://${this.session?.tenant.primary_domain || `${this.slug}.${this.rootDomain}`}`;
   }
 
   loadModules(): void {

@@ -569,3 +569,34 @@
     align-items: flex-start;
   }
 }
+
+// Subdomain input with the platform domain shown after it (rename row and "Add a subdomain")
+.edit-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+
+  input {
+    flex: 1;
+    min-width: 90px;
+    height: 34px;
+    padding: 0 10px;
+    font-size: 11.5px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    outline: none;
+
+    &.is-invalid {
+      border-color: #dc2626;
+    }
+  }
+
+  .suffix {
+    font-size: 11.5px;
+    color: var(--muted, #6b7280);
+    white-space: nowrap;
+  }
+}
