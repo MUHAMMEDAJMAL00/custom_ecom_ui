@@ -1,0 +1,52 @@
+<div class="sp-overlay" role="dialog" aria-modal="true" aria-label="Storefront preview">
+  <header class="sp-bar">
+    <div class="sp-title">
+      <strong>Storefront preview</strong>
+      <small *ngIf="demo?.name">{{ borrowed ? 'Sample products from' : 'Demo shop:' }} {{ demo?.name }}</small>
+    </div>
+
+    <div class="sp-actions">
+      <div class="sp-devices" role="group" aria-label="Screen size">
+        <button type="button" [class.is-active]="device === 'desktop'" (click)="device = 'desktop'" title="Desktop"><i class="bi bi-display"></i></button>
+        <button type="button" [class.is-active]="device === 'tablet'" (click)="device = 'tablet'" title="Tablet"><i class="bi bi-tablet"></i></button>
+        <button type="button" [class.is-active]="device === 'mobile'" (click)="device = 'mobile'" title="Mobile"><i class="bi bi-phone"></i></button>
+      </div>
+      <button type="button" class="sp-icon" (click)="reload()" title="Reload" [disabled]="!frameUrl"><i class="bi bi-arrow-clockwise"></i></button>
+      <a class="sp-icon" *ngIf="plainUrl" [href]="plainUrl" target="_blank" rel="noopener" title="Open in a new tab"><i class="bi bi-box-arrow-up-right"></i></a>
+      <button type="button" class="sp-use" (click)="chosen.emit(active)">Use {{ activeName }}</button>
+      <button type="button" class="sp-icon sp-close" (click)="closed.emit()" title="Close (Esc)"><i class="bi bi-x-lg"></i></button>
+    </div>
+  </header>
+
+  <nav class="sp-tabs" aria-label="Layouts">
+    <span class="sp-label">Layout:</span>
+    <button
+      type="button"
+      *ngFor="let l of layouts"
+      [class.is-active]="l.key === active"
+      (click)="select(l.key)"
+    >
+      {{ l.name }}
+    </button>
+  </nav>
+
+  <div class="sp-pages" *ngIf="frameUrl">
+    <span class="sp-label">Go to:</span>
+    <button type="button" *ngFor="let p of pages" [class.is-active]="p.path === page" (click)="goTo(p.path)">{{ p.label }}</button>
+    <em>Click products and categories inside the shop to see the other pages.</em>
+  </div>
+
+  <main class="sp-stage">
+    <div class="sp-state" *ngIf="loading"><span class="spinner"></span> Loading demo shops…</div>
+    <div class="sp-state" *ngIf="!loading && error">{{ error }}</div>
+    <div class="sp-state" *ngIf="!loading && !error && !frameUrl">
+      <i class="bi bi-shop"></i>
+      <strong>No shop to preview yet</strong>
+      <span>Create at least one active shop and its products will be used to preview every layout.</span>
+    </div>
+
+    <div class="sp-frame" *ngIf="frameUrl" [class.tablet]="device === 'tablet'" [class.mobile]="device === 'mobile'">
+      <iframe [src]="frameUrl" title="Storefront preview" loading="eager"></iframe>
+    </div>
+  </main>
+</div>

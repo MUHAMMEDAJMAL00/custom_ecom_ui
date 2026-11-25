@@ -169,8 +169,24 @@
                 <small>{{ layout.tag }}</small>
               </span>
               <span class="layout-tick" *ngIf="form.controls.layout_template.value === layout.key">✓</span>
+              <span
+                class="layout-expand"
+                role="button"
+                tabindex="0"
+                title="Preview {{ layout.name }} full screen (all pages)"
+                (click)="openFullPreview(layout.key); $event.stopPropagation()"
+                (keydown.enter)="openFullPreview(layout.key); $event.stopPropagation()"
+              ><i class="bi bi-arrows-fullscreen"></i></span>
             </button>
           </div>
+
+          <app-storefront-preview
+            *ngIf="fullPreviewLayout"
+            [layouts]="layouts"
+            [layout]="fullPreviewLayout"
+            (closed)="fullPreviewLayout = null"
+            (chosen)="setLayout($event); fullPreviewLayout = null"
+          ></app-storefront-preview>
 
           <div class="design-grid">
             <div class="design-form">
@@ -228,7 +244,12 @@
             <div class="preview-wrap">
               <div class="preview-label">
                 <span>Live preview</span>
-                <span>{{ layoutName(form.controls.layout_template.value) }}</span>
+                <span class="preview-label-right">
+                  {{ layoutName(form.controls.layout_template.value) }}
+                  <button type="button" class="preview-expand" (click)="openFullPreview()" title="Open the real storefront full screen (all pages)">
+                    <i class="bi bi-arrows-fullscreen"></i>
+                  </button>
+                </span>
               </div>
               <app-layout-preview [layout]="form.controls.layout_template.value" [vars]="previewVars" [shopName]="form.controls.name.value"></app-layout-preview>
             </div>

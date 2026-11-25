@@ -200,7 +200,8 @@ a[role='link'], [tabindex='0'] { cursor: pointer; }
   .ad-sale__copy { padding: 28px 24px; }
   .ad-sale__art { height: 200px; }
   .ad-perks { grid-template-columns: repeat(2, 1fr); }
-  .ad-promo { grid-template-columns: 1fr; grid-template-rows: none; height: auto;
+  /* [data-count] rules are more specific than .ad-promo, so reset them too (else 2 tiles stay side by side) */
+  .ad-promo, .ad-promo[data-count] { grid-template-columns: 1fr; grid-template-rows: none; height: auto;
     .ad-promo__tile { aspect-ratio: 16 / 9; &.is-main { grid-row: auto; } }
   }
   .ad-deal { padding: 18px; }

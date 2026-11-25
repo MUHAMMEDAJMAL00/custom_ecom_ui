@@ -207,6 +207,12 @@ export class TenantCreateComponent implements OnInit {
   readonly timezones = TIMEZONES;
   readonly locales = LOCALES;
   readonly layouts = LAYOUTS;
+  /** Layout shown in the full-screen real-storefront preview, or null when closed. */
+  fullPreviewLayout: string | null = null;
+
+  openFullPreview(layout?: string): void {
+    this.fullPreviewLayout = layout || this.form.controls.layout_template.value;
+  }
   readonly presets = PRESETS;
   readonly colorFields = COLOR_FIELDS;
   /** Shop addresses are <slug>.<rootDomain>, as the API creates them. */

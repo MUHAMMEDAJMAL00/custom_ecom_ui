@@ -1,0 +1,246 @@
+// Full-screen storefront preview (Create shop → square icon)
+
+.sp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  background: #eef0f3;
+}
+
+.sp-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 16px;
+  background: var(--surface, #fff);
+  border-bottom: 1px solid var(--line, #e5e7eb);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.sp-title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  strong {
+    font-size: 13px;
+    color: var(--ink, #111827);
+  }
+
+  small {
+    font-size: 11px;
+    color: var(--muted, #6b7280);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.sp-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--surface, #fff);
+  border-bottom: 1px solid var(--line, #e5e7eb);
+
+  button {
+    flex: none;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted, #6b7280);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--ink, #111827);
+      background: var(--brand-tint, #f6eef0);
+    }
+
+    &.is-active {
+      color: var(--brand, #8b0a1e);
+      background: var(--brand-tint, #f6eef0);
+      border-color: var(--brand-light, #e8c3ca);
+    }
+  }
+}
+
+.sp-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sp-devices {
+  display: flex;
+  padding: 2px;
+  background: #f3f4f6;
+  border-radius: 8px;
+
+  button {
+    width: 32px;
+    height: 28px;
+    color: var(--muted, #6b7280);
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+
+    &.is-active {
+      color: var(--ink, #111827);
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+  }
+}
+
+.sp-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  color: var(--ink, #111827);
+  background: var(--surface, #fff);
+  border: 1px solid var(--line, #e5e7eb);
+  border-radius: 8px;
+  cursor: pointer;
+  text-decoration: none;
+
+  &:hover:not(:disabled) {
+    background: #f9fafb;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.sp-use {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--brand, #8b0a1e);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sp-pages {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 16px;
+  font-size: 12px;
+  background: var(--surface, #fff);
+  border-bottom: 1px solid var(--line, #e5e7eb);
+
+
+  button {
+    padding: 4px 10px;
+    font-size: 12px;
+    color: var(--ink, #111827);
+    background: #f3f4f6;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+
+    &.is-active {
+      color: var(--brand, #8b0a1e);
+      background: var(--brand-tint, #f6eef0);
+      border-color: var(--brand-light, #e8c3ca);
+    }
+  }
+
+  em {
+    margin-left: auto;
+    font-size: 11px;
+    font-style: normal;
+    color: var(--muted, #6b7280);
+  }
+}
+
+.sp-stage {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+  padding: 16px;
+  overflow: auto;
+}
+
+.sp-frame {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  transition: width 0.2s ease;
+
+  &.tablet {
+    width: 820px;
+  }
+
+  &.mobile {
+    width: 390px;
+  }
+
+  iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+}
+
+.sp-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 420px;
+  margin: auto;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted, #6b7280);
+
+  i {
+    font-size: 32px;
+  }
+
+  strong {
+    color: var(--ink, #111827);
+  }
+}
+
+@media (max-width: 900px) {
+  .sp-bar {
+    flex-wrap: wrap;
+  }
+
+
+  .sp-pages em {
+    display: none;
+  }
+}
+
+.sp-label {
+  margin-right: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted, #6b7280);
+}

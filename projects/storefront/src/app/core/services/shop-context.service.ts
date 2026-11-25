@@ -9,6 +9,9 @@ import { applyClassicTheme } from '../utils/theme.util';
 import { StorefrontApiService } from './storefront-api.service';
 
 const TENANT_KEY = 'sf.tenant';
+const LAYOUT_KEY = 'sf.layout';
+/** Layouts the preview may force with ?layout= */
+const PREVIEW_LAYOUTS = ['default', 'classic', 'fashion', 'electro', 'home-living', 'minimal', 'grocery'];
 
 export interface ShopContext {
   bootstrap: StorefrontBootstrap;
@@ -37,7 +40,36 @@ export class ShopContextService {
       // storage blocked: the URL parameter still works for this page
     }
     // In production the domain decides the shop; a slug left in this tab's session must not override it.
-    this.slug = fromUrl || (environment.production ? '' : saved);
+    // Exception: the preview copy served under /preview/ on the admin site (Create shop →
+    // full-screen preview), where the API picks the shop by slug and pages must keep it.
+    this.slug = fromUrl || (environment.production && !ShopContextService.isPreviewBuild() ? '' : saved);
+
+    // ?layout=<key> shows the shop in another layout (admin's layout preview, so a layout can be
+    // previewed before any shop uses it). Never honoured on a real production shop domain.
+    if (!environment.production || ShopContextService.isPreviewBuild()) {
+      const layoutFromUrl = (new URLSearchParams(window.location.search).get('layout') || '').trim().toLowerCase();
+      let savedLayout = '';
+      try {
+        savedLayout = (sessionStorage.getItem(LAYOUT_KEY) || '').trim().toLowerCase();
+        if (layoutFromUrl) sessionStorage.setItem(LAYOUT_KEY, layoutFromUrl);
+      } catch {
+        // storage blocked: the URL parameter still works for this page
+      }
+      const layout = layoutFromUrl || savedLayout;
+      this.layoutOverride = PREVIEW_LAYOUTS.includes(layout) ? layout : '';
+    }
+  }
+
+  /** Layout forced by ?layout= (preview only), or '' to use the shop's own layout. */
+  readonly layoutOverride: string = '';
+
+  /** True for the storefront built with base href /preview/ (admin's layout preview). */
+  static isPreviewBuild(): boolean {
+    try {
+      return new URL(document.baseURI).pathname.startsWith('/preview/');
+    } catch {
+      return false;
+    }
   }
 
   /** True when running locally without a shop picked yet. */
@@ -60,6 +92,7 @@ export class ShopContextService {
         ),
       }).pipe(
         tap((ctx) => {
+          if (this.layoutOverride) ctx.bootstrap.layout_template = this.layoutOverride;
           this.snapshot = ctx;
           this.applyTheme(ctx.bootstrap);
         }),

@@ -6,6 +6,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { LayoutPreviewComponent } from './shared/layout-preview/layout-preview.component';
+import { StorefrontPreviewComponent } from './shared/storefront-preview/storefront-preview.component';
 import { AuthInterceptor } from './core/interceptors/auth.interceptor';
 import { ErrorInterceptor } from './shop/core/interceptors/error.interceptor';
 import { SharedModule } from './shop/shared/shared.module';
@@ -66,6 +67,7 @@ import { TenantShellComponent } from './layout/tenant-shell/tenant-shell.compone
   ],
   imports: [
     LayoutPreviewComponent,
+    StorefrontPreviewComponent,
     BrowserModule,
     AppRoutingModule,
     FormsModule,
