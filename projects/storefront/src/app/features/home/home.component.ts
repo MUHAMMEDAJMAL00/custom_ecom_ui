@@ -13,6 +13,7 @@ import {
 } from '../../core/models/storefront.model';
 import { ShopContextService } from '../../core/services/shop-context.service';
 import { StorefrontApiService } from '../../core/services/storefront-api.service';
+import { SeoService } from '../../core/services/seo.service';
 import { resolveImageUrl } from '../../core/utils/image.util';
 import { applyClassicTheme } from '../../core/utils/theme.util';
 
@@ -45,6 +46,7 @@ export class HomeComponent implements OnInit {
   constructor(
     private api: StorefrontApiService,
     private shop: ShopContextService,
+    private seo: SeoService,
   ) {}
 
   ngOnInit(): void {
@@ -205,7 +207,23 @@ export class HomeComponent implements OnInit {
     applyClassicTheme(theme);
 
     document.body.style.background = theme.background;
-    document.title = bootstrap.seo.title || bootstrap.tenant.name;
+    this.seo.setPage({
+      title: bootstrap.seo.title || bootstrap.tenant.name,
+      description: bootstrap.seo.description,
+      keywords: bootstrap.seo.keywords,
+      image: bootstrap.tenant.logo_url,
+      type: 'website',
+    });
+    this.seo.setJsonLd('product-jsonld', null);
+    this.seo.setJsonLd('shop-jsonld', {
+      '@context': 'https://schema.org',
+      '@type': 'Store',
+      name: bootstrap.tenant.name,
+      url: document.location?.href,
+      image: bootstrap.tenant.logo_url || undefined,
+      email: bootstrap.tenant.email || undefined,
+      telephone: bootstrap.tenant.phone || undefined,
+    });
 
     if (bootstrap.tenant.favicon_url) {
       let icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');

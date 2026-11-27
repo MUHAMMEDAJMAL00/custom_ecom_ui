@@ -14,6 +14,75 @@
 
   <div class="settings-grid">
 
+    <!-- Business profile -->
+    <div class="card settings-card" style="grid-column:1/-1">
+      <div class="card-header">
+        <span class="card-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:6px;opacity:.7"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+          Business profile
+        </span>
+      </div>
+      <div class="card-body" style="padding:16px">
+        <div class="form-grid cols-2">
+          <div class="form-group">
+            <label class="form-label">Shop name <span class="req">*</span></label>
+            <input type="text" class="form-control" [(ngModel)]="business.name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Legal name</label>
+            <input type="text" class="form-control" [(ngModel)]="business.legal_name" placeholder="Registered business name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">GSTIN</label>
+            <input type="text" class="form-control" maxlength="15" [(ngModel)]="business.gstin" placeholder="29ABCDE1234F1Z5" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contact email</label>
+            <input type="email" class="form-control" [(ngModel)]="business.email" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contact phone</label>
+            <input type="text" class="form-control" [(ngModel)]="business.phone" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Address</label>
+            <input type="text" class="form-control" [(ngModel)]="business.address" placeholder="Full business address" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Currency</label>
+            <input type="text" class="form-control" maxlength="3" [(ngModel)]="business.currency" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Timezone</label>
+            <input type="text" class="form-control" [(ngModel)]="business.timezone" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Locale</label>
+            <input type="text" class="form-control" [(ngModel)]="business.locale" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Logo URL</label>
+            <input type="text" class="form-control" [(ngModel)]="business.logo_url" placeholder="https://cdn.shop.com/logo.png" />
+            <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" style="margin-top:6px;font-size:12px"
+                   [disabled]="imageUploading === 'logo_url'" (change)="uploadBusinessImage($event, 'logo_url')" />
+            <small class="form-hint">{{ imageUploading === 'logo_url' ? 'Uploading…' : 'Or upload a PNG/JPG/WebP image (max 2 MB).' }}</small>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Favicon URL</label>
+            <input type="text" class="form-control" [(ngModel)]="business.favicon_url" placeholder="https://cdn.shop.com/favicon.png" />
+            <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" style="margin-top:6px;font-size:12px"
+                   [disabled]="imageUploading === 'favicon_url'" (change)="uploadBusinessImage($event, 'favicon_url')" />
+            <small class="form-hint">{{ imageUploading === 'favicon_url' ? 'Uploading…' : 'Or upload a square PNG/JPG/WebP image.' }}</small>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:14px">
+          <button class="btn btn-primary" type="button" [disabled]="businessSaving" (click)="saveBusiness()">
+            {{ businessSaved || (businessSaving ? 'Saving…' : 'Save business profile') }}
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- General -->
     <div class="card settings-card">
       <div class="card-header">

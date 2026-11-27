@@ -19,6 +19,12 @@ interface HeroSlide {
   title: string;
 }
 
+const DEFAULT_HERO_IMAGES = [
+  'https://images.unsplash.com/photo-1542838132-92c53300491e?w=1200&h=900&q=80&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1543168256-418811576931?w=1200&h=900&q=80&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=1200&h=900&q=80&auto=format&fit=crop',
+];
+
 @Component({
   standalone: false,
   selector: 'app-grocery-home',
@@ -120,10 +126,16 @@ export class GroceryHomeComponent implements OnInit, OnDestroy {
     const banners = this.banners.filter((banner) => !!banner.image_url);
     if (banners.length) return banners;
     const hero = this.sections?.['hero'];
-    return hero?.image_url
-      ? [{ id: hero.id, eyebrow: hero.eyebrow, title: hero.title || '', title_line2: null, text: hero.subtitle, cta_label: hero.cta_label,
-           image_url: hero.image_url, category_id: hero.category_id, category: null, link_url: hero.link_url }]
-      : [];
+    if (hero?.image_url) {
+      return [{ id: hero.id, eyebrow: hero.eyebrow, title: hero.title || '', title_line2: null, text: hero.subtitle, cta_label: hero.cta_label,
+        image_url: hero.image_url, category_id: hero.category_id, category: null, link_url: hero.link_url }];
+    }
+    // Empty shop: keep the produce gallery and copy, just with design backdrops.
+    if (!this.isOn('hero')) return [];
+    return DEFAULT_HERO_IMAGES.map((image, i) => ({
+      id: -1 - i, eyebrow: null, title: '', title_line2: null, text: null, cta_label: null,
+      image_url: image, category_id: null, category: null, link_url: null,
+    }));
   }
   get heroEyebrow(): string { return this.heroBanner?.eyebrow || this.t('hero', 'eyebrow', 'Farm to doorstep'); }
   get heroTitle(): string { return this.heroBanner?.title || this.t('hero', 'title', 'Fresh groceries, delivered with care.'); }

@@ -62,6 +62,7 @@ interface TenantFormControls {
   logo_url: FormControl<string>;
 
   layout_template: FormControl<string>;
+  demo_catalogue: FormControl<boolean>;
   primary: FormControl<string>;
   primary_dark: FormControl<string>;
   tint: FormControl<string>;
@@ -276,6 +277,7 @@ export class TenantCreateComponent implements OnInit {
       logo_url: ['', [Validators.maxLength(500)]],
 
       layout_template: ['default', Validators.required],
+      demo_catalogue: [false],
       primary: [DEFAULT_THEME.primary, [Validators.required, Validators.pattern(HEX_PATTERN)]],
       primary_dark: [DEFAULT_THEME.primary_dark, [Validators.required, Validators.pattern(HEX_PATTERN)]],
       tint: [DEFAULT_THEME.tint, [Validators.required, Validators.pattern(HEX_PATTERN)]],
@@ -899,6 +901,7 @@ export class TenantCreateComponent implements OnInit {
         ...(mode === 'password' ? { password: c.owner_password.value } : {}),
       },
       starter_content: true,
+      demo_catalogue: c.demo_catalogue.value,
       route: {
         subdomain: c.subdomain.value,
         custom_domain: c.custom_domain.value.trim() || null,
@@ -956,7 +959,7 @@ export class TenantCreateComponent implements OnInit {
     this.form.reset({
       name: '', slug: '', legal_name: '', gstin: '', email: '', phone: '',
       currency: 'INR', timezone: 'Asia/Kolkata', locale: 'en-IN', logo_url: '',
-      layout_template: 'default', ...DEFAULT_THEME,
+      layout_template: 'default', ...DEFAULT_THEME, demo_catalogue: false,
       owner_name: '', owner_email: '', owner_phone: '', owner_mode: 'invite', owner_password: '',
       subdomain: '', custom_domain: '',
     });

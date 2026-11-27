@@ -111,6 +111,7 @@ export interface StoreProduct {
   id: number;
   public_id: string;
   name: string;
+  sku?: string | null;
   selling_price: string | number;
   mrp: string | number | null;
   image_url: string | null;

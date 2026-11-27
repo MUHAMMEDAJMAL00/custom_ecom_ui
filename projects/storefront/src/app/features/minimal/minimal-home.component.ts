@@ -28,6 +28,9 @@ interface BrandLink {
   open: () => void;
 }
 
+/** Editorial backdrop for an empty shop with no banners. */
+const DEFAULT_HERO_IMG = 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1400&h=1000&q=80&auto=format&fit=crop';
+
 @Component({
   standalone: false,
   selector: 'app-minimal-home',
@@ -97,7 +100,14 @@ export class MinimalHomeComponent implements OnInit {
     const banners = this.banners.filter((b) => !!b.image_url);
     if (banners.length) return banners;
     const hero = this.heroSection;
-    return hero?.image_url ? [this.heroAsBanner(hero)] : [];
+    if (hero?.image_url) return [this.heroAsBanner(hero)];
+    if (this.isOn('hero')) {
+      return [{
+        id: 0, eyebrow: null, title: '', title_line2: null, text: null, cta_label: null,
+        image_url: DEFAULT_HERO_IMG, category_id: null, category: null, link_url: null,
+      }];
+    }
+    return [];
   }
   get current(): StoreBanner | undefined { return this.slides[this.slide]; }
   get nextSlide(): StoreBanner | undefined {

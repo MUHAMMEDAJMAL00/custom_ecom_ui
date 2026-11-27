@@ -13,7 +13,8 @@
   <header class="gr-header">
     <div class="gr-shell gr-header__main">
       <a class="gr-brand" (click)="home()" role="link" tabindex="0" (keydown.enter)="home()" [attr.aria-label]="tenantName">
-        <span class="gr-brand__mark"><i class="bi bi-basket2"></i></span>
+        <img *ngIf="bootstrap.tenant.logo_url" class="gr-brand__logo" [src]="img(bootstrap.tenant.logo_url)" [alt]="tenantName" />
+        <span *ngIf="!bootstrap.tenant.logo_url" class="gr-brand__mark"><i class="bi bi-basket2"></i></span>
         <span class="gr-brand__word">{{ tenantName }}</span>
       </a>
 
@@ -124,7 +125,7 @@
     </section>
 
     <!-- Categories -->
-    <section class="gr-section gr-cats" appReveal *ngIf="catsOn && cats.length">
+    <section class="gr-section gr-cats" appReveal *ngIf="catsOn">
       <div class="gr-shell">
         <div class="gr-head">
           <div>
@@ -133,7 +134,7 @@
           </div>
           <a class="gr-text-link" *ngIf="t('categories', 'cta_label', 'All categories') as l" (click)="openSection('categories')" role="link" tabindex="0">{{ l }} <i class="bi bi-arrow-right"></i></a>
         </div>
-        <div class="gr-cats__grid">
+        <div class="gr-cats__grid" *ngIf="cats.length; else catsEmpty">
           <a *ngFor="let cat of cats" class="gr-cat" (click)="openCategory(cat)" role="link" tabindex="0" (keydown.enter)="openCategory(cat)">
             <span class="gr-cat__thumb">
               <img *ngIf="cat.image_url" [src]="img(cat.image_url)" [alt]="cat.name" loading="eager" />
@@ -143,11 +144,14 @@
             <i class="bi bi-arrow-up-right gr-cat__arrow"></i>
           </a>
         </div>
+        <ng-template #catsEmpty>
+          <app-empty-cards [count]="5" label="Departments coming soon" icon="bi-grid"></app-empty-cards>
+        </ng-template>
       </div>
     </section>
 
     <!-- Departments from CMS -->
-    <section class="gr-section gr-deps" appReveal *ngIf="departments.length">
+    <section class="gr-section gr-deps" appReveal *ngIf="isOn('deals')">
       <div class="gr-shell">
         <div class="gr-head">
           <div>
@@ -156,7 +160,7 @@
           </div>
           <a class="gr-text-link" *ngIf="t('deals', 'cta_label', 'View all') as l" (click)="openSection('deals')" role="link" tabindex="0">{{ l }} <i class="bi bi-arrow-right"></i></a>
         </div>
-        <div class="gr-deps__grid">
+        <div class="gr-deps__grid" *ngIf="departments.length; else depsEmpty">
           <article *ngFor="let d of departments" class="gr-dep" (click)="openDepartment(d)" tabindex="0" (keydown.enter)="openDepartment(d)">
             <img [src]="img(d.image_url)" [alt]="d.title" loading="eager" />
             <span class="gr-dep__shade"></span>
@@ -168,18 +172,21 @@
             </div>
           </article>
         </div>
+        <ng-template #depsEmpty>
+          <app-empty-cards [count]="2" label="Departments coming soon" icon="bi-shop"></app-empty-cards>
+        </ng-template>
       </div>
     </section>
 
     <!-- Products -->
-    <section class="gr-section gr-products" appReveal *ngIf="products.length && isOn('new_arrivals')">
+    <section class="gr-section gr-products" appReveal *ngIf="isOn('new_arrivals')">
       <div class="gr-shell">
         <div class="gr-head">
           <div>
             <span class="gr-eyebrow" *ngIf="t('new_arrivals', 'eyebrow', 'Picked today') as e">{{ e }}</span>
             <h2>{{ t('new_arrivals', 'title', 'Fresh picks') }}</h2>
           </div>
-          <div class="gr-tabs" role="tablist" aria-label="Filter products">
+          <div class="gr-tabs" role="tablist" aria-label="Filter products" *ngIf="products.length">
             <button type="button" role="tab" [class.is-active]="prodFilter === 'all'" [attr.aria-selected]="prodFilter === 'all'" (click)="setFilter('all')">All</button>
             <button type="button" role="tab" *ngIf="hasOffers" [class.is-active]="prodFilter === 'offers'" [attr.aria-selected]="prodFilter === 'offers'" (click)="setFilter('offers')">
               <i class="bi bi-lightning-charge-fill"></i>On offer
@@ -189,7 +196,7 @@
           </div>
         </div>
 
-        <div class="gr-prod-grid">
+        <div class="gr-prod-grid" *ngIf="products.length; else productsEmpty">
           <article *ngFor="let p of prods; let i = index" class="gr-prod" (click)="openProduct(p)" tabindex="0" (keydown.enter)="openProduct(p)">
             <div class="gr-prod__media">
               <img [src]="img(p.image_url)" [alt]="p.name" [attr.loading]="i < 4 ? 'eager' : 'lazy'" />
@@ -221,6 +228,9 @@
           </article>
           <p class="gr-prod-empty" *ngIf="!prods.length">Nothing here right now. <a (click)="setFilter('all')" role="link" tabindex="0">Show all products</a></p>
         </div>
+        <ng-template #productsEmpty>
+          <app-empty-cards [count]="4" label="Products coming soon" icon="bi-basket"></app-empty-cards>
+        </ng-template>
       </div>
     </section>
 

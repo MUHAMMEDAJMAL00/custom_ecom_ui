@@ -6,6 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { resolveAssetUrl } from '../../../core/utils/asset-url';
 import { environment } from '../../../../environments/environment';
 
 type ColorKey = 'primary' | 'primary_dark' | 'tint' | 'soft' | 'background' | 'text' | 'header' | 'footer';
@@ -111,6 +112,19 @@ interface ModulesSaveResult {
   added: string[];
 }
 
+interface DemoContentSummary {
+  products: number;
+  categories: number;
+  brands: number;
+  banners: number;
+  total: number;
+  usage: number;
+  usage_breakdown: { label: string; count: number }[];
+  blocked: boolean;
+  blocked_reason: string | null;
+  deleted?: { products: number; categories: number; brands: number; banners: number };
+}
+
 const CURRENCIES = ['INR', 'USD', 'AED', 'GBP', 'EUR', 'SGD'];
 const TIMEZONES = [
   'Asia/Kolkata',
@@ -134,6 +148,7 @@ export class TenantEditComponent implements OnInit {
   /** Shop addresses are <slug>.<rootDomain>, as the API creates them. */
   private readonly platformConfig = inject(PlatformConfigService);
   get rootDomain(): string { return this.platformConfig.rootDomain; }
+  assetUrl = resolveAssetUrl;
   readonly currencies = CURRENCIES;
   readonly timezones = TIMEZONES;
   readonly locales = LOCALES;
@@ -171,43 +186,6 @@ export class TenantEditComponent implements OnInit {
   });
 
   private themeChanged = false;
-
-  readonly electroProducts = [
-    { name: 'Wireless Headphones', brand: 'AUREX', price: '₹7,999', off: '33% OFF', image: this.demoImg('photo-1505740420928-5e560c06d30e') },
-    { name: '5G Smartphone', brand: 'VOLTIX', price: '₹18,999', off: '24% OFF', image: this.demoImg('photo-1511707171634-5f897ff02aa9') },
-    { name: 'LED Bulb (6 pack)', brand: 'LUMORA', price: '₹549', off: '39% OFF', image: this.demoImg('photo-1532007271951-c487760934ae') },
-  ];
-
-  readonly fashionProducts = [
-    { name: 'Floral Wrap Dress', brand: 'MAREA', price: '₹1,999', off: '30% OFF', image: this.demoImg('photo-1483985988355-763728e1935b') },
-    { name: 'Satin Evening Gown', brand: 'LUNORA', price: '₹3,499', off: '25% OFF', image: this.demoImg('photo-1551232864-3f0890e580d9') },
-    { name: 'Cotton Day Dress', brand: 'MAREA', price: '₹1,299', off: '35% OFF', image: this.demoImg('photo-1469334031218-e382a71b716b') },
-  ];
-
-  readonly classicHero = {
-    eyebrow: 'Look Good', title: 'Real Beauty', titleLine2: 'For Every You',
-    text: 'Discover your unique beauty with premium skincare, makeup & more.',
-    cta: 'Shop Now', script: 'Glow Naturally',
-    model: this.demoImg('photo-1519699047748-de8e457a634e'),
-    products: this.demoImg('photo-1629198688000-71f23e745b6e'),
-  };
-
-  readonly classicCategories = [
-    { name: 'Makeup', image: this.demoImg('photo-1512496015851-a90fb38ba796') },
-    { name: 'Skincare', image: this.demoImg('photo-1601049541289-9b1b7bbbfe19') },
-    { name: 'Hair', image: this.demoImg('photo-1527799820374-dcf8d9d4a388') },
-    { name: 'Fragrance', image: this.demoImg('photo-1541643600914-78b084683601') },
-  ];
-
-  readonly classicProducts = [
-    { brand: 'MY SKIN', name: 'Winter Specials', price: 'Under ₹499', image: this.demoImg('photo-1620916566398-39f1143ab7be') },
-    { brand: 'GLOW EDIT', name: 'Eyeshadow', price: 'Under ₹599', image: this.demoImg('photo-1515688594390-b649af70d282') },
-    { brand: 'LUXE LINE', name: 'Lipstick', price: 'Under ₹399', image: this.demoImg('photo-1586495777744-4413f21062fa') },
-  ];
-
-  demoImg(id: string, w = 400, h = 400): string {
-    return `https://images.unsplash.com/${id}?w=${w}&h=${h}&q=75&auto=format&fit=crop`;
-  }
 
   get previewVars(): Record<string, string> {
     const t = this.themeForm.getRawValue();
@@ -338,6 +316,14 @@ export class TenantEditComponent implements OnInit {
   inviteUrl = '';
   inviteBusy = false;
 
+  // Home & Living starter catalogue (products/categories/brands/banners with is_demo = 1)
+  demoSummary: DemoContentSummary | null = null;
+  demoLoading = false;
+  demoBusy = false;
+  demoConfirm = false;
+  demoError = '';
+  demoNotice = '';
+
   get provisioningFailed(): boolean {
     return this.tenant?.status === 'provisioning_failed';
   }
@@ -412,6 +398,7 @@ export class TenantEditComponent implements OnInit {
           });
         }
         this.loading = false;
+        this.loadDemoContent();
       },
       error: (error: HttpErrorResponse) => {
         this.loading = false;
@@ -490,6 +477,55 @@ export class TenantEditComponent implements OnInit {
 
   back(): void {
     void this.router.navigate(['/platform/tenants']);
+  }
+
+  loadDemoContent(): void {
+    this.demoLoading = true;
+    this.demoError = '';
+    this.api.get<DemoContentSummary>(`/platform/tenants/${this.tenantId}/demo-content`).subscribe({
+      next: (summary) => {
+        this.demoSummary = summary;
+        this.demoLoading = false;
+      },
+      error: (error: HttpErrorResponse) => {
+        this.demoLoading = false;
+        this.demoError = error.error?.message || 'Could not check the demo catalogue.';
+      },
+    });
+  }
+
+  startRemoveDemo(): void {
+    if (!this.canEditProfile || this.demoBusy || !this.demoSummary || this.demoSummary.blocked) return;
+    this.demoConfirm = true;
+    this.demoError = '';
+    this.demoNotice = '';
+  }
+
+  cancelRemoveDemo(): void {
+    if (this.demoBusy) return;
+    this.demoConfirm = false;
+  }
+
+  removeDemoCatalogue(): void {
+    if (!this.canEditProfile || this.demoBusy || !this.demoSummary || this.demoSummary.blocked) return;
+    this.demoBusy = true;
+    this.demoError = '';
+    this.demoNotice = '';
+    this.api.delete<DemoContentSummary>(`/platform/tenants/${this.tenantId}/demo-content`).subscribe({
+      next: (summary) => {
+        const d = summary.deleted || { products: 0, categories: 0, brands: 0, banners: 0 };
+        this.demoSummary = summary;
+        this.demoBusy = false;
+        this.demoConfirm = false;
+        this.demoNotice = `Removed ${d.products} products, ${d.categories} categories, ${d.brands} brands and ${d.banners} banners.`;
+      },
+      error: (error: HttpErrorResponse) => {
+        this.demoBusy = false;
+        this.demoConfirm = false;
+        this.loadDemoContent();
+        this.demoError = error.error?.message || 'Could not remove the demo catalogue.';
+      },
+    });
   }
 
   startSuspend(): void {

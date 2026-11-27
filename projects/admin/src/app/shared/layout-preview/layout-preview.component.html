@@ -250,11 +250,11 @@
       <strong>Delivered in 2 Hours</strong>
       <span class="gr-btn">Order Now</span>
     </div>
-    <img [src]="classicHero.model" alt="" />
+    <img [src]="groceryHero" alt="" />
   </div>
   <div class="gr-sechead"><span>Fresh Picks</span><span>View All →</span></div>
   <div class="gr-prodgrid">
-    <div class="gr-prodcard" *ngFor="let p of classicProducts">
+    <div class="gr-prodcard" *ngFor="let p of groceryProducts">
       <span class="gr-prodimg"><img [src]="p.image" [alt]="p.name" /></span>
       <strong>{{ p.name }}</strong><b>{{ p.price }}</b>
       <span class="gr-add"><i class="bi bi-plus"></i> Add</span>

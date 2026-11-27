@@ -13,6 +13,7 @@ export interface SaleStoreRef {
   id: number;
   name: string;
   code: string;
+  gstin?: string | null;
 }
 
 export interface TaxGroupRef {

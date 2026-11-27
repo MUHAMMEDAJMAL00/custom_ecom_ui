@@ -180,6 +180,15 @@
             </button>
           </div>
 
+          <label class="demo-toggle">
+            <input type="checkbox" formControlName="demo_catalogue" />
+            <span class="demo-toggle-copy">
+              <strong>Add demo data</strong>
+              <small *ngIf="form.controls.layout_template.value === 'home-living'">20 sample products, 7 departments, 6 brands and 3 banners. Leave unticked to start with an empty catalogue.</small>
+              <small *ngIf="form.controls.layout_template.value !== 'home-living'">One starter category and a welcome banner. Leave unticked to start with an empty catalogue.</small>
+            </span>
+          </label>
+
           <app-storefront-preview
             *ngIf="fullPreviewLayout"
             [layouts]="layouts"
@@ -456,6 +465,8 @@
               <div class="review-head"><h4>Design</h4><button type="button" (click)="goToStep(2)">Edit</button></div>
               <dl>
                 <dt>Layout</dt><dd>{{ layoutName(form.controls.layout_template.value) }}</dd>
+                <dt>Demo data</dt>
+                <dd>{{ form.controls.demo_catalogue.value ? 'Included' : 'Not included (empty catalogue)' }}</dd>
                 <dt>Main colour</dt>
                 <dd class="color-value"><span class="swatch" [style.background]="form.controls.primary.value"></span>{{ form.controls.primary.value }}</dd>
                 <dt>Buttons</dt><dd>{{ form.controls.button_shape.value }} · {{ form.controls.button_style.value }}</dd>

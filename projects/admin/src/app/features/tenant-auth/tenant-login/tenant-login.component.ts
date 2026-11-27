@@ -6,6 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { TenantBootstrap } from '../../../core/models/tenant-auth.model';
 import { TenantAuthService } from '../../../core/services/tenant-auth.service';
+import { resolveAssetUrl } from '../../../core/utils/asset-url';
 import { TokenStorageService } from '../../../core/services/token-storage.service';
 
 @Component({
@@ -90,6 +91,10 @@ export class TenantLoginComponent implements OnInit {
 
   get tenantName(): string {
     return this.branding?.tenant.name || this.slug;
+  }
+
+  get logoUrl(): string {
+    return resolveAssetUrl(this.branding?.tenant.logo_url);
   }
 
   get tenantInitial(): string {

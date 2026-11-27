@@ -5,6 +5,7 @@ import { CartService } from '../../../core/services/cart.service';
 import { CustomerAuthService } from '../../../core/services/customer-auth.service';
 import { ShopNavService } from '../../../core/services/shop-nav.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
+import { resolveImageUrl } from '../../../core/utils/image.util';
 import { HomeLink } from '../classic-content';
 
 interface NavItem {
@@ -57,6 +58,10 @@ export class ClassicHeaderComponent {
 
   get shopName(): string {
     return this.bootstrap.tenant.name;
+  }
+
+  get logoUrl(): string {
+    return resolveImageUrl(this.bootstrap.tenant.logo_url);
   }
 
   get tagline(): string {

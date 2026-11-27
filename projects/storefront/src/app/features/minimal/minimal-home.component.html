@@ -76,7 +76,7 @@
   </section>
 
   <!-- Categories -->
-  <section class="mn-sec" *ngIf="cats.length" appReveal>
+  <section class="mn-sec" *ngIf="isOn('categories')" appReveal>
     <div class="mn-shell">
       <div class="mn-head">
         <div class="mn-head__copy">
@@ -86,7 +86,7 @@
         <a class="mn-link mn-link--arrow" (click)="openSection('categories', '/catalog')" role="link" tabindex="0"
            (keydown.enter)="openSection('categories', '/catalog')">{{ sectionCta('categories', 'All categories') }} <i class="bi bi-arrow-right"></i></a>
       </div>
-      <div class="mn-cats" [style.--cols]="cats.length">
+      <div class="mn-cats" [style.--cols]="cats.length" *ngIf="cats.length; else catsEmpty">
         <a *ngFor="let c of cats; let i = index" class="mn-cat" appTilt (click)="openCategory(c)" role="link" tabindex="0" (keydown.enter)="openCategory(c)">
           <span class="mn-cat__img">
             <img *ngIf="c.image_url" [src]="img(c.image_url)" [alt]="c.name" loading="lazy" />
@@ -101,11 +101,14 @@
           </span>
         </a>
       </div>
+      <ng-template #catsEmpty>
+        <app-empty-cards [count]="5" label="Categories coming soon" icon="bi-grid"></app-empty-cards>
+      </ng-template>
     </div>
   </section>
 
   <!-- New arrivals -->
-  <section class="mn-sec" *ngIf="newArrivals.length" appReveal>
+  <section class="mn-sec" *ngIf="isOn('new_arrivals')" appReveal>
     <div class="mn-shell">
       <div class="mn-head">
         <div class="mn-head__copy">
@@ -115,30 +118,40 @@
         <a class="mn-link mn-link--arrow" (click)="openSection('new_arrivals', '/catalog')" role="link" tabindex="0"
            (keydown.enter)="openSection('new_arrivals', '/catalog')">{{ sectionCta('new_arrivals', 'View all') }} <i class="bi bi-arrow-right"></i></a>
       </div>
-      <div class="mn-grid">
+      <div class="mn-grid" *ngIf="newArrivals.length; else productsEmpty">
         <ng-container *ngTemplateOutlet="productCards; context: { $implicit: newArrivals }"></ng-container>
       </div>
+      <ng-template #productsEmpty>
+        <app-empty-cards [count]="4" label="New arrivals coming soon" icon="bi-bag"></app-empty-cards>
+      </ng-template>
     </div>
   </section>
 
   <!-- Full-bleed editorial from the shop's section cards, else banners 2 and 3 -->
-  <section class="mn-editorial" *ngIf="edits.length" appReveal>
-    <article *ngFor="let e of edits; let i = index" class="mn-editorial__row" [class.is-reverse]="i % 2 === 1"
-             (click)="e.open()" tabindex="0" (keydown.enter)="e.open()">
-      <img [src]="e.image" [alt]="e.title" />
-      <span class="mn-editorial__scrim"></span>
-      <div class="mn-editorial__copy">
-        <span class="mn-editorial__count">{{ pad(i + 1) }} <i></i> {{ pad(edits.length) }}</span>
-        <span class="mn-editorial__eyebrow" *ngIf="e.eyebrow">{{ e.eyebrow }}</span>
-        <h3>{{ e.title }}</h3>
-        <p *ngIf="e.text">{{ e.text }}</p>
-        <span class="mn-link">{{ e.cta }} <i class="bi bi-arrow-right"></i></span>
+  <section class="mn-editorial" *ngIf="isOn('deals')" appReveal>
+    <ng-container *ngIf="edits.length; else editsEmpty">
+      <article *ngFor="let e of edits; let i = index" class="mn-editorial__row" [class.is-reverse]="i % 2 === 1"
+               (click)="e.open()" tabindex="0" (keydown.enter)="e.open()">
+        <img [src]="e.image" [alt]="e.title" />
+        <span class="mn-editorial__scrim"></span>
+        <div class="mn-editorial__copy">
+          <span class="mn-editorial__count">{{ pad(i + 1) }} <i></i> {{ pad(edits.length) }}</span>
+          <span class="mn-editorial__eyebrow" *ngIf="e.eyebrow">{{ e.eyebrow }}</span>
+          <h3>{{ e.title }}</h3>
+          <p *ngIf="e.text">{{ e.text }}</p>
+          <span class="mn-link">{{ e.cta }} <i class="bi bi-arrow-right"></i></span>
+        </div>
+      </article>
+    </ng-container>
+    <ng-template #editsEmpty>
+      <div class="mn-shell">
+        <app-empty-cards [count]="2" label="Looks coming soon" icon="bi-image"></app-empty-cards>
       </div>
-    </article>
+    </ng-template>
   </section>
 
   <!-- Most loved: admin product cards, else best rated / biggest discounts -->
-  <section class="mn-sec" *ngIf="mostLoved.length" appReveal>
+  <section class="mn-sec" *ngIf="isOn('most_loved')" appReveal>
     <div class="mn-shell">
       <div class="mn-head">
         <div class="mn-head__copy">
@@ -148,19 +161,25 @@
         <a class="mn-link mn-link--arrow" (click)="openSection('most_loved', '/catalog')" role="link" tabindex="0"
            (keydown.enter)="openSection('most_loved', '/catalog')">{{ sectionCta('most_loved', 'Shop all') }} <i class="bi bi-arrow-right"></i></a>
       </div>
-      <div class="mn-grid">
+      <div class="mn-grid" *ngIf="mostLoved.length; else lovedEmpty">
         <ng-container *ngTemplateOutlet="productCards; context: { $implicit: mostLoved }"></ng-container>
       </div>
+      <ng-template #lovedEmpty>
+        <app-empty-cards [count]="4" label="Bestsellers coming soon" icon="bi-heart"></app-empty-cards>
+      </ng-template>
     </div>
   </section>
 
   <!-- Brand names: admin brand cards, else brands found on the products -->
-  <section class="mn-brands" *ngIf="brandLinks.length" appReveal>
+  <section class="mn-brands" *ngIf="isOn('brands')" appReveal>
     <div class="mn-shell">
       <span class="mn-eyebrow">{{ sectionTitle('brands', 'Our brands') }}</span>
-      <div class="mn-brands__row">
+      <div class="mn-brands__row" *ngIf="brandLinks.length; else brandsEmpty">
         <a *ngFor="let b of brandLinks" (click)="b.open()" role="link" tabindex="0" (keydown.enter)="b.open()">{{ b.name }}</a>
       </div>
+      <ng-template #brandsEmpty>
+        <app-empty-cards [count]="4" label="Brands coming soon" icon="bi-award" [compact]="true"></app-empty-cards>
+      </ng-template>
     </div>
   </section>
 

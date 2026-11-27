@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { NotificationService } from '../../../../core/services/notification.service';
+import { ApiService } from '../../../../core/services/api.service';
+import { TenantAuthService } from '../../../../../core/services/tenant-auth.service';
 import { SettingsService } from '../../services/settings.service';
 
 @Component({
@@ -44,11 +46,69 @@ export class SettingsListComponent implements OnInit {
   checkoutSaving = false;
   checkoutSaved = '';
 
-  constructor(private service: SettingsService, private notify: NotificationService) {}
+  business = {
+    name: '', legal_name: '', gstin: '', email: '', phone: '',
+    currency: 'INR', timezone: 'Asia/Kolkata', locale: 'en-IN',
+    logo_url: '', favicon_url: '', address: '',
+  };
+  businessSaving = false;
+  businessSaved = '';
+  imageUploading = '';
+
+  constructor(private service: SettingsService, private notify: NotificationService, private api: ApiService, private tenantAuth: TenantAuthService) {}
 
   ngOnInit(): void {
     this.load();
     this.loadCheckout();
+    this.loadBusiness();
+  }
+
+  loadBusiness(): void {
+    this.service.getSection<any>('business').subscribe({
+      next: (data) => {
+        this.business = {
+          name: data?.name || '',
+          legal_name: data?.legal_name || '',
+          gstin: data?.gstin || '',
+          email: data?.email || '',
+          phone: data?.phone || '',
+          currency: data?.currency || 'INR',
+          timezone: data?.timezone || 'Asia/Kolkata',
+          locale: data?.locale || 'en-IN',
+          logo_url: data?.logo_url || '',
+          favicon_url: data?.favicon_url || '',
+          address: data?.address || '',
+        };
+      },
+      error: () => {},
+    });
+  }
+
+  saveBusiness(): void {
+    if (!this.business.name.trim()) {
+      this.notify.warning('Shop name is required');
+      return;
+    }
+    this.businessSaving = true;
+    this.service.saveSection('business', {
+      ...this.business,
+      name: this.business.name.trim(),
+      email: this.business.email.trim(),
+      gstin: this.business.gstin.trim().toUpperCase(),
+    }).subscribe({
+      next: () => {
+        this.businessSaving = false;
+        this.businessSaved = 'Saved!';
+        this.notify.success('Business profile saved');
+        setTimeout(() => { this.businessSaved = ''; }, 1200);
+        const slug = this.tenantAuth.tenant?.slug;
+        if (slug) this.tenantAuth.me(slug).subscribe({ error: () => {} });
+      },
+      error: (err: any) => {
+        this.businessSaving = false;
+        this.notify.error(err.error?.message || 'Failed to save business profile');
+      },
+    });
   }
 
   loadCheckout(): void {
@@ -84,6 +144,28 @@ export class SettingsListComponent implements OnInit {
       error: (err: any) => {
         this.checkoutSaving = false;
         this.notify.error(err.error?.message || 'Failed to save checkout settings');
+      },
+    });
+  }
+
+  uploadBusinessImage(event: Event, field: 'logo_url' | 'favicon_url'): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.imageUploading = field;
+    const form = new FormData();
+    form.append('image', file);
+    this.api.upload<{ url: string }>('/settings/business/image', form).subscribe({
+      next: (res) => {
+        this.business[field] = res.data.url;
+        this.imageUploading = '';
+        this.notify.success(field === 'logo_url' ? 'Logo uploaded. Save the profile to apply it.' : 'Favicon uploaded. Save the profile to apply it.');
+        input.value = '';
+      },
+      error: (err: any) => {
+        this.imageUploading = '';
+        this.notify.error(err.error?.message || 'Upload failed');
+        input.value = '';
       },
     });
   }

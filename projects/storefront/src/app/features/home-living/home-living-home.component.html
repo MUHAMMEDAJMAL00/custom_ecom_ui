@@ -41,61 +41,81 @@
   </section>
 
   <!-- Our newest in -->
-  <section class="hl-section" *ngIf="newest.length">
+  <section class="hl-section" *ngIf="isOn('new_arrivals')">
     <span class="hl-eyebrow">{{ t('new_arrivals', 'eyebrow', 'Just arrived') }}</span>
     <h2 class="hl-title">{{ t('new_arrivals', 'title', 'Our Newest In') }}</h2>
-    <div class="hl-wide hl-newest" [class.is-single]="newest.length === 1" [class.is-pair]="newest.length === 2">
-      <article *ngFor="let p of newest; let i = index" class="hl-newest__tile" [class.is-big]="i === 0"
-               (click)="openProduct(p)" tabindex="0" (keydown.enter)="openProduct(p)">
-        <img [src]="img(p.image_url)" [alt]="p.name" loading="lazy" />
-        <span class="hl-newest__badge">New</span>
-        <div class="hl-newest__label">
-          <span class="hl-newest__brand" *ngIf="p.Brand?.name || p.brand">{{ p.Brand?.name || p.brand }}</span>
-          <strong>{{ p.name }}</strong>
-          <span class="hl-newest__foot">
-            <b>₹{{ p.selling_price | number:'1.0-0' }}</b>
-            <span class="hl-newest__shop">{{ t('new_arrivals', 'cta_label', 'Shop now') }} <i class="bi bi-arrow-up-right"></i></span>
-          </span>
+    <ng-container *ngIf="newest.length; else newestEmpty">
+      <div class="hl-wide hl-newest" [class.is-single]="newest.length === 1" [class.is-pair]="newest.length === 2">
+        <article *ngFor="let p of newest; let i = index" class="hl-newest__tile" [class.is-big]="i === 0"
+                 (click)="openProduct(p)" tabindex="0" (keydown.enter)="openProduct(p)">
+          <img [src]="img(p.image_url)" [alt]="p.name" loading="lazy" />
+          <span class="hl-newest__badge">New</span>
+          <div class="hl-newest__label">
+            <span class="hl-newest__brand" *ngIf="p.Brand?.name || p.brand">{{ p.Brand?.name || p.brand }}</span>
+            <strong>{{ p.name }}</strong>
+            <span class="hl-newest__foot">
+              <b>₹{{ p.selling_price | number:'1.0-0' }}</b>
+              <span class="hl-newest__shop">{{ t('new_arrivals', 'cta_label', 'Shop now') }} <i class="bi bi-arrow-up-right"></i></span>
+            </span>
+          </div>
+        </article>
+      </div>
+    </ng-container>
+    <ng-template #newestEmpty>
+      <div class="hl-empty-row hl-empty-row--3">
+        <div class="hl-empty-card" *ngFor="let n of emptyThree">
+          <i class="bi bi-box-seam"></i>
+          <span>New arrivals coming soon</span>
         </div>
-      </article>
-    </div>
+      </div>
+    </ng-template>
   </section>
 
   <!-- Bestsellers -->
-  <section class="hl-section" *ngIf="bestShown.length">
+  <section class="hl-section" *ngIf="isOn('most_loved')">
     <span class="hl-eyebrow">{{ t('most_loved', 'eyebrow', 'Most loved') }}</span>
     <h2 class="hl-title">{{ t('most_loved', 'title', 'Shop Our Bestsellers') }}</h2>
     <div class="hl-wide">
-      <div class="hl-best" [class.is-pair]="bestShown.length === 2">
-        <article *ngFor="let p of bestShown" class="hl-best__card" (click)="openProduct(p)" tabindex="0" (keydown.enter)="openProduct(p)">
-          <div class="hl-best__img">
-            <img [src]="img(p.image_url)" [alt]="p.name" loading="lazy" />
-            <span *ngIf="discount(p) as d" class="hl-best__badge">-{{ d }}%</span>
-            <button type="button" class="hl-best__cart" [class.is-added]="addedId === p.id" (click)="addToCart(p, $event)">
-              <i class="bi" [ngClass]="addedId === p.id ? 'bi-check2' : 'bi-bag-plus'"></i>
-              {{ addedId === p.id ? 'Added' : t('most_loved', 'cta_label', 'Add to cart') }}
-            </button>
+      <ng-container *ngIf="bestShown.length; else bestEmpty">
+        <div class="hl-best" [class.is-pair]="bestShown.length === 2">
+          <article *ngFor="let p of bestShown" class="hl-best__card" (click)="openProduct(p)" tabindex="0" (keydown.enter)="openProduct(p)">
+            <div class="hl-best__img">
+              <img [src]="img(p.image_url)" [alt]="p.name" loading="lazy" />
+              <span *ngIf="discount(p) as d" class="hl-best__badge">-{{ d }}%</span>
+              <button type="button" class="hl-best__cart" [class.is-added]="addedId === p.id" (click)="addToCart(p, $event)">
+                <i class="bi" [ngClass]="addedId === p.id ? 'bi-check2' : 'bi-bag-plus'"></i>
+                {{ addedId === p.id ? 'Added' : t('most_loved', 'cta_label', 'Add to cart') }}
+              </button>
+            </div>
+            <span class="hl-best__brand" *ngIf="p.Brand?.name || p.brand">{{ p.Brand?.name || p.brand }}</span>
+            <h3>{{ p.name }}</h3>
+            <p class="hl-best__price">
+              <b>₹{{ p.selling_price | number:'1.0-0' }}</b>
+              <s *ngIf="p.mrp && +p.mrp > +p.selling_price">₹{{ p.mrp | number:'1.0-0' }}</s>
+            </p>
+          </article>
+        </div>
+        <div class="hl-dots" *ngIf="bestPages.length > 1">
+          <button type="button" *ngFor="let i of bestPages" [class.is-active]="i === bestPage" (click)="bestPage = i" [attr.aria-label]="'Page ' + (i + 1)"></button>
+        </div>
+      </ng-container>
+      <ng-template #bestEmpty>
+        <div class="hl-empty-row hl-empty-row--4">
+          <div class="hl-empty-card" *ngFor="let n of emptyFour">
+            <i class="bi bi-heart"></i>
+            <span>Bestsellers coming soon</span>
           </div>
-          <span class="hl-best__brand" *ngIf="p.Brand?.name || p.brand">{{ p.Brand?.name || p.brand }}</span>
-          <h3>{{ p.name }}</h3>
-          <p class="hl-best__price">
-            <b>₹{{ p.selling_price | number:'1.0-0' }}</b>
-            <s *ngIf="p.mrp && +p.mrp > +p.selling_price">₹{{ p.mrp | number:'1.0-0' }}</s>
-          </p>
-        </article>
-      </div>
-      <div class="hl-dots" *ngIf="bestPages.length > 1">
-        <button type="button" *ngFor="let i of bestPages" [class.is-active]="i === bestPage" (click)="bestPage = i" [attr.aria-label]="'Page ' + (i + 1)"></button>
-      </div>
+        </div>
+      </ng-template>
     </div>
   </section>
 
   <!-- Shop by looks -->
-  <section class="hl-section hl-looks" *ngIf="lookImg && spots.length">
+  <section class="hl-section hl-looks" *ngIf="isOn('looks') && lookImg">
     <div class="hl-shell hl-looks__inner">
       <div class="hl-look">
         <img [src]="lookImg" alt="" loading="lazy" />
-        <span class="hl-look__hint"><i class="bi bi-cursor"></i> Tap a marker to shop</span>
+        <span class="hl-look__hint" *ngIf="spots.length"><i class="bi bi-cursor"></i> Tap a marker to shop</span>
         <button type="button" *ngFor="let s of spots" class="hl-spot" [style.left.%]="s.x" [style.top.%]="s.y" (click)="openProduct(s.p)" [attr.aria-label]="s.p.name">
           <span class="hl-spot__dot"><i class="bi bi-plus"></i></span>
           <span class="hl-spot__card">
@@ -110,7 +130,7 @@
         <h2 class="hl-title">{{ t('looks', 'title', 'Shop The Look') }}</h2>
         <p class="hl-looks__text" *ngIf="t('looks', 'subtitle')">{{ t('looks', 'subtitle') }}</p>
 
-        <div class="hl-looks__list">
+        <div class="hl-looks__list" *ngIf="spots.length">
           <button type="button" *ngFor="let s of spots" class="hl-looks__item" (click)="openProduct(s.p)">
             <img [src]="img(s.p.image_url)" [alt]="s.p.name" loading="lazy" />
             <span class="hl-looks__item-copy">
@@ -120,6 +140,7 @@
             <i class="bi bi-arrow-up-right"></i>
           </button>
         </div>
+        <p class="hl-looks__empty" *ngIf="!spots.length">Product picks will appear here once products are added.</p>
 
         <button type="button" class="hl-pill hl-looks__all" *ngIf="t('looks', 'cta_label')" (click)="openSection('looks')">{{ t('looks', 'cta_label') }} <i class="bi bi-arrow-right"></i></button>
       </div>
@@ -127,7 +148,7 @@
   </section>
 
   <!-- Shop by category -->
-  <section class="hl-section" *ngIf="catTiles.length">
+  <section class="hl-section" *ngIf="isOn('categories')">
     <div class="hl-shell hl-cats__head">
       <div>
         <span class="hl-eyebrow">{{ t('categories', 'eyebrow', 'Shop the edit') }}</span>
@@ -139,7 +160,7 @@
       </a>
     </div>
 
-    <div class="hl-shell hl-cats" [class.is-pair]="catTiles.length === 2">
+    <div class="hl-shell hl-cats" [class.is-pair]="catTiles.length === 2" *ngIf="catTiles.length; else catEmpty">
       <a *ngFor="let c of catTiles; let i = index" class="hl-cats__tile" (click)="openCategory(c)" role="link" tabindex="0" (keydown.enter)="openCategory(c)">
         <img *ngIf="c.image_url" [src]="img(c.image_url)" [alt]="c.name" loading="lazy" />
         <span class="hl-cats__veil"></span>
@@ -151,10 +172,18 @@
         </span>
       </a>
     </div>
+    <ng-template #catEmpty>
+      <div class="hl-empty-row hl-empty-row--4">
+        <div class="hl-empty-card" *ngFor="let n of emptyFour">
+          <i class="bi bi-grid"></i>
+          <span>Categories coming soon</span>
+        </div>
+      </div>
+    </ng-template>
   </section>
 
   <!-- Décor band -->
-  <section class="hl-band-section" *ngIf="bandItems.length">
+  <section class="hl-band-section" *ngIf="isOn('decor_band')">
     <div class="hl-shell hl-band">
       <div class="hl-band__copy">
         <span class="hl-eyebrow hl-eyebrow--light">{{ t('decor_band', 'eyebrow', 'The décor edit') }}</span>
@@ -162,15 +191,23 @@
         <p *ngIf="t('decor_band', 'subtitle')">{{ t('decor_band', 'subtitle') }}</p>
         <button type="button" class="hl-pill" *ngIf="t('decor_band', 'cta_label')" (click)="openBand()">{{ t('decor_band', 'cta_label') }} <i class="bi bi-arrow-right"></i></button>
       </div>
-      <a *ngFor="let c of bandItems" class="hl-band__item" (click)="openCategory(c)" role="link" tabindex="0" (keydown.enter)="openCategory(c)">
-        <span class="hl-band__img"><img [src]="img(c.image_url)" [alt]="c.name" loading="lazy" /></span>
-        <span class="hl-band__label">{{ c.name }} <i class="bi bi-arrow-up-right"></i></span>
-      </a>
+      <ng-container *ngIf="bandItems.length; else bandEmpty">
+        <a *ngFor="let c of bandItems" class="hl-band__item" (click)="openCategory(c)" role="link" tabindex="0" (keydown.enter)="openCategory(c)">
+          <span class="hl-band__img"><img [src]="img(c.image_url)" [alt]="c.name" loading="lazy" /></span>
+          <span class="hl-band__label">{{ c.name }} <i class="bi bi-arrow-up-right"></i></span>
+        </a>
+      </ng-container>
+      <ng-template #bandEmpty>
+        <div class="hl-band__item hl-band__item--empty" *ngFor="let n of emptyTwo">
+          <span class="hl-band__img hl-empty-media"></span>
+          <span class="hl-band__label">Collection coming soon</span>
+        </div>
+      </ng-template>
     </div>
   </section>
 
   <!-- Styling help -->
-  <section class="hl-section hl-consult" *ngIf="consultImg">
+  <section class="hl-section hl-consult" *ngIf="isOn('consult')">
     <div class="hl-consult__img"><img [src]="consultImg" alt="" loading="lazy" /></div>
     <div class="hl-consult__panel">
       <span class="hl-eyebrow hl-eyebrow--light">{{ t('consult', 'eyebrow', 'Design services') }}</span>
@@ -184,7 +221,7 @@
   </section>
 
   <!-- Gallery / journal -->
-  <section class="hl-section hl-gallery" *ngIf="gallery.length >= 3">
+  <section class="hl-section hl-gallery" *ngIf="isOn('gallery')">
     <div class="hl-shell hl-gallery__head">
       <div class="hl-gallery__intro">
         <span class="hl-eyebrow">{{ t('gallery', 'eyebrow', 'The journal') }}</span>
@@ -209,6 +246,10 @@
           <span class="hl-gallery__arrow"><i class="bi bi-arrow-up-right"></i></span>
         </span>
       </a>
+      <div class="hl-empty-card" *ngFor="let n of galleryPlaceholders">
+        <i class="bi bi-image"></i>
+        <span>Inspiration coming soon</span>
+      </div>
     </div>
   </section>
 

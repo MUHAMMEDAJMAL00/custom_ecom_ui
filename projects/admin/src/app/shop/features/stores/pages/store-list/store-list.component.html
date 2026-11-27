@@ -100,6 +100,7 @@
       <div class="detail-item"><label>Store Code</label><span><span class="cell-code">{{ s.code || '—' }}</span></span></div>
       <div class="detail-item"><label>Phone</label><span>{{ s.phone || '—' }}</span></div>
       <div class="detail-item"><label>Email</label><span>{{ s.email || '—' }}</span></div>
+      <div class="detail-item"><label>GSTIN</label><span>{{ s.gstin || '—' }}</span></div>
       <div class="detail-item"><label>Currency</label><span>{{ s.currency || 'INR' }}</span></div>
       <div class="detail-item"><label>Timezone</label><span>{{ s.timezone || '—' }}</span></div>
       <div class="detail-item"><label>Status</label><span class="badge" [ngClass]="s.is_active ? 'badge-active' : 'badge-inactive'">{{ s.is_active ? 'Active' : 'Inactive' }}</span></div>
@@ -129,6 +130,11 @@
       <div class="form-group">
         <label class="form-label">Email</label>
         <input type="email" class="form-control" placeholder="store@example.com" [(ngModel)]="fEmail"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">GSTIN</label>
+        <input type="text" class="form-control" placeholder="29ABCDE1234F1Z5" maxlength="15" [(ngModel)]="fGstin"/>
+        <small class="form-hint">Printed on tax invoices. Optional, but needed to print a GST invoice.</small>
       </div>
       <div class="form-group">
         <label class="form-label">Currency</label>

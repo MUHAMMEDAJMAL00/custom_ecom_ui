@@ -2,7 +2,7 @@
   <div class="sidebar-brand">
     <a class="brand-logo" [routerLink]="['/t', slug, 'dashboard']">
       <span class="brand-initial" aria-hidden="true">{{ initial }}</span>
-      <img *ngIf="session.tenant.logo_url" class="brand-img" [src]="session.tenant.logo_url" [alt]="session.tenant.name" />
+      <img *ngIf="session.tenant.logo_url" class="brand-img" [src]="logoUrl" [alt]="session.tenant.name" />
       <div class="brand-text" *ngIf="!session.tenant.logo_url">
         <span class="brand-word">{{ session.tenant.name }}</span>
         <span class="brand-tagline">Shop admin</span>

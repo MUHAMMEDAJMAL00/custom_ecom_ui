@@ -60,32 +60,36 @@
   }
 
   <!-- Categories -->
-  @if (stripCategories.length) {
+  @if (isOn('categories')) {
     <section class="fo-container fo-block" appReveal>
       <div class="fo-head">
         <h2>{{ categoriesTitle }}</h2>
         <a (click)="nav.open({ keywords: [] })" tabindex="0" role="link" (keydown.enter)="nav.open({ keywords: [] })">{{ categoriesCta }} <i class="bi bi-arrow-right"></i></a>
       </div>
-      <div class="fo-catstrip">
-        @for (c of stripCategories; track c.id) {
-          <a class="fo-catstrip__item" (click)="nav.open({ categoryId: c.id })" tabindex="0" role="link" (keydown.enter)="nav.open({ categoryId: c.id })">
-            <span class="fo-catstrip__img"><img [src]="categoryImage(c)" [alt]="c.name" loading="lazy" /></span>
-            <span class="fo-catstrip__name">{{ c.name }}</span>
-          </a>
-        }
-      </div>
+      @if (stripCategories.length) {
+        <div class="fo-catstrip">
+          @for (c of stripCategories; track c.id) {
+            <a class="fo-catstrip__item" (click)="nav.open({ categoryId: c.id })" tabindex="0" role="link" (keydown.enter)="nav.open({ categoryId: c.id })">
+              <span class="fo-catstrip__img"><img [src]="categoryImage(c)" [alt]="c.name" loading="lazy" /></span>
+              <span class="fo-catstrip__name">{{ c.name }}</span>
+            </a>
+          }
+        </div>
+      } @else {
+        <app-empty-cards [count]="6" label="Categories coming soon" icon="bi-grid"></app-empty-cards>
+      }
     </section>
   }
 
   <!-- Style of the week -->
-  @if (showValue && (deals.length || valueCards.length)) {
+  @if (showValue) {
     <section class="fo-container fo-block fo-deals" appReveal>
       <div class="fo-head">
         <div>
           <h2><i class="bi bi-stars"></i> {{ dealsTitle }}</h2>
           <small>{{ dealsSubtitle }}</small>
         </div>
-        @if (!valueCards.length) {
+        @if (!valueCards.length && deals.length) {
           <span class="fo-row-nav">
             <button type="button" aria-label="Scroll left" (click)="scrollDeals(-1)"><i class="bi bi-chevron-left"></i></button>
             <button type="button" aria-label="Scroll right" (click)="scrollDeals(1)"><i class="bi bi-chevron-right"></i></button>
@@ -104,12 +108,14 @@
             </a>
           }
         </div>
-      } @else {
+      } @else if (deals.length) {
         <div class="fo-row" #dealRow>
           @for (p of deals; track p.id) {
             <div class="fo-row__item"><app-product-card [product]="p" [currency]="currency"></app-product-card></div>
           }
         </div>
+      } @else {
+        <app-empty-cards [count]="4" label="Looks coming soon" icon="bi-stars"></app-empty-cards>
       }
     </section>
   }
@@ -163,10 +169,17 @@
         </div>
       }
     </section>
+  } @else {
+    <section class="fo-container fo-block" appReveal>
+      <div class="fo-head">
+        <h2>{{ rowsTitle }}</h2>
+      </div>
+      <app-empty-cards [count]="4" label="Products coming soon" icon="bi-bag"></app-empty-cards>
+    </section>
   }
 
   <!-- Labels -->
-  @if (labelCards.length) {
+  @if (brandsEnabled && isOn('brands')) {
     <section class="fo-container fo-block" appReveal>
       <div class="fo-head">
         <h2>{{ brandsTitle }}</h2>
@@ -174,25 +187,29 @@
           <a (click)="nav.open({ url: '/catalog/brands' })" tabindex="0" role="link" (keydown.enter)="nav.open({ url: '/catalog/brands' })">{{ brandsCta }} <i class="bi bi-arrow-right"></i></a>
         }
       </div>
-      <div class="fo-brands" [class.is-marquee]="labelCards.length > 4">
-        <div class="fo-brands__track">
-          <div class="fo-brands__group">
-            @for (b of labelCards; track $index) {
-              <a class="fo-brand-link" [title]="b.name" (click)="b.open()" tabindex="0" role="link" (keydown.enter)="b.open()">
-                {{ b.name }}
-              </a>
-            }
-          </div>
-
-          @if (labelCards.length > 4) {
-            <div class="fo-brands__group" aria-hidden="true">
+      @if (labelCards.length) {
+        <div class="fo-brands" [class.is-marquee]="labelCards.length > 4">
+          <div class="fo-brands__track">
+            <div class="fo-brands__group">
               @for (b of labelCards; track $index) {
-                <a class="fo-brand-link" [title]="b.name" tabindex="-1">{{ b.name }}</a>
+                <a class="fo-brand-link" [title]="b.name" (click)="b.open()" tabindex="0" role="link" (keydown.enter)="b.open()">
+                  {{ b.name }}
+                </a>
               }
             </div>
-          }
+
+            @if (labelCards.length > 4) {
+              <div class="fo-brands__group" aria-hidden="true">
+                @for (b of labelCards; track $index) {
+                  <a class="fo-brand-link" [title]="b.name" tabindex="-1">{{ b.name }}</a>
+                }
+              </div>
+            }
+          </div>
         </div>
-      </div>
+      } @else {
+        <app-empty-cards [count]="4" label="Labels coming soon" icon="bi-award" [compact]="true"></app-empty-cards>
+      }
     </section>
   }
 </main>

@@ -52,7 +52,7 @@
   }
 
   <!-- Categories -->
-  @if (stripCategories.length) {
+  @if (isOn('categories')) {
     <section class="eo-container eo-block">
       <div class="eo-head">
         <h2>{{ categoriesTitle }}</h2>
@@ -60,35 +60,45 @@
           <a (click)="nav.open({ keywords: [] })" tabindex="0" role="link" (keydown.enter)="nav.open({ keywords: [] })">{{ categoriesCta }} <i class="bi bi-arrow-right"></i></a>
         }
       </div>
-      <div class="eo-cats">
-        @for (c of stripCategories; track c.id) {
-          <a class="eo-cat" (click)="nav.open({ categoryId: c.id })" tabindex="0" role="link" (keydown.enter)="nav.open({ categoryId: c.id })">
-            <span class="eo-cat__img"><img [src]="categoryImage(c)" [alt]="c.name" loading="lazy" /></span>
-            <span class="eo-cat__name">{{ c.name }}</span>
-          </a>
-        }
-      </div>
+      @if (stripCategories.length) {
+        <div class="eo-cats">
+          @for (c of stripCategories; track c.id) {
+            <a class="eo-cat" (click)="nav.open({ categoryId: c.id })" tabindex="0" role="link" (keydown.enter)="nav.open({ categoryId: c.id })">
+              <span class="eo-cat__img"><img [src]="categoryImage(c)" [alt]="c.name" loading="lazy" /></span>
+              <span class="eo-cat__name">{{ c.name }}</span>
+            </a>
+          }
+        </div>
+      } @else {
+        <app-empty-cards [count]="6" label="Categories coming soon" icon="bi-grid"></app-empty-cards>
+      }
     </section>
   }
 
   <!-- Deals of the day -->
-  @if (deals.length) {
+  @if (isOn('value')) {
     <section class="eo-container eo-block eo-deals">
       <div class="eo-head">
         <div>
           <h2><i class="bi bi-lightning-charge-fill"></i> {{ dealsTitle }}</h2>
           <small>{{ dealsSubtitle }}</small>
         </div>
-        <span class="eo-row-nav">
-          <button type="button" aria-label="Scroll left" (click)="scrollRow(dealRow, -1)"><i class="bi bi-chevron-left"></i></button>
-          <button type="button" aria-label="Scroll right" (click)="scrollRow(dealRow, 1)"><i class="bi bi-chevron-right"></i></button>
-        </span>
       </div>
-      <div class="eo-row" #dealRow>
-        @for (p of deals; track p.id) {
-          <div class="eo-row__item"><app-product-card [product]="p" [currency]="currency"></app-product-card></div>
-        }
-      </div>
+      @if (deals.length) {
+        <div class="eo-row__controls">
+          <span class="eo-row-nav">
+            <button type="button" aria-label="Scroll left" (click)="scrollRow(dealRow, -1)"><i class="bi bi-chevron-left"></i></button>
+            <button type="button" aria-label="Scroll right" (click)="scrollRow(dealRow, 1)"><i class="bi bi-chevron-right"></i></button>
+          </span>
+        </div>
+        <div class="eo-row" #dealRow>
+          @for (p of deals; track p.id) {
+            <div class="eo-row__item"><app-product-card [product]="p" [currency]="currency"></app-product-card></div>
+          }
+        </div>
+      } @else {
+        <app-empty-cards [count]="4" label="Deals coming soon" icon="bi-lightning-charge"></app-empty-cards>
+      }
     </section>
   }
 
@@ -127,42 +137,46 @@
   }
 
   <!-- Brands -->
-  @if (brands.length) {
+  @if (brandsEnabled && isOn('brands')) {
     <section class="eo-container eo-block">
       <div class="eo-head">
         <h2>{{ brandsTitle }}</h2>
       </div>
-      <div class="eo-brands">
-        @for (b of brands; track b.id) {
-          <a
-            class="eo-brand"
-            [class.is-top]="isTopBrand(b)"
-            [style.--bh]="brandHue(b)"
-            [title]="b.name"
-            (click)="nav.open({ url: '/catalog/brand/' + b.slug })"
-           tabindex="0" role="link" (keydown.enter)="nav.open({ url: '/catalog/brand/' + b.slug })">
-            @if (isTopBrand(b)) {
-              <span class="eo-brand__tag"><i class="bi bi-star-fill"></i> Top</span>
-            }
-            <span class="eo-brand__mark">
-              <span class="eo-brand__logo">
-                @if (b.logo_url) {
-                  <img [src]="brandLogo(b)" [alt]="b.name" loading="lazy" />
-                } @else {
-                  {{ brandInitials(b) }}
-                }
-              </span>
-            </span>
-            <span class="eo-brand__name">{{ b.name }}</span>
-            <span class="eo-brand__meta">
-              @if (b.product_count) {
-                <span class="eo-brand__count">{{ b.product_count }} items</span>
+      @if (brands.length) {
+        <div class="eo-brands">
+          @for (b of brands; track b.id) {
+            <a
+              class="eo-brand"
+              [class.is-top]="isTopBrand(b)"
+              [style.--bh]="brandHue(b)"
+              [title]="b.name"
+              (click)="nav.open({ url: '/catalog/brand/' + b.slug })"
+             tabindex="0" role="link" (keydown.enter)="nav.open({ url: '/catalog/brand/' + b.slug })">
+              @if (isTopBrand(b)) {
+                <span class="eo-brand__tag"><i class="bi bi-star-fill"></i> Top</span>
               }
-              <span class="eo-brand__cta">{{ brandsCta }} <i class="bi bi-arrow-right"></i></span>
-            </span>
-          </a>
-        }
-      </div>
+              <span class="eo-brand__mark">
+                <span class="eo-brand__logo">
+                  @if (b.logo_url) {
+                    <img [src]="brandLogo(b)" [alt]="b.name" loading="lazy" />
+                  } @else {
+                    {{ brandInitials(b) }}
+                  }
+                </span>
+              </span>
+              <span class="eo-brand__name">{{ b.name }}</span>
+              <span class="eo-brand__meta">
+                @if (b.product_count) {
+                  <span class="eo-brand__count">{{ b.product_count }} items</span>
+                }
+                <span class="eo-brand__cta">{{ brandsCta }} <i class="bi bi-arrow-right"></i></span>
+              </span>
+            </a>
+          }
+        </div>
+      } @else {
+        <app-empty-cards [count]="4" label="Brands coming soon" icon="bi-award" [compact]="true"></app-empty-cards>
+      }
     </section>
   }
 </main>

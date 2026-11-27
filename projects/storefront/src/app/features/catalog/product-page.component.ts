@@ -9,6 +9,7 @@ import { ShopContextService } from '../../core/services/shop-context.service';
 import { ShopNavService } from '../../core/services/shop-nav.service';
 import { StorefrontApiService } from '../../core/services/storefront-api.service';
 import { WishlistService } from '../../core/services/wishlist.service';
+import { SeoService } from '../../core/services/seo.service';
 import { flattenCategories } from '../../core/utils/category-match';
 import { resolveImageUrl } from '../../core/utils/image.util';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -78,6 +79,7 @@ export class ProductPageComponent implements OnInit, OnDestroy {
     private wishlist: WishlistService,
     readonly auth: CustomerAuthService,
     readonly nav: ShopNavService,
+    private seo: SeoService,
   ) {}
 
   ngOnInit(): void {
@@ -123,7 +125,27 @@ export class ProductPageComponent implements OnInit, OnDestroy {
         this.reviewSuccess = '';
         this.updateWishlisted();
         this.category = categories.find((c) => c.id === product.category_id) || null;
-        document.title = product.name;
+        this.seo.setPage({
+          title: `${product.name} · ${this.shopName}`,
+          description: product.description || `${product.name} at ${this.shopName}`,
+          image: product.image_url ? resolveImageUrl(product.image_url) : null,
+          type: 'product',
+        });
+        this.seo.setJsonLd('product-jsonld', {
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: product.name,
+          image: product.image_url ? resolveImageUrl(product.image_url) : undefined,
+          description: product.description || undefined,
+          sku: product.sku || undefined,
+          brand: (product.Brand?.name || product.brand) || undefined,
+          offers: {
+            '@type': 'Offer',
+            price: Number(product.selling_price),
+            priceCurrency: this.currency,
+            availability: 'https://schema.org/InStock',
+          },
+        });
         this.loadReviews(1);
         this.loadMyReview();
         this.loadRelated();

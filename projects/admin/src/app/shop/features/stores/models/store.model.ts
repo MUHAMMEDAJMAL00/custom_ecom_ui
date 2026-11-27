@@ -5,6 +5,7 @@ export interface Store {
   address: string | null;
   phone: string | null;
   email: string | null;
+  gstin?: string | null;
   currency: string;
   timezone: string;
   is_active: number;
@@ -24,6 +25,7 @@ export interface CreateStorePayload {
   code?: string;
   phone: string | null;
   email: string | null;
+  gstin?: string | null;
   currency: string;
   timezone: string;
   address: string | null;

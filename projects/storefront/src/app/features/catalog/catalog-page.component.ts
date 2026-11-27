@@ -5,6 +5,7 @@ import { catchError, switchMap } from 'rxjs/operators';
 import { ProductQuery, StoreBrand, StoreCategory, StoreProduct } from '../../core/models/storefront.model';
 import { ShopContextService } from '../../core/services/shop-context.service';
 import { StorefrontApiService } from '../../core/services/storefront-api.service';
+import { SeoService } from '../../core/services/seo.service';
 import { flattenCategories } from '../../core/utils/category-match';
 import { resolveImageUrl } from '../../core/utils/image.util';
 
@@ -74,6 +75,7 @@ export class CatalogPageComponent implements OnInit, OnDestroy {
     private router: Router,
     private api: StorefrontApiService,
     private shop: ShopContextService,
+    private seo: SeoService,
   ) {}
 
   ngOnInit(): void {
@@ -129,6 +131,8 @@ export class CatalogPageComponent implements OnInit, OnDestroy {
         this.total = result?.total ?? 0;
         this.totalPages = Math.max(1, result?.total_pages ?? 1);
         this.loading = false;
+        this.seo.setPage({ title: this.title, description: this.subtitle, image: this.heroImage || null });
+        this.seo.setJsonLd('product-jsonld', null);
       });
   }
 

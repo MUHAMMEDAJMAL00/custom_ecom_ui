@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { TenantSession } from '../../../core/models/tenant-auth.model';
 import { TenantAuthService } from '../../../core/services/tenant-auth.service';
+import { resolveAssetUrl } from '../../../core/utils/asset-url';
 import { TenantNavGroup, tenantNavForLayout } from '../../../layout/tenant-nav-config';
 
 // MySkin admin core/layout/sidebar, driven by tenant-nav-config.ts: an item shows only
@@ -37,6 +38,10 @@ export class ShopSidebarComponent implements OnChanges {
 
   get initial(): string {
     return this.session.tenant.name.charAt(0).toUpperCase();
+  }
+
+  get logoUrl(): string {
+    return resolveAssetUrl(this.session.tenant.logo_url);
   }
 
   toggleGroup(groupId: string): void {

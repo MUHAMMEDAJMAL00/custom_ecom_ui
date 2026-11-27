@@ -324,7 +324,9 @@ export class SaleListComponent implements OnInit {
       '<div class="inv-header"><div class="inv-brand"><div class="inv-logo-box">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>' +
       '</div><div class="inv-brand-info"><div class="inv-store">' + this.esc(item.Store?.name || 'Your Company') + '</div>' +
-      '<div class="inv-meta">' + this.esc(item.Store?.code || 'Address, City, State') + '</div></div></div>' +
+      '<div class="inv-meta">' + this.esc(item.Store?.code || 'Address, City, State') + '</div>' +
+      (item.Store?.gstin ? '<div class="inv-meta">GSTIN: ' + this.esc(item.Store.gstin) + '</div>' : '') +
+      '</div></div>' +
       '<div class="inv-doc-title">INVOICE</div></div>' +
       '<div class="inv-body">' +
       '<div class="inv-info-row"><div class="inv-info-block"><div class="inv-info-title">Bill To</div>' +

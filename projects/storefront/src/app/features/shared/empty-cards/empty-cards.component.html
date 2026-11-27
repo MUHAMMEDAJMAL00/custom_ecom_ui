@@ -1,0 +1,6 @@
+<div class="ec-grid" [style.--ec-cols]="count" [class.is-compact]="compact">
+  <div class="ec-card" *ngFor="let n of slots">
+    <i class="bi" [ngClass]="icon"></i>
+    <span>{{ label }}</span>
+  </div>
+</div>

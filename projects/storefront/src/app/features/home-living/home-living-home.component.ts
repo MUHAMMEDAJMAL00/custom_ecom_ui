@@ -15,6 +15,10 @@ import { resolveImageUrl } from '../../core/utils/image.util';
 
 const SLIDE_MS = 6000;
 const PAGE_SIZE = 4;
+/** Calm interior photos used only as design backdrops when an empty shop has no images. */
+const DEFAULT_HERO_IMG = 'https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=1600&h=800&q=80&auto=format&fit=crop';
+const DEFAULT_LOOK_IMG = 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&h=900&q=80&auto=format&fit=crop';
+const DEFAULT_CONSULT_IMG = 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1000&h=800&q=80&auto=format&fit=crop';
 /** Where the "Shop The Look" markers sit on the photo, in % of its width/height. */
 const SPOTS = [{ x: 22, y: 66 }, { x: 46, y: 70 }, { x: 80, y: 62 }];
 
@@ -40,6 +44,10 @@ export class HomeLivingHomeComponent implements OnInit, OnDestroy {
   paused = false;
   bestPage = 0;
   addedId: number | null = null;
+  /** Repeated placeholder slots for an empty catalogue, so the layout keeps its shape. */
+  readonly emptyTwo = [0, 1];
+  readonly emptyThree = [0, 1, 2];
+  readonly emptyFour = [0, 1, 2, 3];
   private timer?: ReturnType<typeof setInterval>;
 
   constructor(private nav: ShopNavService, private router: Router, private cart: CartService) {}
@@ -74,7 +82,15 @@ export class HomeLivingHomeComponent implements OnInit, OnDestroy {
     const banners = this.banners.filter((b) => !!b.image_url);
     if (banners.length) return banners;
     const hero = this.section('hero');
-    return hero?.image_url ? [this.heroAsBanner(hero)] : [];
+    if (hero?.image_url) return [this.heroAsBanner(hero)];
+    // Empty shop: keep the hero full-bleed with a design backdrop instead of a flat block.
+    if (this.isOn('hero')) {
+      return [{
+        id: 0, eyebrow: null, title: '', title_line2: null, text: null, cta_label: null,
+        image_url: DEFAULT_HERO_IMG, category_id: null, category: null, link_url: null,
+      }];
+    }
+    return [];
   }
   get current(): StoreBanner | undefined { return this.slides[this.slide]; }
   get heroEyebrow(): string { return this.current?.eyebrow || this.t('hero', 'eyebrow', `${this.tenantName} Home`); }
@@ -119,13 +135,17 @@ export class HomeLivingHomeComponent implements OnInit, OnDestroy {
     const picks = this.picks('gallery');
     return picks.length ? picks.slice(0, 5) : this.products.filter((p) => !!p.image_url).slice(0, 5);
   }
+  /** Placeholder tiles needed to keep the journal grid three-up when the shop has fewer photos. */
+  get galleryPlaceholders(): number[] {
+    return Array.from({ length: Math.max(0, 3 - this.gallery.length) }, (_, i) => i);
+  }
 
   // ── Shop The Look: section photo (else a banner), its product picks (else the first 3) ──
   get lookImg(): string {
     const own = this.section('looks')?.image_url;
     if (own) return this.img(own);
     const b = this.banners[2] || this.banners[1] || this.banners[0];
-    return b?.image_url ? this.img(b.image_url) : '';
+    return b?.image_url ? this.img(b.image_url) : DEFAULT_LOOK_IMG;
   }
   get spots(): { x: number; y: number; p: StoreProduct }[] {
     if (!this.isOn('looks')) return [];
@@ -173,7 +193,7 @@ export class HomeLivingHomeComponent implements OnInit, OnDestroy {
     const own = this.section('consult')?.image_url;
     if (own) return this.img(own);
     const b = this.banners[1] || this.banners[0];
-    return b?.image_url ? this.img(b.image_url) : '';
+    return b?.image_url ? this.img(b.image_url) : DEFAULT_CONSULT_IMG;
   }
   /** Each line of the text is one paragraph. */
   get consultText(): string[] {

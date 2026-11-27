@@ -29,6 +29,7 @@ import { FashionFooterComponent } from './features/fashion/fashion-footer.compon
 import { FashionHeaderComponent } from './features/fashion/fashion-header.component';
 import { FashionHomeComponent } from './features/fashion/fashion-home.component';
 import { HomeComponent } from './features/home/home.component';
+import { EmptyCardsComponent } from './features/shared/empty-cards/empty-cards.component';
 import { AuthPageComponent } from './features/account/auth-page.component';
 import { AccountPageComponent } from './features/account/account-page.component';
 import { AddressesPageComponent } from './features/account/addresses-page.component';
@@ -62,6 +63,7 @@ import { CmsPageComponent } from './features/cms/cms-page.component';
     FashionHeaderComponent,
     FashionFooterComponent,
     FashionHomeComponent,
+    EmptyCardsComponent,
     ProductCardComponent,
     CatalogPageComponent,
     ProductPageComponent,

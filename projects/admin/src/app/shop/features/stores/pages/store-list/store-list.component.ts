@@ -46,6 +46,7 @@ export class StoreListComponent implements OnInit {
   fCode = '';
   fPhone = '';
   fEmail = '';
+  fGstin = '';
   fCurrency = 'INR';
   fTimezone = 'Asia/Kolkata';
   fAddress = '';
@@ -127,6 +128,7 @@ export class StoreListComponent implements OnInit {
     this.fAddress = '';
     this.fActive = 1;
     this.fAllowNegative = false;
+    this.fGstin = '';
     this.drawerMode = 'create';
   }
 
@@ -139,6 +141,7 @@ export class StoreListComponent implements OnInit {
         this.fCode = s.code || '';
         this.fPhone = s.phone || '';
         this.fEmail = s.email || '';
+        this.fGstin = s.gstin || '';
         this.fCurrency = s.currency || 'INR';
         this.fTimezone = s.timezone || 'Asia/Kolkata';
         this.fAddress = s.address || '';
@@ -173,6 +176,7 @@ export class StoreListComponent implements OnInit {
       name: this.fName.trim(),
       phone: this.fPhone.trim() || null,
       email: this.fEmail.trim() || null,
+      gstin: this.fGstin.trim().toUpperCase() || null,
       currency: this.fCurrency,
       timezone: this.fTimezone,
       address: this.fAddress.trim() || null,

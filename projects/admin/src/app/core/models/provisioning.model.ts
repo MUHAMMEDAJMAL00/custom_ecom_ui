@@ -84,6 +84,7 @@ export interface CreateTenantPayload {
     password?: string;
   };
   starter_content: boolean;
+  demo_catalogue: boolean;
   route: {
     subdomain: string;
     custom_domain: string | null;

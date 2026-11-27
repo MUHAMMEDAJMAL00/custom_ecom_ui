@@ -56,6 +56,15 @@ export class LayoutPreviewComponent {
     { name: 'Cotton Day Dress', brand: 'MAREA', price: '₹1,299', off: '35% OFF', image: this.img('photo-1469334031218-e382a71b716b') },
   ];
 
+  /** Sample products for the Grocery preview. */
+  readonly groceryProducts = [
+    { name: 'Bananas 1kg', price: '₹59', image: this.img('photo-1571771894821-ce9b6c11b08e') },
+    { name: 'Farm Milk 1L', price: '₹68', image: this.img('photo-1563636619-e9143da7973b') },
+    { name: 'Sourdough Loaf', price: '₹89', image: this.img('photo-1509440159596-0249088772ff') },
+  ];
+
+  readonly groceryHero = this.img('photo-1542838132-92c53300491e', 400, 400);
+
   /** Sample content for the Default (classic) preview — same text and images as the Classic storefront. */
   readonly classicHero = {
     eyebrow: 'Look Good',

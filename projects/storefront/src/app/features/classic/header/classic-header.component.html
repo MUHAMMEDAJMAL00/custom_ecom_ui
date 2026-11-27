@@ -178,7 +178,7 @@
 
 <ng-template #wordmark>
   @if (bootstrap.tenant.logo_url) {
-    <img class="app-header__logo" [src]="bootstrap.tenant.logo_url" [alt]="shopName" />
+    <img class="app-header__logo" [src]="logoUrl" [alt]="shopName" />
   } @else {
     <span class="app-header__wordmark">
       <span class="app-header__name">{{ shopName }}</span>

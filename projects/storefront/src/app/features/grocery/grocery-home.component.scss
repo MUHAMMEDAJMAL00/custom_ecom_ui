@@ -39,6 +39,7 @@ a[role='link'], [tabindex='0'] { cursor: pointer; }
   box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--brand-primary, #16a34a) 50%, transparent);
 }
 .gr-brand__word { font-family: $gr-display; font-size: 20px; font-weight: 700; letter-spacing: -.045em; }
+.gr-brand__logo { height: 36px; max-width: 150px; object-fit: contain; display: block; }
 .gr-search {
   display: flex; align-items: center; gap: 8px; flex: 1; max-width: 420px;
   height: 40px; padding: 0 5px 0 15px; border: 1px solid transparent; border-radius: 999px;

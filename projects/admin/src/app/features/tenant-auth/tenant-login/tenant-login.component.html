@@ -22,7 +22,7 @@
     <aside class="brand-pane">
       <div class="brand-top">
         <span class="brand-mark" *ngIf="!branding?.tenant?.logo_url">{{ tenantInitial }}</span>
-        <img *ngIf="branding?.tenant?.logo_url" [src]="branding?.tenant?.logo_url" [alt]="tenantName" class="brand-logo" />
+        <img *ngIf="branding?.tenant?.logo_url" [src]="logoUrl" [alt]="tenantName" class="brand-logo" />
         <span class="brand-name">{{ tenantName }}</span>
       </div>
 
